@@ -1,18 +1,33 @@
 package com.psycholexicon.sync.app
 
+import android.annotation.SuppressLint
+import android.app.ActivityManager
+import android.app.AlertDialog
+import android.app.NotificationManager
+import android.content.Context
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.graphics.Color
-import android.graphics.Typeface
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.provider.Settings
 import android.view.Gravity
+import android.view.View
+import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import android.widget.*
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.room.Room
 import com.google.gson.Gson
-import com.google.gson.JsonObject
 import com.psycholexicon.sync.api.SyncApiService
 import com.psycholexicon.sync.db.SyncDatabase
 import com.psycholexicon.sync.engine.SyncEngine
@@ -20,24 +35,309 @@ import com.psycholexicon.sync.engine.SyncResult
 import com.psycholexicon.sync.worker.PsycholexiconSyncWorker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import java.io.BufferedReader
 import java.io.File
+import java.io.FileOutputStream
+import java.io.InputStreamReader
+import java.net.HttpURLConnection
+import java.net.URL
+import java.nio.charset.StandardCharsets
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var db: SyncDatabase
-    private lateinit var urlInput: EditText
-    private lateinit var statusText: TextView
-    private lateinit var statsText: TextView
-    private lateinit var contentList: LinearLayout
-    private lateinit var syncButton: Button
-    private val gson = Gson()
+    companion object {
+        private const val KEY_OTA_VERSION = "ota_version"
+        private const val OTA_MANIFEST_URL =
+            "https://raw.githubusercontent.com/Rains746/Psycholexicon-sync1/main/ota/remote_content.json"
+        private const val OTA_INDEX_URL =
+            "https://raw.githubusercontent.com/Rains746/Psycholexicon-sync1/main/ota/index.html"
+    }
 
+    private lateinit var webView: WebView
+    private lateinit var db: SyncDatabase
+    private val gson = Gson()
+    @Volatile
+    private var sprintLocked = false
+
+    private val prefs by lazy {
+        getSharedPreferences("psycholexicon_sync_prefs", MODE_PRIVATE)
+    }
+
+    private fun getServerUrl(): String =
+        prefs.getString("server_url", "")?.trim().orEmpty()
+
+    private fun getOtaVersion(): String =
+        prefs.getString(KEY_OTA_VERSION, "bundled")?.trim().orEmpty().ifEmpty { "bundled" }
+
+    private fun getDeviceIdSafe(): String = try {
+        Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID) ?: "android-unknown"
+    } catch (_: Exception) {
+        "android-unknown"
+    }
+
+    private fun getOtaDir(): File {
+        val dir = File(filesDir, "ota")
+        if (!dir.exists()) dir.mkdirs()
+        return dir
+    }
+
+    private fun ensureOfflineLucideInOtaDir() {
+        try {
+            val target = File(getOtaDir(), "lucide.min.js")
+            if (target.exists() && target.length() > 10000L) return
+            assets.open("lucide.min.js").use { input ->
+                FileOutputStream(target).use { output ->
+                    input.copyTo(output)
+                }
+            }
+        } catch (_: Exception) {}
+    }
+
+    private fun fetchUrlText(urlStr: String): String? {
+        val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 8000
+            readTimeout = 15000
+            setRequestProperty("Cache-Control", "no-cache")
+        }
+        return try {
+            if (conn.responseCode != 200) return null
+            BufferedReader(InputStreamReader(conn.inputStream, StandardCharsets.UTF_8)).use { br ->
+                br.readText()
+            }
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    private fun checkAndApplyGitHubOta(showToast: Boolean) {
+        lifecycleScope.launch(Dispatchers.IO) {
+            try {
+                val manifestStr = fetchUrlText("$OTA_MANIFEST_URL?t=${System.currentTimeMillis()}")
+                if (manifestStr.isNullOrBlank()) {
+                    if (showToast) {
+                        withContext(Dispatchers.Main) {
+                            Toast.makeText(this@MainActivity, "OTA manifest unreachable", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                    return@launch
+                }
+                val json = JSONObject(manifestStr)
+                val remoteVersion = json.optString("version", "").trim()
+                if (remoteVersion.isEmpty()) return@launch
+
+                val localVersion = prefs.getString(KEY_OTA_VERSION, "") ?: ""
+                val otaIndex = File(getOtaDir(), "index.html")
+                if (remoteVersion == localVersion && otaIndex.exists() && otaIndex.length() > 50000L) {
+                    if (showToast) {
+                        withContext(Dispatchers.Main) {
+                            Toast.makeText(this@MainActivity, "OTA already up to date (v$remoteVersion)", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                    return@launch
+                }
+
+                val html = fetchUrlText("$OTA_INDEX_URL?v=$remoteVersion")
+                if (html == null || html.length < 50000 || !html.contains("<!DOCTYPE html>") || !html.contains("</html>")) {
+                    if (showToast) {
+                        withContext(Dispatchers.Main) {
+                            Toast.makeText(this@MainActivity, "OTA download failed validation", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                    return@launch
+                }
+
+                ensureOfflineLucideInOtaDir()
+                val tmp = File(getOtaDir(), "index.html.tmp")
+                tmp.writeText(html, StandardCharsets.UTF_8)
+                if (tmp.renameTo(otaIndex)) {
+                    prefs.edit().putString(KEY_OTA_VERSION, remoteVersion).apply()
+                    withContext(Dispatchers.Main) {
+                        if (showToast) {
+                            Toast.makeText(this@MainActivity, "Updated via OTA to v$remoteVersion", Toast.LENGTH_LONG).show()
+                        }
+                        if (::webView.isInitialized && !sprintLocked) {
+                            webView.loadUrl("file://${otaIndex.absolutePath}")
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                if (showToast) {
+                    withContext(Dispatchers.Main) {
+                        Toast.makeText(this@MainActivity, "OTA error: ${e.message}", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        }
+    }
+
+    inner class FocusBridge {
+        @JavascriptInterface
+        fun getStatusJson(): String {
+            var dndOn = false
+            var dndPermission = false
+            var pinned = false
+            try {
+                val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+                if (nm != null) {
+                    dndPermission = nm.isNotificationPolicyAccessGranted
+                    val filter = nm.currentInterruptionFilter
+                    dndOn = filter != NotificationManager.INTERRUPTION_FILTER_ALL &&
+                        filter != NotificationManager.INTERRUPTION_FILTER_UNKNOWN
+                }
+            } catch (_: Exception) {}
+            try {
+                val am = getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+                if (am != null) {
+                    pinned = am.lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE
+                }
+            } catch (_: Exception) {}
+            return "{\"dndOn\":$dndOn,\"dndPermission\":$dndPermission,\"pinned\":$pinned}"
+        }
+
+        @JavascriptInterface
+        fun getDeviceId(): String = getDeviceIdSafe()
+
+        @JavascriptInterface
+        fun enableDnd() {
+            runOnUiThread {
+                try {
+                    val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return@runOnUiThread
+                    if (!nm.isNotificationPolicyAccessGranted) {
+                        startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+                    } else {
+                        nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
+                    }
+                } catch (_: Exception) {}
+            }
+        }
+
+        @JavascriptInterface
+        fun pinApp() {
+            runOnUiThread {
+                try {
+                    startLockTask()
+                } catch (_: Exception) {}
+            }
+        }
+
+        @JavascriptInterface
+        fun unpinApp() {
+            runOnUiThread {
+                try {
+                    stopLockTask()
+                } catch (_: Exception) {}
+            }
+        }
+
+        @JavascriptInterface
+        fun setLandscape(landscape: Boolean) {
+            runOnUiThread {
+                try {
+                    requestedOrientation = if (landscape) {
+                        ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                    } else {
+                        ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                    }
+                } catch (_: Exception) {}
+            }
+        }
+
+        @JavascriptInterface
+        fun setSprintLocked(locked: Boolean) {
+            sprintLocked = locked
+        }
+
+        @JavascriptInterface
+        @Suppress("DEPRECATION")
+        fun vibrate(ms: Long) {
+            try {
+                val duration = ms.coerceIn(5L, 1000L)
+                val vibrator: Vibrator? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    val vm = getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
+                    vm?.defaultVibrator
+                } else {
+                    getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+                }
+                if (vibrator != null && vibrator.hasVibrator()) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        vibrator.vibrate(VibrationEffect.createOneShot(duration, VibrationEffect.DEFAULT_AMPLITUDE))
+                    } else {
+                        vibrator.vibrate(duration)
+                    }
+                }
+            } catch (_: Exception) {}
+        }
+    }
+
+    inner class SyncBridge {
+        @JavascriptInterface
+        fun openSyncPanel() {
+            runOnUiThread { showSyncDialog() }
+        }
+
+        @JavascriptInterface
+        fun checkOtaNow() {
+            checkAndApplyGitHubOta(showToast = true)
+        }
+
+        @JavascriptInterface
+        fun getServerUrlJson(): String = gson.toJson(mapOf("serverUrl" to getServerUrl()))
+
+        @JavascriptInterface
+        fun setServerUrl(url: String) {
+            prefs.edit().putString("server_url", url.trim()).apply()
+        }
+
+        @JavascriptInterface
+        fun getSyncStatusJson(): String = runBlocking(Dispatchers.IO) {
+            val state = db.syncDao().getState()
+            val lessons = db.syncDao().getResourcesByType("lesson").size
+            val questions = db.syncDao().getResourcesByType("question").size
+            gson.toJson(
+                mapOf(
+                    "otaVersion" to getOtaVersion(),
+                    "activeVersion" to state?.activeVersion,
+                    "lastSyncedAt" to (state?.lastSyncedAt ?: 0L),
+                    "lastStatus" to (state?.lastStatus ?: "idle"),
+                    "lessonsCount" to lessons,
+                    "questionsCount" to questions,
+                    "serverUrl" to getServerUrl()
+                )
+            )
+        }
+
+        @JavascriptInterface
+        fun getOfflineLessonsJson(): String = runBlocking(Dispatchers.IO) {
+            val items = db.syncDao().getResourcesByType("lesson").map { it.payloadJson }
+            "[${items.joinToString(",")}]"
+        }
+
+        @JavascriptInterface
+        fun getOfflineQuestionsJson(): String = runBlocking(Dispatchers.IO) {
+            val items = db.syncDao().getResourcesByType("question").map { it.payloadJson }
+            "[${items.joinToString(",")}]"
+        }
+
+        @JavascriptInterface
+        fun syncNow() {
+            val url = getServerUrl()
+            if (url.startsWith("http://") || url.startsWith("https://")) {
+                runSync(url, showToast = true)
+            } else {
+                checkAndApplyGitHubOta(showToast = true)
+            }
+        }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -47,144 +347,171 @@ class MainActivity : AppCompatActivity() {
             "psycholexicon_sync.db"
         ).build()
 
-        val prefs = getSharedPreferences("psycholexicon_sync_prefs", MODE_PRIVATE)
-        val savedUrl = prefs.getString("server_url", "https://sync.psycholexicon.app") ?: "https://sync.psycholexicon.app"
-
-        val rootScroll = ScrollView(this).apply {
-            setBackgroundColor(Color.parseColor("#0F172A"))
+        val root = FrameLayout(this).apply {
+            setBackgroundColor(Color.parseColor("#0B0E1D"))
         }
 
-        val container = LinearLayout(this).apply {
+        webView = WebView(this).apply {
+            setBackgroundColor(Color.parseColor("#0B0E1D"))
+            setLayerType(View.LAYER_TYPE_HARDWARE, null)
+            fitsSystemWindows = true
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT_WATCH) {
+                setOnApplyWindowInsetsListener { v, insets ->
+                    @Suppress("DEPRECATION")
+                    v.setPadding(
+                        insets.systemWindowInsetLeft,
+                        insets.systemWindowInsetTop,
+                        insets.systemWindowInsetRight,
+                        insets.systemWindowInsetBottom
+                    )
+                    @Suppress("DEPRECATION")
+                    insets.consumeSystemWindowInsets()
+                }
+            }
+        }
+
+        val settings = webView.settings
+        settings.javaScriptEnabled = true
+        settings.domStorageEnabled = true
+        settings.allowFileAccess = true
+        settings.databaseEnabled = true
+        settings.mediaPlaybackRequiresUserGesture = false
+        settings.useWideViewPort = true
+        settings.loadWithOverviewMode = true
+
+        webView.addJavascriptInterface(FocusBridge(), "AndroidFocusBridge")
+        webView.addJavascriptInterface(SyncBridge(), "PsycholexiconSync")
+        webView.webViewClient = WebViewClient()
+        webView.webChromeClient = WebChromeClient()
+
+        root.addView(
+            webView,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        )
+
+        val syncPill = TextView(this).apply {
+            text = "SYNC"
+            textSize = 11f
+            setTextColor(Color.WHITE)
+            setBackgroundColor(Color.parseColor("#CC4F46E5"))
+            setPadding(24, 12, 24, 12)
+            setOnClickListener { showSyncDialog() }
+        }
+        val pillLp = FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.WRAP_CONTENT,
+            FrameLayout.LayoutParams.WRAP_CONTENT
+        ).apply {
+            gravity = Gravity.BOTTOM or Gravity.END
+            rightMargin = 28
+            bottomMargin = 160
+        }
+        root.addView(syncPill, pillLp)
+
+        setContentView(root)
+        ensureOfflineLucideInOtaDir()
+
+        val otaIndex = File(getOtaDir(), "index.html")
+        if (otaIndex.exists() && otaIndex.length() > 50000L) {
+            webView.loadUrl("file://${otaIndex.absolutePath}")
+        } else {
+            webView.loadUrl("file:///android_asset/index.html")
+        }
+
+        // Auto-check GitHub OTA from Psycholexicon-sync1/ota/ on startup
+        checkAndApplyGitHubOta(showToast = false)
+
+        // Also auto-sync with centralized Psycholexicon Sync backend if configured
+        val savedUrl = getServerUrl()
+        if (savedUrl.startsWith("http://") || savedUrl.startsWith("https://")) {
+            runSync(savedUrl, showToast = false)
+        }
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (sprintLocked) {
+                    webView.evaluateJavascript("if(window.onNativeBackPressed)window.onNativeBackPressed();", null)
+                    return
+                }
+                webView.evaluateJavascript(
+                    "(function(){ if(window.onNativeBackPressed) return window.onNativeBackPressed(); return 'exit'; })()"
+                ) { value ->
+                    if ("\"handled\"" == value) return@evaluateJavascript
+                    if (webView.canGoBack()) {
+                        webView.goBack()
+                    } else {
+                        finish()
+                    }
+                }
+            }
+        })
+    }
+
+    private fun showSyncDialog() {
+        val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(48, 64, 48, 64)
+            setPadding(48, 36, 48, 24)
         }
 
-        val title = TextView(this).apply {
-            text = "Psycholexicon Sync"
-            textSize = 26f
-            typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.WHITE)
-        }
-
-        val subtitle = TextView(this).apply {
-            text = "Centralized Offline Content Sync & Reader"
-            textSize = 14f
-            setTextColor(Color.parseColor("#94A3B8"))
-            setPadding(0, 8, 0, 32)
-        }
-
-        val urlLabel = TextView(this).apply {
-            text = "Sync Backend Server URL"
+        val infoText = TextView(this).apply {
+            text = "Loading sync status..."
             textSize = 13f
-            setTextColor(Color.parseColor("#CBD5E1"))
-            setPadding(0, 0, 0, 8)
+            setPadding(0, 0, 0, 20)
         }
 
-        urlInput = EditText(this).apply {
-            setText(savedUrl)
-            hint = "https://your-sync-server.example.com"
-            setTextColor(Color.WHITE)
-            setHintTextColor(Color.parseColor("#64748B"))
-            setBackgroundColor(Color.parseColor("#1E293B"))
-            setPadding(28, 24, 28, 24)
+        val urlInput = EditText(this).apply {
+            hint = "Optional Sync Server URL (https://...)"
+            setText(getServerUrl())
             isSingleLine = true
         }
 
-        syncButton = Button(this).apply {
-            text = "Sync Now"
-            setBackgroundColor(Color.parseColor("#6366F1"))
-            setTextColor(Color.WHITE)
-            setPadding(24, 28, 24, 28)
-        }
+        box.addView(infoText)
+        box.addView(urlInput)
 
-        val dashboardButton = Button(this).apply {
-            text = "Open Admin Dashboard"
-            setBackgroundColor(Color.parseColor("#1E293B"))
-            setTextColor(Color.parseColor("#E2E8F0"))
-            setPadding(24, 24, 24, 24)
-        }
-
-        statusText = TextView(this).apply {
-            text = "Ready. Enter your Sync Backend URL and tap Sync Now."
-            textSize = 14f
-            setTextColor(Color.parseColor("#38BDF8"))
-            setBackgroundColor(Color.parseColor("#1E293B"))
-            setPadding(28, 24, 28, 24)
-        }
-
-        statsText = TextView(this).apply {
-            text = "Loading local offline database..."
-            textSize = 14f
-            setTextColor(Color.parseColor("#E2E8F0"))
-            setBackgroundColor(Color.parseColor("#1E293B"))
-            setPadding(28, 24, 28, 24)
-        }
-
-        val offlineHeader = TextView(this).apply {
-            text = "Offline Synced Lessons & Questions"
-            textSize = 18f
-            typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.WHITE)
-            setPadding(0, 32, 0, 12)
-        }
-
-        contentList = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-        }
-
-        fun addSpacer(dp: Int = 16) {
-            container.addView(Space(this).apply {
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    (dp * resources.displayMetrics.density).toInt()
-                )
-            })
-        }
-
-        container.addView(title)
-        container.addView(subtitle)
-        container.addView(urlLabel)
-        container.addView(urlInput)
-        addSpacer(14)
-        container.addView(syncButton)
-        addSpacer(10)
-        container.addView(dashboardButton)
-        addSpacer(16)
-        container.addView(statusText)
-        addSpacer(12)
-        container.addView(statsText)
-        container.addView(offlineHeader)
-        container.addView(contentList)
-
-        rootScroll.addView(container)
-        setContentView(rootScroll)
-
-        syncButton.setOnClickListener {
-            val rawUrl = urlInput.text.toString().trim()
-            if (!rawUrl.startsWith("http://") && !rawUrl.startsWith("https://")) {
-                statusText.text = "Please enter a valid http:// or https:// server URL."
-                return@setOnClickListener
+        lifecycleScope.launch {
+            val statusStr = withContext(Dispatchers.IO) {
+                val state = db.syncDao().getState()
+                val lessons = db.syncDao().getResourcesByType("lesson").size
+                val questions = db.syncDao().getResourcesByType("question").size
+                val timeStr = if (state != null && state.lastSyncedAt > 0L) {
+                    SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(state.lastSyncedAt))
+                } else {
+                    "Never"
+                }
+                "GitHub OTA Version: ${getOtaVersion()}\n" +
+                    "Sync Server Version: ${state?.activeVersion ?: "Not connected"}\n" +
+                    "Last Server Sync: $timeStr\n" +
+                    "Synced Lessons: $lessons  |  Questions: $questions"
             }
-            prefs.edit().putString("server_url", rawUrl).apply()
-            runSync(rawUrl)
+            infoText.text = statusStr
         }
 
-        dashboardButton.setOnClickListener {
-            val rawUrl = urlInput.text.toString().trim()
-            if (rawUrl.startsWith("http://") || rawUrl.startsWith("https://")) {
-                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(rawUrl)))
-            } else {
-                Toast.makeText(this, "Enter a valid URL first", Toast.LENGTH_SHORT).show()
+        AlertDialog.Builder(this)
+            .setTitle("Psycholexicon Sync & OTA")
+            .setView(box)
+            .setPositiveButton("Check OTA & Sync") { _, _ ->
+                checkAndApplyGitHubOta(showToast = true)
+                val url = urlInput.text.toString().trim()
+                if (url.startsWith("http://") || url.startsWith("https://")) {
+                    prefs.edit().putString("server_url", url).apply()
+                    runSync(url, showToast = true)
+                }
             }
-        }
-
-        refreshOfflineSummary()
+            .setNeutralButton("Admin Web") { _, _ ->
+                val url = urlInput.text.toString().trim()
+                if (url.startsWith("http://") || url.startsWith("https://")) {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                } else {
+                    Toast.makeText(this, "Enter a Sync Server URL first", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton("Close", null)
+            .show()
     }
 
-    private fun runSync(baseUrl: String) {
-        syncButton.isEnabled = false
-        statusText.text = "Checking for content updates from $baseUrl..."
-
+    private fun runSync(baseUrl: String, showToast: Boolean) {
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) {
                 try {
@@ -195,13 +522,8 @@ class MainActivity : AppCompatActivity() {
                         .build()
                         .create(SyncApiService::class.java)
 
-                    val deviceId = Settings.Secure.getString(
-                        applicationContext.contentResolver,
-                        Settings.Secure.ANDROID_ID
-                    ) ?: "android-device"
-
                     val stagingDir = File(filesDir, "psycholexicon_sync/staging")
-                    val engine = SyncEngine(api, db.syncDao(), stagingDir, "1.0.0", deviceId)
+                    val engine = SyncEngine(api, db.syncDao(), stagingDir, "1.0.0", getDeviceIdSafe())
                     val res = engine.syncNow()
                     PsycholexiconSyncWorker.schedulePeriodic(applicationContext, normalizedUrl, "1.0.0")
                     res
@@ -210,77 +532,22 @@ class MainActivity : AppCompatActivity() {
                 }
             }
 
-            statusText.text = when (result) {
-                is SyncResult.UpToDate -> "Already up to date (Version: ${result.version ?: "none"})."
-                is SyncResult.Updated -> "Synced version ${result.version} (${result.mode}, ${result.updatedCount} resources updated)."
-                is SyncResult.Incompatible -> "App update required: server requires app version >= ${result.minAppVersion}."
-                is SyncResult.Failure -> "Sync failed: ${result.reason}"
+            if (showToast) {
+                val msg = when (result) {
+                    is SyncResult.UpToDate -> "Server up to date (${result.version ?: "none"})"
+                    is SyncResult.Updated -> "Server synced v${result.version} (${result.updatedCount} items)"
+                    is SyncResult.Incompatible -> "App update required (>= ${result.minAppVersion})"
+                    is SyncResult.Failure -> "Server sync failed: ${result.reason}"
+                }
+                Toast.makeText(this@MainActivity, msg, Toast.LENGTH_LONG).show()
             }
-            syncButton.isEnabled = true
-            refreshOfflineSummary()
         }
     }
 
-    private fun refreshOfflineSummary() {
-        lifecycleScope.launch {
-            val summary = withContext(Dispatchers.IO) {
-                val dao = db.syncDao()
-                val state = dao.getState()
-                val lessons = dao.getResourcesByType("lesson")
-                val questions = dao.getResourcesByType("question")
-                val games = dao.getResourcesByType("game")
-                Triple(state, lessons, Pair(questions.size, games.size))
-            }
-
-            val state = summary.first
-            val lessons = summary.second
-            val qCount = summary.third.first
-            val gCount = summary.third.second
-
-            val formattedTime = if (state != null && state.lastSyncedAt > 0L) {
-                SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(state.lastSyncedAt))
-            } else {
-                "Never"
-            }
-
-            statsText.text = buildString {
-                appendLine("Active Content Version: ${state?.activeVersion ?: "Not synced yet"}")
-                appendLine("Last Synced: $formattedTime")
-                appendLine("Offline Lessons: ${lessons.size}")
-                appendLine("Offline Questions: $qCount")
-                append("Game Configs: $gCount")
-            }
-
-            contentList.removeAllViews()
-            if (lessons.isEmpty()) {
-                contentList.addView(TextView(this@MainActivity).apply {
-                    text = "No offline lessons yet. Connect to your Psycholexicon Sync backend and tap Sync Now."
-                    setTextColor(Color.parseColor("#94A3B8"))
-                    setPadding(0, 8, 0, 8)
-                })
-            } else {
-                for (item in lessons.take(25)) {
-                    val titleStr = try {
-                        gson.fromJson(item.payloadJson, JsonObject::class.java)
-                            .get("title")?.asString ?: item.resourceKey
-                    } catch (_: Exception) {
-                        item.resourceKey
-                    }
-                    val card = TextView(this@MainActivity).apply {
-                        text = "$titleStr  (v${item.resourceVersion})"
-                        textSize = 15f
-                        setTextColor(Color.WHITE)
-                        setBackgroundColor(Color.parseColor("#1E293B"))
-                        setPadding(28, 24, 28, 24)
-                        gravity = Gravity.CENTER_VERTICAL
-                    }
-                    val lp = LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                    ).apply { bottomMargin = 16 }
-                    contentList.addView(card, lp)
-                }
-            }
+    override fun onResume() {
+        super.onResume()
+        if (::webView.isInitialized) {
+            webView.evaluateJavascript("if(window.refreshNativeFocusStatus)window.refreshNativeFocusStatus();", null)
         }
     }
 }
