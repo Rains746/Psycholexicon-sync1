@@ -20,7 +20,7 @@ describe('Psycholexicon Sync — End-to-End Platform Suite', () => {
 
   beforeAll(async () => {
     process.env.NODE_ENV = 'test';
-    db = await createDatabase('sqlite::memory:');
+    db = await createDatabase(process.env.TEST_DATABASE_URL || 'sqlite::memory:');
     app = createApp(db);
   });
 
