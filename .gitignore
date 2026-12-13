@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build outputs
+dist/
+**/dist/
+build/
+**/build/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# Local SQLite data
+backend/data/
+*.sqlite
+*.db
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# Android / Gradle
+.gradle/
+local.properties
+*.iml
+.idea/

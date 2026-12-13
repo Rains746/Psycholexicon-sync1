@@ -1,0 +1,638 @@
+openapi: 3.1.0
+info:
+  title: Psycholexicon Sync API
+  version: 1.0.0
+  description: >
+    Centralized content management, validation, versioning, publishing, rollback,
+    and incremental synchronization REST API for the Psycholexicon Android application.
+servers:
+  - url: http://localhost:4000
+    description: Local development server
+  - url: https://sync.psycholexicon.app
+    description: Production server (replace with your deployed domain)
+tags:
+  - name: System
+  - name: Auth
+  - name: Curriculum
+  - name: Lessons
+  - name: Questions
+  - name: Games
+  - name: Validation
+  - name: Publishing & Versions
+  - name: Sync (Public App)
+  - name: Administration
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        code:
+          type: string
+        details:
+          type: array
+          items:
+            type: object
+    AuthCredentials:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+    CurriculumNodeInput:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: string
+          pattern: '^[a-z0-9_-]{2,64}$'
+        name:
+          type: string
+        description:
+          type: string
+        parent_id:
+          type: string
+          nullable: true
+        display_order:
+          type: integer
+          minimum: 0
+        status:
+          type: string
+          enum: [draft, published, archived]
+    LessonSection:
+      type: object
+      required: [section_number, title, content_markdown]
+      properties:
+        section_number:
+          type: integer
+          minimum: 1
+          maximum: 16
+        title:
+          type: string
+        content_markdown:
+          type: string
+    LessonInput:
+      type: object
+      required: [id, title, category_id, stage_id, unit_id, part_id, sections]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        category_id:
+          type: string
+        stage_id:
+          type: string
+        unit_id:
+          type: string
+        part_id:
+          type: string
+        status:
+          type: string
+          enum: [draft, published, archived]
+        sections:
+          type: array
+          minItems: 16
+          maxItems: 16
+          items:
+            $ref: '#/components/schemas/LessonSection'
+        references:
+          type: array
+          items:
+            type: string
+        citations:
+          type: array
+          items:
+            type: string
+        images:
+          type: array
+          items:
+            type: object
+            properties:
+              url: { type: string }
+              caption: { type: string }
+    QuestionInput:
+      type: object
+      required: [id, category_id, unit_id, part_id, question_type, question_text, options, correct_answer, explanation, difficulty]
+      properties:
+        id:
+          type: string
+        category_id:
+          type: string
+        unit_id:
+          type: string
+        part_id:
+          type: string
+        question_type:
+          type: string
+          enum: [mcq, multiple_select, true_false, matching, fill_in_the_blank, scenario, application]
+        question_text:
+          type: string
+        options:
+          type: array
+          items: {}
+        correct_answer: {}
+        explanation:
+          type: string
+        difficulty:
+          type: string
+          enum: [easy, medium, hard, clinical]
+        topic_tags:
+          type: array
+          items:
+            type: string
+        source_reference:
+          type: string
+        status:
+          type: string
+          enum: [draft, published, archived]
+    GameConfigInput:
+      type: object
+      required: [id, game_mode, display_name, allowed_question_types, difficulty_levels, scoring_rules, curriculum_topic_ids, question_ids]
+      properties:
+        id:
+          type: string
+        game_mode:
+          type: string
+        display_name:
+          type: string
+        enabled:
+          type: boolean
+        min_app_version:
+          type: string
+        allowed_question_types:
+          type: array
+          items:
+            type: string
+        difficulty_levels:
+          type: array
+          items:
+            type: string
+        scoring_rules:
+          type: object
+        curriculum_topic_ids:
+          type: array
+          items:
+            type: string
+        question_ids:
+          type: array
+          items:
+            type: string
+    PublishInput:
+      type: object
+      required: [version_number]
+      properties:
+        version_number:
+          type: string
+          example: '1.0.0'
+        min_app_version:
+          type: string
+          example: '1.0.0'
+        notes:
+          type: string
+    RollbackInput:
+      type: object
+      required: [target_release_id, new_version_number]
+      properties:
+        target_release_id:
+          type: string
+        new_version_number:
+          type: string
+        reason:
+          type: string
+paths:
+  /health:
+    get:
+      tags: [System]
+      summary: Service health check
+      responses:
+        '200':
+          description: Service healthy
+  /api/v1/auth/bootstrap:
+    post:
+      tags: [Auth]
+      summary: Create the initial SUPER_ADMIN account (only allowed when 0 users exist)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/AuthCredentials'
+                - type: object
+                  required: [name]
+                  properties:
+                    name: { type: string }
+      responses:
+        '201': { description: Initial super admin created }
+        '409': { description: Already bootstrapped }
+  /api/v1/auth/login:
+    post:
+      tags: [Auth]
+      summary: Authenticate an administrator or editor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthCredentials'
+      responses:
+        '200': { description: Returns JWT token and user profile }
+        '401': { description: Invalid credentials }
+  /api/v1/auth/me:
+    get:
+      tags: [Auth]
+      security: [{ BearerAuth: [] }]
+      summary: Return current authenticated user profile
+      responses:
+        '200': { description: Current user }
+  /api/v1/auth/users:
+    get:
+      tags: [Auth]
+      security: [{ BearerAuth: [] }]
+      summary: List administrators and editors (SUPER_ADMIN, ADMIN)
+      responses:
+        '200': { description: User list }
+    post:
+      tags: [Auth]
+      security: [{ BearerAuth: [] }]
+      summary: Create a new administrator, editor, or viewer (SUPER_ADMIN, ADMIN)
+      responses:
+        '201': { description: User created }
+  /api/v1/curriculum:
+    get:
+      tags: [Curriculum]
+      security: [{ BearerAuth: [] }]
+      summary: Retrieve full hierarchical curriculum tree and orphan report
+      responses:
+        '200': { description: Curriculum hierarchy }
+  /api/v1/curriculum/export:
+    get:
+      tags: [Curriculum]
+      security: [{ BearerAuth: [] }]
+      summary: Bulk export categories, stages, units, and parts
+      responses:
+        '200': { description: JSON bundle }
+  /api/v1/curriculum/import:
+    post:
+      tags: [Curriculum]
+      security: [{ BearerAuth: [] }]
+      summary: Bulk import curriculum hierarchy preserving existing IDs
+      responses:
+        '200': { description: Import summary }
+  /api/v1/categories:
+    get:
+      tags: [Curriculum]
+      security: [{ BearerAuth: [] }]
+      summary: List categories (paginated & filterable)
+      responses:
+        '200': { description: Categories list }
+    post:
+      tags: [Curriculum]
+      security: [{ BearerAuth: [] }]
+      summary: Create a category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CurriculumNodeInput' }
+      responses:
+        '201': { description: Category created }
+  /api/v1/categories/reorder:
+    put:
+      tags: [Curriculum]
+      security: [{ BearerAuth: [] }]
+      summary: Reorder categories
+      responses:
+        '200': { description: Reordered }
+  /api/v1/categories/{id}:
+    put:
+      tags: [Curriculum]
+      security: [{ BearerAuth: [] }]
+      summary: Update a category (preserving immutable ID)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Updated }
+  /api/v1/categories/{id}/archive:
+    post:
+      tags: [Curriculum]
+      security: [{ BearerAuth: [] }]
+      summary: Soft-archive a category (protects against accidental deletion)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Archived }
+  /api/v1/stages:
+    get:
+      tags: [Curriculum]
+      security: [{ BearerAuth: [] }]
+      summary: List stages (also supports /stages/reorder, /stages/{id}, /stages/{id}/archive)
+      responses:
+        '200': { description: Stages list }
+    post:
+      tags: [Curriculum]
+      security: [{ BearerAuth: [] }]
+      summary: Create a stage linked to a category
+      responses:
+        '201': { description: Stage created }
+  /api/v1/units:
+    get:
+      tags: [Curriculum]
+      security: [{ BearerAuth: [] }]
+      summary: List units (also supports /units/reorder, /units/{id}, /units/{id}/archive)
+      responses:
+        '200': { description: Units list }
+    post:
+      tags: [Curriculum]
+      security: [{ BearerAuth: [] }]
+      summary: Create a unit linked to a stage
+      responses:
+        '201': { description: Unit created }
+  /api/v1/parts:
+    get:
+      tags: [Curriculum]
+      security: [{ BearerAuth: [] }]
+      summary: List parts (also supports /parts/reorder, /parts/{id}, /parts/{id}/archive)
+      responses:
+        '200': { description: Parts list }
+    post:
+      tags: [Curriculum]
+      security: [{ BearerAuth: [] }]
+      summary: Create a part linked to a unit
+      responses:
+        '201': { description: Part created }
+  /api/v1/lessons/template:
+    get:
+      tags: [Lessons]
+      security: [{ BearerAuth: [] }]
+      summary: Retrieve the canonical 16-section Psycholexicon reading template
+      responses:
+        '200': { description: 16-section template }
+  /api/v1/lessons:
+    get:
+      tags: [Lessons]
+      security: [{ BearerAuth: [] }]
+      summary: List lessons with pagination and curriculum filtering
+      responses:
+        '200': { description: Lessons list }
+    post:
+      tags: [Lessons]
+      security: [{ BearerAuth: [] }]
+      summary: Create a 16-section lesson and initial revision
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LessonInput' }
+      responses:
+        '201': { description: Lesson created }
+  /api/v1/lessons/{id}:
+    put:
+      tags: [Lessons]
+      security: [{ BearerAuth: [] }]
+      summary: Update a lesson (autosave or manual edit) and record a revision snapshot
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Lesson updated }
+  /api/v1/lessons/{id}/revisions:
+    get:
+      tags: [Lessons]
+      security: [{ BearerAuth: [] }]
+      summary: List revision history for a lesson
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Revision list }
+  /api/v1/questions:
+    get:
+      tags: [Questions]
+      security: [{ BearerAuth: [] }]
+      summary: List questions with type, difficulty, and curriculum filtering
+      responses:
+        '200': { description: Questions list }
+    post:
+      tags: [Questions]
+      security: [{ BearerAuth: [] }]
+      summary: Create a question in the centralized question bank
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/QuestionInput' }
+      responses:
+        '201': { description: Question created }
+  /api/v1/questions/{id}:
+    put:
+      tags: [Questions]
+      security: [{ BearerAuth: [] }]
+      summary: Update an existing question
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Question updated }
+  /api/v1/games:
+    get:
+      tags: [Games]
+      security: [{ BearerAuth: [] }]
+      summary: List centralized game mode content configurations
+      responses:
+        '200': { description: Game configs }
+    post:
+      tags: [Games]
+      security: [{ BearerAuth: [] }]
+      summary: Create a game mode content configuration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GameConfigInput' }
+      responses:
+        '201': { description: Game config created }
+  /api/v1/games/{id}:
+    put:
+      tags: [Games]
+      security: [{ BearerAuth: [] }]
+      summary: Update a game mode content configuration
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Game config updated }
+  /api/v1/validation/run:
+    get:
+      tags: [Validation]
+      security: [{ BearerAuth: [] }]
+      summary: Run full content validation engine across curriculum, lessons, questions, and games
+      responses:
+        '200': { description: Validation report with Error, Warning, and Information findings }
+  /api/v1/versions:
+    get:
+      tags: [Publishing & Versions]
+      security: [{ BearerAuth: [] }]
+      summary: List immutable published releases
+      responses:
+        '200': { description: Releases list }
+  /api/v1/versions/compare:
+    get:
+      tags: [Publishing & Versions]
+      security: [{ BearerAuth: [] }]
+      summary: Compare two published releases
+      parameters:
+        - in: query
+          name: from
+          required: true
+          schema: { type: string }
+        - in: query
+          name: to
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Diff of added, modified, and removed resources }
+  /api/v1/publish:
+    post:
+      tags: [Publishing & Versions]
+      security: [{ BearerAuth: [] }]
+      summary: Validate and publish an immutable content release (blocked on critical errors)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PublishInput' }
+      responses:
+        '201': { description: Release published }
+        '422': { description: Blocked by validation errors }
+  /api/v1/rollback:
+    post:
+      tags: [Publishing & Versions]
+      security: [{ BearerAuth: [] }]
+      summary: Non-destructively roll back to a previous release as a new immutable version
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RollbackInput' }
+      responses:
+        '201': { description: Rollback release created }
+  /api/v1/sync/check:
+    get:
+      tags: [Sync (Public App)]
+      summary: Check whether a newer compatible content release exists
+      parameters:
+        - in: query
+          name: current_version
+          schema: { type: string }
+        - in: query
+          name: app_version
+          schema: { type: string }
+        - in: query
+          name: device_id
+          schema: { type: string }
+      responses:
+        '200': { description: Update status and latest version metadata }
+        '426': { description: App version incompatible with latest content release }
+  /api/v1/sync/manifest:
+    get:
+      tags: [Sync (Public App)]
+      summary: Retrieve full or incremental resource manifest with SHA-256 checksums
+      parameters:
+        - in: query
+          name: from_version
+          schema: { type: string }
+        - in: query
+          name: app_version
+          schema: { type: string }
+        - in: query
+          name: device_id
+          schema: { type: string }
+      responses:
+        '200': { description: Manifest payload }
+        '426': { description: App version incompatible }
+  /api/v1/sync/download:
+    get:
+      tags: [Sync (Public App)]
+      summary: Download full or incremental content bundle with ETag (304) and HTTP Range (206) support
+      parameters:
+        - in: query
+          name: release_id
+          schema: { type: string }
+        - in: query
+          name: from_version
+          schema: { type: string }
+        - in: query
+          name: resources
+          description: Comma-separated resource keys (e.g. lesson:les_01,question:q_01)
+          schema: { type: string }
+        - in: header
+          name: If-None-Match
+          schema: { type: string }
+        - in: header
+          name: Range
+          description: Byte range for interrupted download recovery (e.g. bytes=1024-)
+          schema: { type: string }
+      responses:
+        '200': { description: Complete payload with X-Content-SHA256 and ETag headers }
+        '206': { description: Partial byte range for resumed download }
+        '304': { description: Not modified (duplicate download prevented) }
+  /api/v1/dashboard/stats:
+    get:
+      tags: [Administration]
+      security: [{ BearerAuth: [] }]
+      summary: Retrieve all 12 dashboard KPI metrics and recent sync activity
+      responses:
+        '200': { description: Dashboard KPIs }
+  /api/v1/sync/logs:
+    get:
+      tags: [Administration]
+      security: [{ BearerAuth: [] }]
+      summary: List recent synchronization events
+      responses:
+        '200': { description: Sync logs }
+  /api/v1/audit-logs:
+    get:
+      tags: [Administration]
+      security: [{ BearerAuth: [] }]
+      summary: List administrative audit trail
+      responses:
+        '200': { description: Audit logs }
+  /api/v1/settings:
+    get:
+      tags: [Administration]
+      security: [{ BearerAuth: [] }]
+      summary: Read system settings
+      responses:
+        '200': { description: Settings map }
+    put:
+      tags: [Administration]
+      security: [{ BearerAuth: [] }]
+      summary: Update system settings (SUPER_ADMIN, ADMIN)
+      responses:
+        '200': { description: Updated settings }
