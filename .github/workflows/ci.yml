@@ -101,12 +101,9 @@ jobs:
       - name: Production build
         run: npm run build
 
-  android-sync-module:
-    name: Android Sync Module Gradle Build
+  android-apk:
+    name: Build Psycholexicon Sync Android APK
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: android-sync-module
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -117,11 +114,17 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
 
-      - name: Compile Android Sync library (assembleDebug)
-        run: gradle assembleDebug --stacktrace
+      - name: Build Android Sync Module & Debug APK
+        run: gradle :android-sync-module:assembleDebug :android-app:assembleDebug --stacktrace
+
+      - name: Upload Psycholexicon Sync APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: psycholexicon-sync-debug-apk
+          path: android-app/build/outputs/apk/debug/android-app-debug.apk
+          if-no-files-found: error
