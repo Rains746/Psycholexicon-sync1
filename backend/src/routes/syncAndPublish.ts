@@ -3,6 +3,7 @@ import { DatabaseAdapter } from '../db/database';
 import { AuthedRequest, recordAudit, requireAuth, requireRole } from '../middleware/auth';
 import { validateAllContent } from '../services/validationEngine';
 import { compareReleases, publishRelease, rollbackRelease } from '../services/publishEngine';
+import { publishToGitHubOta } from '../services/githubOtaPublisher';
 import { checkForUpdate, getDownloadPayload, getSyncManifest } from '../services/syncEngine';
 import { sha256 } from '../utils/crypto';
 
@@ -142,6 +143,20 @@ export function createSyncAndPublishRouter(db: DatabaseAdapter): Router {
         res.status(422).json({ error: e.message, report: e.report });
         return;
       }
+      next(err);
+    }
+  });
+
+  router.post('/publish/github-ota', requireAuth, requireRole('SUPER_ADMIN', 'ADMIN'), async (req: AuthedRequest, res, next) => {
+    try {
+      const result = await publishToGitHubOta(db, req.user!, {
+        announcement: req.body?.announcement,
+        repo: req.body?.repo,
+        branch: req.body?.branch,
+        filePath: req.body?.filePath,
+      });
+      res.status(200).json(result);
+    } catch (err) {
       next(err);
     }
   });

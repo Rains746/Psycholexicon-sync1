@@ -15,7 +15,7 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.provider.Settings
-import android.view.Gravity
+import android.view.KeyEvent
 import android.view.View
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
@@ -66,6 +66,8 @@ class MainActivity : AppCompatActivity() {
     private val gson = Gson()
     @Volatile
     private var sprintLocked = false
+    private var secretTapCount = 0
+    private var lastSecretTapMs = 0L
 
     private val prefs by lazy {
         getSharedPreferences("psycholexicon_sync_prefs", MODE_PRIVATE)
@@ -392,24 +394,6 @@ class MainActivity : AppCompatActivity() {
             )
         )
 
-        val syncPill = TextView(this).apply {
-            text = "SYNC"
-            textSize = 11f
-            setTextColor(Color.WHITE)
-            setBackgroundColor(Color.parseColor("#CC4F46E5"))
-            setPadding(24, 12, 24, 12)
-            setOnClickListener { showSyncDialog() }
-        }
-        val pillLp = FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.WRAP_CONTENT,
-            FrameLayout.LayoutParams.WRAP_CONTENT
-        ).apply {
-            gravity = Gravity.BOTTOM or Gravity.END
-            rightMargin = 28
-            bottomMargin = 160
-        }
-        root.addView(syncPill, pillLp)
-
         setContentView(root)
         ensureOfflineLucideInOtaDir()
 
@@ -542,6 +526,24 @@ class MainActivity : AppCompatActivity() {
                 Toast.makeText(this@MainActivity, msg, Toast.LENGTH_LONG).show()
             }
         }
+    }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        if (keyCode == KeyEvent.KEYCODE_VOLUME_UP) {
+            val now = System.currentTimeMillis()
+            if (now - lastSecretTapMs > 2000L) {
+                secretTapCount = 1
+            } else {
+                secretTapCount++
+            }
+            lastSecretTapMs = now
+            if (secretTapCount >= 5) {
+                secretTapCount = 0
+                showSyncDialog()
+                return true
+            }
+        }
+        return super.onKeyDown(keyCode, event)
     }
 
     override fun onResume() {

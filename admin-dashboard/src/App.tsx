@@ -75,6 +75,7 @@ export default function App() {
     correctAnswerText: '0', explanation: '', difficulty: 'medium', source_reference: '',
   });
   const [releaseNotes, setReleaseNotes] = useState('');
+  const [otaAnnouncement, setOtaAnnouncement] = useState('');
   const [minAppVersion, setMinAppVersion] = useState('2.0.0');
   const [compareFrom, setCompareFrom] = useState('');
   const [compareTo, setCompareTo] = useState('');
@@ -211,6 +212,14 @@ export default function App() {
     } catch (err: any) {
       notify(err.message);
     }
+  };
+
+  const handlePushGitHubOta = async () => {
+    try {
+      const res = await apiRequest('/publish/github-ota', { method: 'POST', body: { announcement: otaAnnouncement } });
+      notify(`Pushed OTA v${res.version} to ${res.repo} (${res.filePath})`);
+      setOtaAnnouncement('');
+    } catch (err: any) { notify(`Error: ${err.message}`); }
   };
 
   const handlePublish = async () => {
@@ -550,6 +559,12 @@ export default function App() {
               <input placeholder="Min App Version (e.g. 2.0.0)" value={minAppVersion} onChange={(e) => setMinAppVersion(e.target.value)} className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800" />
               <textarea placeholder="Release Notes" value={releaseNotes} onChange={(e) => setReleaseNotes(e.target.value)} className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800" />
               <button disabled={!validation?.canPublish} onClick={handlePublish} className="px-4 py-2 rounded-lg bg-emerald-600 disabled:opacity-40 font-semibold">Publish Immutable Release</button>
+            </div>
+            <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3 text-xs">
+              <div className="font-semibold text-sm text-indigo-300">Push Latest Release to GitHub OTA</div>
+              <p className="text-slate-400">Securely commits the latest published content to <code>ota/remote_content.json</code> using your server-side <code>GITHUB_TOKEN</code>. Installed APKs pick it up silently.</p>
+              <input placeholder="Optional OTA announcement banner text" value={otaAnnouncement} onChange={(e) => setOtaAnnouncement(e.target.value)} className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800" />
+              <button onClick={handlePushGitHubOta} className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 font-semibold">Publish to GitHub OTA</button>
             </div>
           </div>
         )}
