@@ -9,7 +9,7 @@ import { apiRequest, getStoredToken, setStoredToken } from './api/client';
 type NavKey =
   | 'overview' | 'curriculum' | 'categories' | 'stages' | 'units' | 'parts'
   | 'lessons' | 'questions' | 'games' | 'validation' | 'publishing'
-  | 'versions' | 'rollback' | 'sync' | 'keys' | 'users' | 'settings' | 'audit';
+  | 'versions' | 'rollback' | 'sync' | 'users' | 'settings' | 'audit';
 
 const NAV_ITEMS: Array<{ key: NavKey; label: string; icon: React.ComponentType<{ className?: string }> }> = [
   { key: 'overview', label: 'Dashboard Overview', icon: LayoutDashboard },
@@ -26,7 +26,6 @@ const NAV_ITEMS: Array<{ key: NavKey; label: string; icon: React.ComponentType<{
   { key: 'versions', label: 'Version History', icon: GitBranch },
   { key: 'rollback', label: 'Rollback', icon: RotateCcw },
   { key: 'sync', label: 'Sync Monitoring', icon: Activity },
-  { key: 'keys', label: 'App Unlock Keys', icon: Shield },
   { key: 'users', label: 'Users & Admins', icon: Users },
   { key: 'settings', label: 'System Settings', icon: Settings },
   { key: 'audit', label: 'Audit Logs', icon: Shield },
@@ -76,40 +75,6 @@ export default function App() {
     correctAnswerText: '0', explanation: '', difficulty: 'medium', source_reference: '',
   });
   const [releaseNotes, setReleaseNotes] = useState('');
-  const [otaAnnouncement, setOtaAnnouncement] = useState('');
-  const [keyRecipient, setKeyRecipient] = useState('');
-  const [keyTier, setKeyTier] = useState<'I' | 'A' | 'IA' | 'IAC'>('IAC');
-  const [issuedKeys, setIssuedKeys] = useState<Array<{ id: string; recipient: string; tier: string; code: string; createdAt: string }>>(() => {
-    try { return JSON.parse(localStorage.getItem('pl_sync_issued_keys') || '[]'); } catch { return []; }
-  });
-
-  const computeReceiptChecksum = (raw: string) => {
-    let h = 2166136261;
-    for (let i = 0; i < raw.length; i++) {
-      h ^= raw.charCodeAt(i);
-      h = Math.imul(h, 16777619);
-    }
-    return (h >>> 0).toString(36).toUpperCase().padStart(6, '0').slice(0, 6);
-  };
-
-  const handleGenerateAppKey = () => {
-    const raw = `PL1-${keyTier}-LIFE`;
-    const code = `${raw}-${computeReceiptChecksum(raw)}`;
-    const tierLabel = keyTier === 'IAC' ? 'Complete (All + Complimentary)' : keyTier === 'IA' ? 'Intermediate + Advanced' : keyTier === 'A' ? 'Advanced Only' : 'Intermediate Only';
-    const entry = {
-      id: `key_${Date.now()}`,
-      recipient: keyRecipient.trim() || 'Student',
-      tier: tierLabel,
-      code,
-      createdAt: new Date().toLocaleString(),
-    };
-    const next = [entry, ...issuedKeys].slice(0, 100);
-    setIssuedKeys(next);
-    try { localStorage.setItem('pl_sync_issued_keys', JSON.stringify(next)); } catch {}
-    try { navigator.clipboard.writeText(code); } catch {}
-    setKeyRecipient('');
-    notify(`Generated & copied key: ${code}`);
-  };
   const [minAppVersion, setMinAppVersion] = useState('2.0.0');
   const [compareFrom, setCompareFrom] = useState('');
   const [compareTo, setCompareTo] = useState('');
@@ -246,14 +211,6 @@ export default function App() {
     } catch (err: any) {
       notify(err.message);
     }
-  };
-
-  const handlePushGitHubOta = async () => {
-    try {
-      const res = await apiRequest('/publish/github-ota', { method: 'POST', body: { announcement: otaAnnouncement } });
-      notify(`Pushed OTA v${res.version} to ${res.repo} (${res.filePath})`);
-      setOtaAnnouncement('');
-    } catch (err: any) { notify(`Error: ${err.message}`); }
   };
 
   const handlePublish = async () => {
@@ -594,12 +551,6 @@ export default function App() {
               <textarea placeholder="Release Notes" value={releaseNotes} onChange={(e) => setReleaseNotes(e.target.value)} className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800" />
               <button disabled={!validation?.canPublish} onClick={handlePublish} className="px-4 py-2 rounded-lg bg-emerald-600 disabled:opacity-40 font-semibold">Publish Immutable Release</button>
             </div>
-            <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3 text-xs">
-              <div className="font-semibold text-sm text-indigo-300">Push Latest Release to GitHub OTA</div>
-              <p className="text-slate-400">Securely commits the latest published content to <code>ota/remote_content.json</code> using your server-side <code>GITHUB_TOKEN</code>. Installed APKs pick it up silently.</p>
-              <input placeholder="Optional OTA announcement banner text" value={otaAnnouncement} onChange={(e) => setOtaAnnouncement(e.target.value)} className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800" />
-              <button onClick={handlePushGitHubOta} className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 font-semibold">Publish to GitHub OTA</button>
-            </div>
           </div>
         )}
 
@@ -648,38 +599,6 @@ export default function App() {
                   ))}
                 </tbody>
               </table>
-            </div>
-          </div>
-        )}
-
-        {activeNav === 'keys' && (
-          <div className="space-y-4">
-            <h2 className="text-xl font-bold">Psycholexicon App Unlock Keys</h2>
-            <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3 text-xs">
-              <p className="text-slate-400">Generate verified <code>PL1-...-LIFE-XXXXXX</code> unlock keys accepted directly by the Psycholexicon Android APK (offline checksum verified, no server needed on the student phone).</p>
-              <div className="grid sm:grid-cols-2 gap-2">
-                <input placeholder="Student / Recipient Name" value={keyRecipient} onChange={(e) => setKeyRecipient(e.target.value)} className="px-3 py-2 rounded-lg bg-slate-950 border border-slate-800" />
-                <select value={keyTier} onChange={(e) => setKeyTier(e.target.value as 'I' | 'A' | 'IA' | 'IAC')} className="px-3 py-2 rounded-lg bg-slate-950 border border-slate-800">
-                  <option value="IAC">Complete Full Access (Intermediate + Advanced + Complimentary)</option>
-                  <option value="IA">Intermediate + Advanced</option>
-                  <option value="I">Intermediate Only</option>
-                  <option value="A">Advanced Only</option>
-                </select>
-              </div>
-              <button onClick={handleGenerateAppKey} className="px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-500 font-semibold">Generate &amp; Copy Unlock Key</button>
-            </div>
-            <div className="space-y-2">
-              {issuedKeys.length === 0 && <div className="text-xs text-slate-400">No unlock keys generated in this browser yet.</div>}
-              {issuedKeys.map((k) => (
-                <div key={k.id} className="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <div>
-                    <div className="font-semibold text-white">{k.recipient} <span className="text-violet-400 ml-1">({k.tier})</span></div>
-                    <div className="font-mono text-emerald-400 mt-0.5">{k.code}</div>
-                    <div className="text-slate-500">{k.createdAt}</div>
-                  </div>
-                  <button onClick={() => { try { navigator.clipboard.writeText(k.code); } catch {} notify(`Copied ${k.code}`); }} className="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 font-semibold">Copy</button>
-                </div>
-              ))}
             </div>
           </div>
         )}

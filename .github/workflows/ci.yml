@@ -7,8 +7,8 @@ on:
     branches: [main, master]
 
 jobs:
-  backend-sqlite:
-    name: Backend Typecheck, Build & Tests (SQLite)
+  backend:
+    name: Backend Typecheck, Build & Tests
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -33,46 +33,7 @@ jobs:
       - name: Production build
         run: npm run build
 
-      - name: Run automated test suite (SQLite)
-        run: npm test
-
-  backend-postgres:
-    name: Backend Integration Tests (PostgreSQL 16)
-    runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16-alpine
-        env:
-          POSTGRES_USER: psycholexicon
-          POSTGRES_PASSWORD: testpassword
-          POSTGRES_DB: psycholexicon_sync_test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-    defaults:
-      run:
-        working-directory: backend
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
-          cache-dependency-path: backend/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Run automated test suite against PostgreSQL 16
-        env:
-          TEST_DATABASE_URL: postgres://psycholexicon:testpassword@localhost:5432/psycholexicon_sync_test
+      - name: Run automated test suite
         run: npm test
 
   admin-dashboard:
@@ -100,31 +61,3 @@ jobs:
 
       - name: Production build
         run: npm run build
-
-  android-apk:
-    name: Build Psycholexicon Sync Android APK
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '17'
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.7'
-
-      - name: Build Android Sync Module & Debug APK
-        run: gradle :android-sync-module:assembleDebug :android-app:assembleDebug --stacktrace
-
-      - name: Upload Psycholexicon Sync APK Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: psycholexicon-sync-debug-apk
-          path: android-app/build/outputs/apk/debug/android-app-debug.apk
-          if-no-files-found: error
