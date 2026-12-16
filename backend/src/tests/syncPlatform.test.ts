@@ -20,7 +20,7 @@ describe('Psycholexicon Sync — End-to-End Platform Suite', () => {
 
   beforeAll(async () => {
     process.env.NODE_ENV = 'test';
-    db = await createDatabase('sqlite::memory:');
+    db = await createDatabase(process.env.TEST_DATABASE_URL || 'sqlite::memory:');
     app = createApp(db);
   });
 
@@ -69,6 +69,22 @@ describe('Psycholexicon Sync — End-to-End Platform Suite', () => {
       .set('Authorization', `Bearer ${viewerToken}`)
       .send({ releaseNotes: 'Should fail' });
     expect(viewerPub.status).toBe(403);
+
+    // GitHub OTA publish enforces RBAC (VIEWER blocked) and requires server-side GITHUB_TOKEN
+    const viewerOta = await request(app)
+      .post('/api/v1/publish/github-ota')
+      .set('Authorization', `Bearer ${viewerToken}`)
+      .send({});
+    expect(viewerOta.status).toBe(403);
+
+    const prevToken = process.env.GITHUB_TOKEN;
+    delete process.env.GITHUB_TOKEN;
+    const adminOtaNoToken = await request(app)
+      .post('/api/v1/publish/github-ota')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({});
+    expect(adminOtaNoToken.status).toBe(503);
+    if (prevToken) process.env.GITHUB_TOKEN = prevToken;
   });
 
   it('2. Manages curriculum hierarchy, prevents duplicate IDs, validates parents, reorders, and supports bulk export/import', async () => {

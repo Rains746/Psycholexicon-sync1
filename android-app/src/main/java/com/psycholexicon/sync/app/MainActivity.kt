@@ -55,6 +55,7 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val KEY_OTA_VERSION = "ota_version"
+        private const val BUNDLED_ASSET_VERSION = "2026.12.17.1"
         private const val OTA_MANIFEST_URL =
             "https://raw.githubusercontent.com/Rains746/Psycholexicon-sync1/main/ota/remote_content.json"
         private const val OTA_INDEX_URL =
@@ -106,7 +107,7 @@ class MainActivity : AppCompatActivity() {
     private fun fetchUrlText(urlStr: String): String? {
         val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
             connectTimeout = 8000
-            readTimeout = 15000
+            readTimeout = 60000
             setRequestProperty("Cache-Control", "no-cache")
         }
         return try {
@@ -398,6 +399,11 @@ class MainActivity : AppCompatActivity() {
         ensureOfflineLucideInOtaDir()
 
         val otaIndex = File(getOtaDir(), "index.html")
+        val savedOtaVer = prefs.getString(KEY_OTA_VERSION, "") ?: ""
+        if (otaIndex.exists() && savedOtaVer < BUNDLED_ASSET_VERSION) {
+            otaIndex.delete()
+            prefs.edit().putString(KEY_OTA_VERSION, BUNDLED_ASSET_VERSION).apply()
+        }
         if (otaIndex.exists() && otaIndex.length() > 50000L) {
             webView.loadUrl("file://${otaIndex.absolutePath}")
         } else {

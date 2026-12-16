@@ -72,7 +72,7 @@ CREATE TABLE IF NOT EXISTS lessons (
   category_id TEXT NOT NULL,
   stage_id TEXT NOT NULL,
   unit_id TEXT NOT NULL,
-  part_id TEXT NOT NULL UNIQUE,
+  part_id TEXT NOT NULL,
   sections_json TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'in_review', 'published', 'archived')),
   content_version INTEGER NOT NULL DEFAULT 1,
