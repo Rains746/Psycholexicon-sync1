@@ -6280,9 +6280,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         {
           title: SECTION_TITLES[3],
           html: `<p>Break <strong>${escTitle}</strong> down across its core sub-components and analytical dimensions:</p>` +
-                `<div class="pm-table-wrap"><table class="pm-read-table">` +
-                `<thead><tr><th>Subtopic</th><th>Analytical Lens</th><th>Study Focus</th></tr></thead>` +
-                `<tbody>${tableRows}</tbody></table></div>` +
+                `<ul class="pm-ed-bullets">${blueprint.subtopics.slice(0, 4).map((st, idx) => { const angles = ['Core Definition &amp; Scope', 'Underlying Mechanism', 'Measurement &amp; Evidence', 'Applied / Exam Boundary']; return `<li><span class="pm-ed-lead">${esc(st)} (${angles[idx % angles.length]}):</span> Link directly to <em>${escTitle}</em> within ${escUnit}.</li>`; }).join('')}</ul>` +
                 `<p><strong>Stage Alignment (${esc(stageMeta.phase)}):</strong> ${esc(stageMeta.desc)}</p>`
         },
         {
@@ -9514,11 +9512,13 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       setTimeout(() => { syncRemoteContent(false); }, 600);
     }
 
+    window.initCurriculumBundle = initCurriculumBundle;
+    initCurriculumBundle();
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootApp);
     else bootApp();
   })();
   
-    try { initCurriculumBundle(); } catch (_) {}
+    
   </script>
 </body>
 </html>
