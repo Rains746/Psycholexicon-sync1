@@ -1043,6 +1043,33 @@
       color: var(--ed-muted);
       margin-top: 0.45rem;
     }
+    /* Highlighted Bold Title Box for standalone topic/subtopic titles */
+    .pm-ed-titlebox {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.96rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--ed-strong, #ffffff);
+      background: var(--ed-accent-bg, rgba(167, 139, 250, 0.14));
+      border: 1px solid var(--ed-border, rgba(255, 255, 255, 0.1));
+      border-left: 3.5px solid var(--ed-accent, #a78bfa);
+      border-radius: 0 10px 10px 0;
+      padding: 0.48rem 0.8rem;
+      margin: 1.15rem 0 0.55rem;
+      line-height: 1.35;
+    }
+    .pm-ed-subblock-title {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--ed-strong, #ffffff);
+      background: var(--ed-accent-bg, rgba(167, 139, 250, 0.13));
+      border-radius: 7px;
+      padding: 0.32rem 0.6rem;
+      margin-bottom: 0.45rem;
+      display: inline-block;
+    }
+
     /* Clickable Highlighted Glossary Word */
     .pm-term-hl {
       color: var(--ed-strong, var(--pm-text));
@@ -6205,8 +6232,24 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
           continue;
         }
 
-        // Paragraph with short bold lead-in ("Lead phrase: rest" or "Lead phrase. Rest")
+        // Standalone short Title / Subheading (e.g. "Memory & Knowledge", "4.1 Core Domains...", "Language, Reasoning & Decision-Making")
         flushBullets();
+        const words = blk.split(/\s+/);
+        const isNumberedSub = /^\d+\.\d+\s+[A-Z]/.test(blk) && blk.length <= 115 && !/[.?!]$/.test(blk);
+        const isShortTitle = (
+          blk.length >= 3 &&
+          blk.length <= 82 &&
+          words.length <= 10 &&
+          /^[A-Z0-9]/.test(blk) &&
+          !/[.?!;,]$/.test(blk) &&
+          !/^(?:In|On|At|For|When|While|Because|Although|However|Thus|Therefore|Moreover|Furthermore|Additionally|This|That|These|Those|It|They|We|You|There|Here|Such|Note)\b/.test(blk)
+        );
+        if (isNumberedSub || isShortTitle) {
+          out.push(`<div class="pm-ed-titlebox">${esc(blk)}</div>`);
+          continue;
+        }
+
+        // Paragraph with short bold lead-in ("Lead phrase: rest")
         const leadColon = blk.match(/^([A-Z][A-Za-z0-9\s\/\-–&'()]{2,46}):\s+(.+)$/);
         if (leadColon) {
           out.push(`<p><span class="pm-ed-lead">${esc(leadColon[1])}:</span> ${esc(leadColon[2])}</p>`);
