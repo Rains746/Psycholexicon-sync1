@@ -55,7 +55,7 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val KEY_OTA_VERSION = "ota_version"
-        private const val BUNDLED_ASSET_VERSION = "2026.12.17.1"
+        private const val BUNDLED_ASSET_VERSION = "2026.12.17.2"
         private const val OTA_MANIFEST_URL =
             "https://raw.githubusercontent.com/Rains746/Psycholexicon-sync1/main/ota/remote_content.json"
         private const val OTA_INDEX_URL =
@@ -67,6 +67,10 @@ class MainActivity : AppCompatActivity() {
     private val gson = Gson()
     @Volatile
     private var sprintLocked = false
+    @Volatile
+    private var previousInterruptionFilter: Int? = null
+    @Volatile
+    private var dndModifiedByApp = false
     private var secretTapCount = 0
     private var lastSecretTapMs = 0L
 
@@ -214,12 +218,30 @@ class MainActivity : AppCompatActivity() {
                 try {
                     val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return@runOnUiThread
                     if (!nm.isNotificationPolicyAccessGranted) {
+                        Toast.makeText(
+                            this@MainActivity,
+                            "Grant Do Not Disturb access to Psycholexicon, then return",
+                            Toast.LENGTH_LONG
+                        ).show()
                         startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
                     } else {
-                        nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
+                        val current = nm.currentInterruptionFilter
+                        if (current == NotificationManager.INTERRUPTION_FILTER_ALL) {
+                            previousInterruptionFilter = current
+                            dndModifiedByApp = true
+                            nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
+                        }
+                        notifyFocusStatusChanged()
                     }
-                } catch (_: Exception) {}
+                } catch (e: Exception) {
+                    Toast.makeText(this@MainActivity, "Could not enable DND: ${e.message}", Toast.LENGTH_SHORT).show()
+                }
             }
+        }
+
+        @JavascriptInterface
+        fun restoreDnd() {
+            runOnUiThread { restoreDndInternal() }
         }
 
         @JavascriptInterface
@@ -227,7 +249,39 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 try {
                     startLockTask()
-                } catch (_: Exception) {}
+                    webView.postDelayed({
+                        val am = getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+                        val isPinned = am != null && am.lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE
+                        if (!isPinned) {
+                            Toast.makeText(
+                                this@MainActivity,
+                                "Turn on 'App Pinning' in Android Security Settings, then tap Pin App Now again",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                        notifyFocusStatusChanged()
+                    }, 900L)
+                } catch (_: Exception) {
+                    Toast.makeText(
+                        this@MainActivity,
+                        "App Pinning is disabled in Android Settings → Security",
+                        Toast.LENGTH_LONG
+                    ).show()
+                    notifyFocusStatusChanged()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun openSecuritySettings() {
+            runOnUiThread {
+                try {
+                    startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS))
+                } catch (_: Exception) {
+                    try {
+                        startActivity(Intent(Settings.ACTION_SETTINGS))
+                    } catch (_: Exception) {}
+                }
             }
         }
 
@@ -235,8 +289,12 @@ class MainActivity : AppCompatActivity() {
         fun unpinApp() {
             runOnUiThread {
                 try {
-                    stopLockTask()
+                    val am = getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+                    if (am != null && am.lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE) {
+                        stopLockTask()
+                    }
                 } catch (_: Exception) {}
+                notifyFocusStatusChanged()
             }
         }
 
@@ -552,10 +610,50 @@ class MainActivity : AppCompatActivity() {
         return super.onKeyDown(keyCode, event)
     }
 
+    private fun notifyFocusStatusChanged() {
+        if (::webView.isInitialized) {
+            webView.post {
+                webView.evaluateJavascript(
+                    "if(window.refreshNativeFocusStatus)window.refreshNativeFocusStatus();",
+                    null
+                )
+            }
+        }
+    }
+
+    private fun restoreDndInternal() {
+        if (!dndModifiedByApp) return
+        try {
+            val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+            if (nm != null && nm.isNotificationPolicyAccessGranted) {
+                val target = previousInterruptionFilter ?: NotificationManager.INTERRUPTION_FILTER_ALL
+                nm.setInterruptionFilter(target)
+            }
+        } catch (_: Exception) {}
+        dndModifiedByApp = false
+        previousInterruptionFilter = null
+    }
+
     override fun onResume() {
         super.onResume()
-        if (::webView.isInitialized) {
-            webView.evaluateJavascript("if(window.refreshNativeFocusStatus)window.refreshNativeFocusStatus();", null)
+        notifyFocusStatusChanged()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            notifyFocusStatusChanged()
         }
+    }
+
+    override fun onDestroy() {
+        restoreDndInternal()
+        try {
+            val am = getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+            if (am != null && am.lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE) {
+                stopLockTask()
+            }
+        } catch (_: Exception) {}
+        super.onDestroy()
     }
 }

@@ -6671,6 +6671,9 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
           if (typeof window.AndroidFocusBridge.unpinApp === 'function') {
             window.AndroidFocusBridge.unpinApp();
           }
+          if (typeof window.AndroidFocusBridge.restoreDnd === 'function') {
+            window.AndroidFocusBridge.restoreDnd();
+          }
         }
       } catch (_) {}
     }
@@ -7431,7 +7434,10 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
                   ${hasBridge ? "Locks in-app navigation until the timer finishes. Android Screen Pinning can be exited anytime by holding Back + Recents." : (isIOS ? "Locks in-app navigation until the timer finishes. Tip: triple-click the iPhone Side Button for Apple Guided Access." : "Locks in-app navigation until the timer finishes.")}
                 </div>
               </div>
-              <button id="pm-fg-pin" type="button" class="pm-btn ${pinned ? 'pm-btn-success' : 'pm-btn-primary'} pm-btn-sm">${pinned ? 'Pinned ✓' : 'Pin App Now'}</button>
+              <div style="display:flex;flex-direction:column;gap:0.35rem;align-items:flex-end">
+                <button id="pm-fg-pin" type="button" class="pm-btn ${pinned ? 'pm-btn-success' : 'pm-btn-primary'} pm-btn-sm">${pinned ? 'Pinned ✓' : 'Pin App Now'}</button>
+                ${hasBridge && !pinned ? `<button id="pm-fg-pin-settings" type="button" class="pm-btn pm-btn-secondary pm-btn-sm" style="font-size:0.7rem;padding:0.25rem 0.5rem">Pin Settings ⚙</button>` : ''}
+              </div>
             </div>
           </div>
 
@@ -7475,11 +7481,18 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       document.getElementById('pm-fg-pin').addEventListener('click', () => {
         if (window.AndroidFocusBridge && typeof window.AndroidFocusBridge.pinApp === 'function') {
           window.AndroidFocusBridge.pinApp();
-          setTimeout(() => { if (appState.subView === 'focus_gate') render(); }, 600);
+          setTimeout(() => { if (appState.subView === 'focus_gate') render(); }, 950);
+          setTimeout(() => { if (appState.subView === 'focus_gate') render(); }, 2200);
         } else {
           sl.pinEnabled = !sl.pinEnabled;
           writeJson(K.STUDY_LOCK, sl);
           render();
+        }
+      });
+
+      document.getElementById('pm-fg-pin-settings')?.addEventListener('click', () => {
+        if (window.AndroidFocusBridge && typeof window.AndroidFocusBridge.openSecuritySettings === 'function') {
+          window.AndroidFocusBridge.openSecuritySettings();
         }
       });
 
