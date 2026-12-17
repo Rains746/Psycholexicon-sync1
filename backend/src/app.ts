@@ -14,8 +14,24 @@ import { createSyncAndPublishRouter } from './routes/syncAndPublish';
 export function createApp(db: DatabaseAdapter): express.Express {
   const app = express();
 
-  app.use(helmet());
-  app.use(cors({ origin: env.corsOrigins, credentials: true }));
+  app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+
+  const learnerCors = cors({
+    origin: '*',
+    credentials: false,
+    methods: ['GET', 'POST', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  });
+  const adminCors = cors({ origin: env.corsOrigins, credentials: true });
+
+  // Public learner auth endpoints use Bearer JWTs (no cookies) and must accept Android WebView origins (null, file://, appassets).
+  app.options('/api/v1/learner/*', learnerCors);
+  app.use('/api/v1/learner', learnerCors);
+  app.use((req, res, next) => {
+    if (req.path.startsWith('/api/v1/learner')) return next();
+    return adminCors(req, res, next);
+  });
+
   app.use(express.json({ limit: '5mb' }));
   app.use(structuredLogger);
 
