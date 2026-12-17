@@ -1,10 +1,11 @@
 {
-  "version": "2026.12.17.10",
+  "version": "2026.12.17.17",
   "announcement": "",
   "announcements": [],
   "premiumMcqs": [],
   "pricing": {},
   "articles": {},
   "terms": [],
-  "updated_at": "2026-12-17T19:21:00+05:30"
+  "updated_at": "2026-12-17T20:24:00+05:30",
+  "curriculum_version": "2026.12.17-114u"
 }
