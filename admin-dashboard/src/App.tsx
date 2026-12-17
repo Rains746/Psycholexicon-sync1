@@ -9,7 +9,7 @@ import { apiRequest, getStoredToken, setStoredToken } from './api/client';
 type NavKey =
   | 'overview' | 'curriculum' | 'categories' | 'stages' | 'units' | 'parts'
   | 'lessons' | 'questions' | 'games' | 'validation' | 'publishing'
-  | 'versions' | 'rollback' | 'sync' | 'keys' | 'users' | 'settings' | 'audit';
+  | 'versions' | 'rollback' | 'sync' | 'keys' | 'learners' | 'users' | 'settings' | 'audit';
 
 const NAV_ITEMS: Array<{ key: NavKey; label: string; icon: React.ComponentType<{ className?: string }> }> = [
   { key: 'overview', label: 'Dashboard Overview', icon: LayoutDashboard },
@@ -26,6 +26,7 @@ const NAV_ITEMS: Array<{ key: NavKey; label: string; icon: React.ComponentType<{
   { key: 'versions', label: 'Version History', icon: GitBranch },
   { key: 'rollback', label: 'Rollback', icon: RotateCcw },
   { key: 'sync', label: 'Sync Monitoring', icon: Activity },
+  { key: 'learners', label: 'Learners & Access', icon: Users },
   { key: 'keys', label: 'App Unlock Keys', icon: Shield },
   { key: 'users', label: 'Users & Admins', icon: Users },
   { key: 'settings', label: 'System Settings', icon: Settings },
@@ -59,6 +60,8 @@ export default function App() {
   const [versions, setVersions] = useState<any[]>([]);
   const [syncLogs, setSyncLogs] = useState<any[]>([]);
   const [usersList, setUsersList] = useState<any[]>([]);
+  const [learnersList, setLearnersList] = useState<any[]>([]);
+  const [learnerSearch, setLearnerSearch] = useState('');
   const [settings, setSettings] = useState<Record<string, any>>({});
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
 
@@ -147,6 +150,7 @@ export default function App() {
       if (nav === 'validation' || nav === 'publishing') setValidation(await apiRequest('/validation/run'));
       if (nav === 'versions' || nav === 'rollback' || nav === 'publishing') setVersions((await apiRequest('/versions')).versions || []);
       if (nav === 'sync') setSyncLogs((await apiRequest('/sync/logs')).logs || []);
+      if (nav === 'learners') setLearnersList((await apiRequest('/admin/learners')).learners || []);
       if (nav === 'users') setUsersList((await apiRequest('/auth/users')).users || []);
       if (nav === 'settings') setSettings((await apiRequest('/settings')).settings || {});
       if (nav === 'audit') setAuditLogs((await apiRequest('/audit-logs')).logs || []);
@@ -680,6 +684,122 @@ export default function App() {
                   <button onClick={() => { try { navigator.clipboard.writeText(k.code); } catch {} notify(`Copied ${k.code}`); }} className="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 font-semibold">Copy</button>
                 </div>
               ))}
+            </div>
+          </div>
+        )}
+
+        {activeNav === 'learners' && (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-xl font-bold">Learners &amp; Access Control</h2>
+                <p className="text-xs text-slate-400">Grant or revoke Premium access for any signed-up app user. Changes sync automatically on next app open.</p>
+              </div>
+              <button
+                onClick={async () => {
+                  try {
+                    const q = learnerSearch.trim() ? `?q=${encodeURIComponent(learnerSearch.trim())}` : '';
+                    const res = await apiRequest(`/admin/learners${q}`);
+                    setLearnersList(res.learners || []);
+                    notify('Learners list refreshed');
+                  } catch (e: any) { notify(e.message || 'Refresh failed'); }
+                }}
+                className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold"
+              >
+                Refresh
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+              <div className="bg-slate-900 border border-slate-800 rounded-xl p-3">
+                <div className="text-slate-400">Total Learners</div>
+                <div className="text-lg font-bold text-white mt-0.5">{learnersList.length}</div>
+              </div>
+              <div className="bg-slate-900 border border-slate-800 rounded-xl p-3">
+                <div className="text-slate-400">Premium Active</div>
+                <div className="text-lg font-bold text-emerald-400 mt-0.5">{learnersList.filter((l) => l.plan === 'premium').length}</div>
+              </div>
+              <div className="bg-slate-900 border border-slate-800 rounded-xl p-3">
+                <div className="text-slate-400">Upgrade Requested</div>
+                <div className="text-lg font-bold text-amber-400 mt-0.5">{learnersList.filter((l) => l.plan === 'upgrade_selected').length}</div>
+              </div>
+              <div className="bg-slate-900 border border-slate-800 rounded-xl p-3">
+                <div className="text-slate-400">Free Trial</div>
+                <div className="text-lg font-bold text-violet-300 mt-0.5">{learnersList.filter((l) => l.plan === 'free_trial').length}</div>
+              </div>
+            </div>
+
+            <div className="flex gap-2">
+              <input
+                value={learnerSearch}
+                onChange={(e) => setLearnerSearch(e.target.value)}
+                placeholder="Search learner by email or name..."
+                className="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white"
+              />
+            </div>
+
+            <div className="space-y-2">
+              {learnersList
+                .filter((l) => {
+                  const q = learnerSearch.trim().toLowerCase();
+                  if (!q) return true;
+                  return String(l.email || '').toLowerCase().includes(q) || String(l.fullName || '').toLowerCase().includes(q);
+                })
+                .map((l) => (
+                  <div key={l.id} className="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+                    <div>
+                      <div className="font-semibold text-white flex items-center gap-2">
+                        <span>{l.fullName}</span>
+                        {l.emailVerified && <span className="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 text-[10px]">Verified</span>}
+                      </div>
+                      <div className="text-slate-400 mt-0.5">{l.email} &bull; {l.provider}</div>
+                      <div className="text-slate-500 text-[11px] mt-0.5">Joined {new Date(l.createdAt).toLocaleDateString()}</div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className={`px-2.5 py-1 rounded-full font-semibold ${
+                        l.plan === 'premium'
+                          ? 'bg-emerald-900/60 text-emerald-300'
+                          : l.plan === 'upgrade_selected'
+                          ? 'bg-amber-900/60 text-amber-300'
+                          : 'bg-slate-800 text-slate-300'
+                      }`}>
+                        {l.plan === 'premium' ? 'Premium' : l.plan === 'upgrade_selected' ? 'Upgrade Selected' : 'Free Trial'}
+                      </span>
+                      {l.plan !== 'premium' ? (
+                        <button
+                          onClick={async () => {
+                            try {
+                              const res = await apiRequest(`/admin/learners/${l.id}/plan`, { method: 'PATCH', body: { plan: 'premium' } });
+                              setLearnersList((prev) => prev.map((x) => (x.id === l.id ? res.learner : x)));
+                              notify(`Granted Premium to ${l.email}`);
+                            } catch (e: any) { notify(e.message || 'Update failed'); }
+                          }}
+                          className="px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white font-semibold"
+                        >
+                          Grant Premium
+                        </button>
+                      ) : (
+                        <button
+                          onClick={async () => {
+                            try {
+                              const res = await apiRequest(`/admin/learners/${l.id}/plan`, { method: 'PATCH', body: { plan: 'free_trial' } });
+                              setLearnersList((prev) => prev.map((x) => (x.id === l.id ? res.learner : x)));
+                              notify(`Switched ${l.email} to Free Trial`);
+                            } catch (e: any) { notify(e.message || 'Update failed'); }
+                          }}
+                          className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold"
+                        >
+                          Set Free Trial
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              {learnersList.length === 0 && (
+                <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 text-center text-xs text-slate-400">
+                  No registered learners yet.
+                </div>
+              )}
             </div>
           </div>
         )}

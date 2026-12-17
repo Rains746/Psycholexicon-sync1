@@ -7622,6 +7622,20 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         });
       }
       setTimeout(() => { syncRemoteContent(false); }, 600);
+      if (signedIn) setTimeout(syncPlLearnerPlan, 900);
+    }
+
+    async function syncPlLearnerPlan() {
+      try {
+        const s = getPlAuthSession();
+        if (!s || !s.token || s.mode === 'guest') return;
+        const data = await plAuthFetch('/me', null, s.token);
+        if (data && data.learner && data.learner.plan && data.learner.plan !== s.plan) {
+          const remembered = !!localStorage.getItem(PL_AUTH_KEY);
+          savePlAuthSession({ ...s, plan: data.learner.plan, name: data.learner.fullName || s.name }, remembered);
+          try { if (typeof render === 'function' && !document.getElementById('pl-auth-overlay')) render(); } catch (_) {}
+        }
+      } catch (_) {}
     }
 
 

@@ -7,6 +7,7 @@ import { env } from './config/env';
 import { errorHandler, structuredLogger } from './middleware/auth';
 import { createAuthRouter } from './routes/auth';
 import { createLearnerAuthRouter } from './routes/learnerAuth';
+import { createAdminLearnersRouter } from './routes/adminLearners';
 import { createCurriculumRouter } from './routes/curriculum';
 import { createContentRouter } from './routes/content';
 import { createSyncAndPublishRouter } from './routes/syncAndPublish';
@@ -47,6 +48,7 @@ export function createApp(db: DatabaseAdapter): express.Express {
 
   app.use('/api/v1/auth', createAuthRouter(db));
   app.use('/api/v1/learner', createLearnerAuthRouter(db));
+  app.use('/api/v1/admin/learners', createAdminLearnersRouter(db));
   app.use('/api/v1', createSyncAndPublishRouter(db));
   app.use('/api/v1', createCurriculumRouter(db));
   app.use('/api/v1', createContentRouter(db));
