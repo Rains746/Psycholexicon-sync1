@@ -1292,14 +1292,17 @@
     .pm-whl-btn.b-clear   { background: rgba(148, 163, 184, 0.2); color: #e2e8f0; margin-left: auto; }
 
     /* Floating Quick-Jump Pill */
+    .pm-read-scroll { padding-bottom: 5.5rem !important; }
     .pm-fab-jump {
       position: fixed;
-      right: 14px;
-      bottom: max(18px, env(safe-area-inset-bottom));
+      right: 12px;
+      bottom: max(14px, env(safe-area-inset-bottom));
       z-index: 900;
       display: flex;
+      transition: opacity 0.22s ease, transform 0.22s ease;
       gap: 6px;
     }
+    .pm-fab-jump.is-autohidden { opacity: 0; transform: translateY(16px); pointer-events: none; }
     .pm-fab-btn {
       border: 1px solid var(--ed-border, rgba(255,255,255,0.14));
       background: var(--ed-surface, #171d2e);
@@ -3390,9 +3393,40 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         return `<ul class="pm-ed-bullets">${objs.map(o => `<li>${esc(o)}</li>`).join('')}</ul>`;
       }
 
-      // General sections: convert raw PDF paragraphs, lettered sub-blocks (A./B./C. or a)/b)/c)),
-      // and inline terminology/table text into pure Editorial Book flow (zero cramped tables!)
-      const blocks = text.split(/\n{2,}/).map(b => b.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean);
+      // Pre-pass: split raw paragraphs, merge orphaned step numbers ("3" + "Evaluate...") onto next block
+      const rawBlocks = text.split(/\n{2,}/).map(b => b.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean);
+      const blocks = [];
+      for (let i = 0; i < rawBlocks.length; i++) {
+        const cur = rawBlocks[i];
+        if (/^\d{1,2}\.?$/.test(cur) && i + 1 < rawBlocks.length) {
+          blocks.push(cur.replace(/\.$/, '') + '. ' + rawBlocks[i + 1]);
+          i++;
+        } else {
+          blocks.push(cur);
+        }
+      }
+
+      const isStandaloneShortTitle = (blk) => {
+        if (!blk || blk.startsWith('@@CARD||')) return false;
+        const words = blk.split(/\s+/);
+        return (
+          blk.length >= 3 &&
+          blk.length <= 72 &&
+          words.length <= 9 &&
+          /^[A-Z0-9]/.test(blk) &&
+          !/[.?!;,:]$/.test(blk) &&
+          !/^[\u2022\u25AA\u25E6\u2023\-*]/.test(blk) &&
+          !/^(?:In|On|At|For|When|While|Because|Although|However|Thus|Therefore|Moreover|Furthermore|Additionally|This|That|These|Those|It|They|We|You|There|Here|Such|Note)\b/.test(blk)
+        );
+      };
+
+      const formatLeadItem = (itemStr) => {
+        const cleaned = itemStr.replace(/^[\u2022\u25AA\u25E6\u2023\-\*·]\s*/, '').trim();
+        const m = cleaned.match(/^((?:[A-Z]\.\s+)?[A-Z][A-Za-z0-9\s\/\-–&'()]{2,56}):\s+(.+)$/);
+        if (m) return `<span class="pm-ed-lead">${esc(m[1])}:</span> ${esc(m[2])}`;
+        return esc(cleaned);
+      };
+
       const out = [];
       let bulletBuf = [];
       const flushBullets = () => {
@@ -3401,7 +3435,9 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         bulletBuf = [];
       };
 
-      for (let blk of blocks) {
+      for (let i = 0; i < blocks.length; i++) {
+        const blk = blocks[i];
+
         // Structured Editorial Card converted from PDF table row (100% of text preserved)
         if (blk.startsWith('@@CARD||')) {
           flushBullets();
@@ -3422,6 +3458,50 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
           `);
           continue;
         }
+
+        // Detect flattened 2-column PDF tables: 2 consecutive short headers followed by 2+ (label, body) pairs
+        if (
+          i + 5 < blocks.length &&
+          isStandaloneShortTitle(blocks[i]) &&
+          isStandaloneShortTitle(blocks[i + 1]) &&
+          isStandaloneShortTitle(blocks[i + 2]) &&
+          !isStandaloneShortTitle(blocks[i + 3]) &&
+          isStandaloneShortTitle(blocks[i + 4]) &&
+          !isStandaloneShortTitle(blocks[i + 5])
+        ) {
+          flushBullets();
+          const h1 = blocks[i];
+          const h2 = blocks[i + 1];
+          const rows = [];
+          let j = i + 2;
+          while (j + 1 < blocks.length && isStandaloneShortTitle(blocks[j]) && !isStandaloneShortTitle(blocks[j + 1])) {
+            rows.push([blocks[j], blocks[j + 1]]);
+            j += 2;
+          }
+          out.push(`
+            <div style="overflow-x:auto;margin:0.85rem 0;border-radius:12px;border:1px solid var(--ed-border, var(--pm-border));">
+              <table class="pm-table" style="width:100%;border-collapse:collapse;font-size:0.88em;">
+                <thead>
+                  <tr style="background:var(--ed-surface, var(--pm-surface-2));">
+                    <th style="text-align:left;padding:0.6rem 0.75rem;border-bottom:1px solid var(--ed-border, var(--pm-border));color:var(--ed-strong, var(--pm-text));font-weight:800;width:36%;">${esc(h1)}</th>
+                    <th style="text-align:left;padding:0.6rem 0.75rem;border-bottom:1px solid var(--ed-border, var(--pm-border));color:var(--ed-strong, var(--pm-text));font-weight:800;">${esc(h2)}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows.map(([c1, c2]) => `
+                    <tr>
+                      <td style="padding:0.6rem 0.75rem;vertical-align:top;border-bottom:1px solid var(--ed-border, var(--pm-border));font-weight:700;color:var(--ed-strong, var(--pm-text));">${esc(c1)}</td>
+                      <td style="padding:0.6rem 0.75rem;vertical-align:top;border-bottom:1px solid var(--ed-border, var(--pm-border));color:var(--ed-text, var(--pm-reader-text));line-height:1.55;">${esc(c2)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `);
+          i = j - 1;
+          continue;
+        }
+
         // Strip raw PDF table column header noise
         if (/^(?:Term\s+Academic Meaning|Year\s+Contributor|Perspective\s+Core|Discipline\s+|Domain\s+Primary|Approach\s+Primary|Design\s+Core|Evidence Tier|Applied Arena|Challenge\s+Root|Reform Perspective|Contemporary\s+Frontier|School\s+Key Figures)/i.test(blk) && blk.length < 110) {
           continue;
@@ -3430,6 +3510,15 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
           flushBullets();
           out.push(`<div class="pm-ed-closing-kicker" style="margin-top:0.85rem">Key Concepts &amp; Terminology</div>`);
           continue;
+        }
+
+        // Inline bulleted lists (e.g. "• A. Limits... • B. Historical... • C. Laboratory...")
+        if (/^[\u2022\u25AA\u25E6\u2023]\s+/.test(blk) || /\s+[\u2022\u25AA\u25E6\u2023]\s+/.test(blk)) {
+          const parts = blk.split(/\s*[\u2022\u25AA\u25E6\u2023]\s*/).map(s => s.trim()).filter(Boolean);
+          if (parts.length >= 2 || /^[\u2022\u25AA\u25E6\u2023]\s+/.test(blk)) {
+            for (const p of parts) bulletBuf.push(formatLeadItem(p));
+            continue;
+          }
         }
 
         // Lettered sub-block: "A. Title: body" or "a) Title body"
@@ -3448,8 +3537,8 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
           continue;
         }
 
-        // Numbered case step: "1 Step Title: body"
-        const stepM = blk.match(/^([1-6])\.?\s+([A-Z][^:.]{3,55}):\s+(.*)$/);
+        // Numbered case step: "1. Step Title: body" or "1 Step Title: body"
+        const stepM = blk.match(/^(\d{1,2})\.?\s+([A-Z][^:.]{2,60}):\s+(.*)$/);
         if (stepM) {
           bulletBuf.push(`<span class="pm-ed-lead">${esc(stepM[1] + '. ' + stepM[2] + ':')}</span> ${esc(stepM[3])}`);
           continue;
@@ -3468,19 +3557,10 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
           continue;
         }
 
-        // Standalone short Title / Subheading (e.g. "Memory & Knowledge", "4.1 Core Domains...", "Language, Reasoning & Decision-Making")
+        // Standalone short Title / Subheading
         flushBullets();
-        const words = blk.split(/\s+/);
         const isNumberedSub = /^\d+\.\d+\s+[A-Z]/.test(blk) && blk.length <= 115 && !/[.?!]$/.test(blk);
-        const isShortTitle = (
-          blk.length >= 3 &&
-          blk.length <= 82 &&
-          words.length <= 10 &&
-          /^[A-Z0-9]/.test(blk) &&
-          !/[.?!;,]$/.test(blk) &&
-          !/^(?:In|On|At|For|When|While|Because|Although|However|Thus|Therefore|Moreover|Furthermore|Additionally|This|That|These|Those|It|They|We|You|There|Here|Such|Note)\b/.test(blk)
-        );
-        if (isNumberedSub || isShortTitle) {
+        if (isNumberedSub || isStandaloneShortTitle(blk)) {
           out.push(`<div class="pm-ed-titlebox">${esc(blk)}</div>`);
           continue;
         }
@@ -3496,7 +3576,6 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       flushBullets();
       return out.join('\n');
     }
-
 
     const WORD_HL_STORAGE_KEY = 'pm_word_highlights_v1';
 
@@ -5616,11 +5695,23 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       let scrollSaveTimer = null;
       let lastReaderScroll = body.scrollTop || 0;
       const topBarEl = body.querySelector('.pm-read-topbar');
+      const fabJumpEl = body.querySelector('.pm-fab-jump');
       body.onscroll = () => {
         const curY = body.scrollTop || 0;
+        if (appState.readerMoreOpen && Math.abs(curY - lastReaderScroll) > 18) {
+          appState.readerMoreOpen = false;
+          const openDrawer = body.querySelector('.pm-toc-drawer');
+          if (openDrawer) openDrawer.remove();
+          document.getElementById('pm-more-toggle')?.classList.remove('active');
+        }
         if (topBarEl && !appState.readerTocOpen && !appState.readerMoreOpen) {
-          if (curY > 70 && curY > lastReaderScroll + 8) topBarEl.classList.add('is-autohidden');
-          else if (curY < lastReaderScroll - 4 || curY <= 30) topBarEl.classList.remove('is-autohidden');
+          if (curY > 70 && curY > lastReaderScroll + 8) {
+            topBarEl.classList.add('is-autohidden');
+            if (fabJumpEl) fabJumpEl.classList.add('is-autohidden');
+          } else if (curY < lastReaderScroll - 4 || curY <= 30) {
+            topBarEl.classList.remove('is-autohidden');
+            if (fabJumpEl) fabJumpEl.classList.remove('is-autohidden');
+          }
         }
         lastReaderScroll = curY;
         clearTimeout(scrollSaveTimer);
