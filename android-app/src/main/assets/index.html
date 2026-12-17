@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#FFFFFF" />
+  <meta name="theme-color" content="#0D0A1B" />
+  <script>
+    (function(){try{var t=localStorage.getItem('pm_theme_v1')||'system';var d=t==='dark'||(t==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d){document.documentElement.classList.add('dark-theme');document.documentElement.style.backgroundColor='#0D0A1B';}}catch(_){}})();
+  </script>
+
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -7638,8 +7642,11 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         'https://raw.githubusercontent.com/Rains746/Psycholexicon-sync1/main/ota/curriculum-bundle.js',
         () => {
           try { if (typeof window.initCurriculumBundle === 'function') window.initCurriculumBundle(); } catch (_) {}
-          try { if (typeof window.refreshNativeFocusStatus === 'function') window.refreshNativeFocusStatus(); } catch (_) {}
-          try { if (typeof render === 'function' && !document.getElementById('pl-auth-overlay')) render(); } catch (_) {}
+          try {
+            if (typeof render === 'function' && !document.getElementById('pl-auth-overlay') && !document.getElementById('pm-app-intro') && appState.tab === 'read') {
+              render();
+            }
+          } catch (_) {}
         }
       );
       inject(
