@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.17.44",
+  "version": "2026.12.17.45",
   "announcement": "",
   "announcements": [],
   "premiumMcqs": [],
@@ -10,5 +10,5 @@
   "curriculum_version": "2026.12.17-114u",
   "updatedAt": "2026-12-18T00:50:00+05:30",
   "notes": "v39: Sepia set as default theme with warm sepia banners & brown icons, left-aligned bottom bar (Home/Read/Social), and clean bold flat Right-Side Drawer with Profile.",
-  "releaseNotes": "v44: Evenly spaced full-width horizontal bottom navigation bar with centered active underline indicator (eliminates right-side empty gap)."
+  "releaseNotes": "v45: Hardened Android WebView photo picker (ColorOS/Android chooser + URI fallback) and Android 13+ notification settings fallback."
 }

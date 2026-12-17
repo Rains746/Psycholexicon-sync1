@@ -64,7 +64,7 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val KEY_OTA_VERSION = "ota_version"
-        private const val BUNDLED_ASSET_VERSION = "2026.12.17.44"
+        private const val BUNDLED_ASSET_VERSION = "2026.12.17.45"
         private const val NOTIF_CHANNEL_ID = "psycholexicon_alerts"
         private const val REQ_POST_NOTIFICATIONS = 4091
         private const val OTA_MANIFEST_URL =
@@ -84,7 +84,12 @@ class MainActivity : AppCompatActivity() {
         val cb = filePathCallback
         filePathCallback = null
         if (cb == null) return@registerForActivityResult
-        val uris = WebChromeClient.FileChooserParams.parseResult(result.resultCode, result.data)
+        val parsed = WebChromeClient.FileChooserParams.parseResult(result.resultCode, result.data)
+        val uris = when {
+            parsed != null && parsed.isNotEmpty() -> parsed
+            result.resultCode == RESULT_OK && result.data?.data != null -> arrayOf(result.data!!.data!!)
+            else -> null
+        }
         cb.onReceiveValue(uris)
     }
     private lateinit var db: SyncDatabase
@@ -453,11 +458,24 @@ private fun getOtaVersion(): String =
                         ) {
                             notifyNotificationPermissionChanged(true)
                         } else {
-                            ActivityCompat.requestPermissions(
+                            val askedBefore = prefs.getBoolean("notif_perm_asked_once", false)
+                            val canPrompt = !askedBefore || ActivityCompat.shouldShowRequestPermissionRationale(
                                 this@MainActivity,
-                                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-                                REQ_POST_NOTIFICATIONS
+                                Manifest.permission.POST_NOTIFICATIONS
                             )
+                            if (canPrompt) {
+                                prefs.edit().putBoolean("notif_perm_asked_once", true).apply()
+                                ActivityCompat.requestPermissions(
+                                    this@MainActivity,
+                                    arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                                    REQ_POST_NOTIFICATIONS
+                                )
+                            } else {
+                                val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                                    putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                                }
+                                startActivity(intent)
+                            }
                         }
                     } else {
                         val enabled = NotificationManagerCompat.from(this@MainActivity).areNotificationsEnabled()
@@ -622,12 +640,11 @@ private fun getOtaVersion(): String =
                 filePathCallback?.onReceiveValue(null)
                 filePathCallback = callback
                 return try {
-                    val intent = fileChooserParams?.createIntent()
-                        ?: Intent(Intent.ACTION_GET_CONTENT).apply {
-                            addCategory(Intent.CATEGORY_OPENABLE)
-                            type = "image/*"
-                        }
-                    fileChooserLauncher.launch(intent)
+                    val pickIntent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "image/*"
+                    }
+                    fileChooserLauncher.launch(Intent.createChooser(pickIntent, "Select Profile Photo"))
                     true
                 } catch (_: Exception) {
                     filePathCallback?.onReceiveValue(null)
