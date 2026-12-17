@@ -1784,8 +1784,51 @@
   
     /* === Reader Theme Responsiveness Fix (Dark / Sepia / Light) === */
     .pm-read-shell.pm-ed-book {
+      --pm-bg: var(--ed-bg);
+      --pm-surface: var(--ed-surface);
+      --pm-surface-2: var(--ed-surface);
+      --pm-border: var(--ed-border);
+      --pm-text: var(--ed-strong);
+      --pm-muted: var(--ed-muted);
+      --pm-accent: var(--ed-accent);
+      --pm-accent-2: var(--ed-accent);
       background: var(--ed-bg) !important;
       color: var(--ed-text) !important;
+    }
+    .pm-read-shell.pm-ed-book[data-ed-theme="sepia"] {
+      --pm-neon: #8c4a1c;
+    }
+    .pm-read-shell.pm-ed-book[data-ed-theme="light"] {
+      --pm-neon: #5b21b6;
+    }
+    .pm-read-shell.pm-ed-book .pm-read-header-pill {
+      background: var(--ed-surface) !important;
+      color: var(--ed-strong) !important;
+      border: 1px solid var(--ed-border) !important;
+    }
+    .pm-read-shell.pm-ed-book details,
+    .pm-read-shell.pm-ed-book .pm-card,
+    .pm-read-shell.pm-ed-book .pm-toc-drawer {
+      background: var(--ed-surface) !important;
+      color: var(--ed-text) !important;
+      border-color: var(--ed-border) !important;
+    }
+    .pm-read-shell.pm-ed-book details summary,
+    .pm-read-shell.pm-ed-book .pm-card strong,
+    .pm-read-shell.pm-ed-book .pm-card > div:first-child {
+      color: var(--ed-strong) !important;
+    }
+    .pm-read-shell.pm-ed-book .pm-card .pm-btn-secondary,
+    .pm-read-shell.pm-ed-book .pm-toc-drawer .pm-btn-secondary,
+    .pm-read-shell.pm-ed-book .pm-toc-drawer .pm-input {
+      background: var(--ed-bg) !important;
+      color: var(--ed-strong) !important;
+      border-color: var(--ed-border) !important;
+    }
+    .pm-read-shell.pm-ed-book .pm-card .pm-btn-neon {
+      background: var(--ed-accent-bg) !important;
+      color: var(--ed-accent) !important;
+      border-color: var(--ed-accent) !important;
     }
     .pm-read-shell.pm-ed-book .pm-read-topbar,
     .pm-read-shell.pm-ed-book .pm-read-scroll {
