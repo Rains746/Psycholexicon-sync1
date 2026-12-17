@@ -1,13 +1,13 @@
 {
-  "version": "2026.12.17.34",
+  "version": "2026.12.17.35",
   "announcement": "",
   "announcements": [],
   "premiumMcqs": [],
   "pricing": {},
   "articles": {},
   "terms": [],
-  "updated_at": "2026-12-17T20:00:00Z",
+  "updated_at": "2026-12-18T01:30:00Z",
   "curriculum_version": "2026.12.17-114u",
   "updatedAt": "2026-12-18T00:50:00+05:30",
-  "notes": "v34: App-wide Sepia theme, Right-side drill-down drawer, Real PostgreSQL Community (Posts/Videos/Polls), Instagram/Messenger-style Primary & Requests Inbox, Real Notifications + Native Android Phone Notifications, and Customer Support."
+  "notes": "v35: De-crowded Topbar (full PSYCHOLEXICON title + Bell & Menu only on mobile) and calm, spacious 3-card Home screen."
 }

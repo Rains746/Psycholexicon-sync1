@@ -269,6 +269,40 @@
       border-radius: 18px; padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem;
     }
     .pl-grid-2x2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+    .pm-brand { min-width: 0; flex: 1; }
+    .pm-brand-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.04em; }
+    .pm-brand-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    @media (max-width: 640px) {
+      .pm-hide-mobile { display: none !important; }
+      .pm-topbar { padding-top: calc(0.6rem + env(safe-area-inset-top, 0px)); padding-bottom: 0.6rem; }
+      .pm-topbar-actions { gap: 0.45rem; }
+    }
+    .pl-home-clean { display: flex; flex-direction: column; gap: 1rem; padding-bottom: 1.25rem; }
+    .pl-home-strip {
+      background: var(--pm-surface); border: 1px solid var(--pm-border); border-radius: 18px;
+      padding: 0.95rem 1.05rem; display: flex; flex-direction: column; gap: 0.85rem; box-shadow: var(--pm-shadow);
+    }
+    .pl-home-metrics {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem;
+      padding-top: 0.65rem; border-top: 1px solid var(--pm-border);
+    }
+    .pl-home-metric { display: flex; flex-direction: column; gap: 2px; }
+    .pl-home-metric-val { font-size: 0.96rem; font-weight: 800; color: var(--pm-text); display: flex; align-items: center; gap: 0.3rem; }
+    .pl-home-metric-lbl { font-size: 0.68rem; color: var(--pm-muted); font-weight: 600; }
+    .pl-home-qa-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; }
+    .pl-home-qa-tile {
+      background: var(--pm-surface); border: 1px solid var(--pm-border); border-radius: 16px;
+      padding: 0.9rem; text-align: left; display: flex; flex-direction: column; gap: 0.55rem;
+      box-shadow: var(--pm-shadow); transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+    .pl-home-qa-tile:active { transform: scale(0.98); }
+    .pl-home-qa-tile:hover { border-color: var(--pm-accent); }
+    .pl-home-qa-ico {
+      width: 34px; height: 34px; border-radius: 10px; background: var(--pm-surface-2);
+      color: var(--pm-accent); display: inline-flex; align-items: center; justify-content: center;
+    }
+    .pl-home-qa-title { font-size: 0.86rem; font-weight: 800; color: var(--pm-text); }
+    .pl-home-qa-sub { font-size: 0.72rem; color: var(--pm-muted); line-height: 1.35; }
 
     html, body {
       height: 100%;
@@ -4755,13 +4789,13 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
             <div class="pm-topbar-actions">
               <button id="pm-offline-pill" type="button" class="pm-icon-btn pm-hide-mobile" title="Toggle Offline Simulation"><i data-lucide="wifi" class="pm-ico"></i></button>
               
-              <span id="pm-top-xp" class="pm-xp-pill"><i data-lucide="zap" class="pm-ico"></i> 0 XP</span>
-              <button id="pm-gsearch-btn" type="button" class="pm-icon-btn" title="Search Lessons & Glossary"><i data-lucide="search" class="pm-ico"></i></button>
+              <span id="pm-top-xp" class="pm-xp-pill pm-hide-mobile"><i data-lucide="zap" class="pm-ico"></i> 0 XP</span>
+              <button id="pm-gsearch-btn" type="button" class="pm-icon-btn pm-hide-mobile" title="Search Lessons & Glossary"><i data-lucide="search" class="pm-ico"></i></button>
               <span class="pl-notif-wrap">
                 <button id="pm-notif-btn" type="button" class="pm-icon-btn" title="Notifications"><i data-lucide="bell" class="pm-ico"></i></button>
                 <span id="pm-notif-badge" class="pl-notif-badge hidden">0</span>
               </span>
-              <button id="pm-theme-btn" type="button" class="pm-icon-btn" title="Cycle Theme"><i data-lucide="monitor" class="pm-ico"></i></button>
+              <button id="pm-theme-btn" type="button" class="pm-icon-btn pm-hide-mobile" title="Cycle Theme"><i data-lucide="monitor" class="pm-ico"></i></button>
               <button id="pl-drawer-btn" type="button" class="pl-menu-circle-btn" aria-label="Open Navigation Menu" title="Menu">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="15" y2="15"/></svg>
               </button>
@@ -4938,20 +4972,40 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       const isPaid = hasPaidSubscription();
 
       body.innerHTML = `
-        <div class="pm-screen">
+        <div class="pm-screen pl-home-clean">
 
-          <!-- Priority 2: Learning Overview -->
-          <section class="pm-lux-overview">
-            <div>
-              <div class="pm-lux-kicker">Your Learning Journey</div>
-              <div class="pm-lux-heading">Keep growing, one lesson at a time.</div>
-              <div class="pm-lux-sub">Structured psychology curriculum with focus-locked reading, active recall, and exam mastery.</div>
+          <!-- 1. Primary Focus: Continue Learning -->
+          <section class="pm-lux-continue" style="padding:1.15rem;gap:0.75rem">
+            <div class="pm-card-row">
+              <span class="pm-lux-kicker">${esc(resume.cat.title)}</span>
+              <span class="pm-badge ${resumePct === 100 ? 'is-mastered' : 'is-progress'}">Unit ${resume.unitIdx + 1} · Lesson ${resume.partIdx + 1}</span>
             </div>
+            <div class="pm-lux-continue-title" style="font-size:1.05rem;line-height:1.38">${esc(resumePart.title)}</div>
+            <div style="display:flex;flex-direction:column;gap:0.35rem">
+              <div class="pm-milestone-row">
+                <span>${hasStudiedAny ? `${Math.round((resumeRec.timeSpentSec || 0) / 60)}m studied` : 'Ready to begin'}</span>
+                <span>${resumePct}%</span>
+              </div>
+              <div class="pm-lux-track">
+                <div class="pm-lux-fill ${resumePct === 100 ? 'is-done' : ''}" style="width:${resumePct}%"></div>
+              </div>
+            </div>
+            <button id="pm-home-resume" type="button" class="pm-btn pm-btn-primary" style="width:100%;margin-top:0.15rem">${hasStudiedAny ? 'Continue Learning' : 'Start Learning'} ${ico('arrow-right')}</button>
+          </section>
 
-            <div class="pm-weekly-chart" aria-label="Weekly learning activity">
+          <!-- 2. Compact Weekly Rhythm & Key Stats -->
+          <section class="pl-home-strip">
+            <div class="pm-card-row">
+              <div>
+                <div class="pm-lux-kicker">Weekly Rhythm</div>
+                <div style="font-size:0.95rem;font-weight:800;margin-top:2px">Keep growing, one lesson at a time.</div>
+              </div>
+              <span class="pm-badge">${completedLessons}/${nextMilestone}</span>
+            </div>
+            <div class="pm-weekly-chart" aria-label="Weekly learning activity" style="height:48px">
               ${dayLabels.map((lbl, idx) => {
                 const count = weekCounts[idx];
-                const hPct = count > 0 ? Math.max(22, Math.round((count / maxWeek) * 100)) : 8;
+                const hPct = count > 0 ? Math.max(24, Math.round((count / maxWeek) * 100)) : 10;
                 return `
                   <div class="pm-wk-col ${idx === todayIdx ? 'is-today' : ''}">
                     <div class="pm-wk-bar-bg"><div class="pm-wk-bar-fill" style="height:${hPct}%"></div></div>
@@ -4960,128 +5014,59 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
                 `;
               }).join('')}
             </div>
-
-            <div style="display:flex;flex-direction:column;gap:0.35rem">
-              <div class="pm-milestone-row">
-                <span>Curriculum Completion · ${overallPct}%</span>
-                <span>Next Milestone: ${completedLessons}/${nextMilestone}</span>
+            <div class="pl-home-metrics">
+              <div class="pl-home-metric">
+                <span class="pl-home-metric-val">${ico('zap')} ${st.xp || 0}</span>
+                <span class="pl-home-metric-lbl">Total XP</span>
               </div>
-              <div class="pm-lux-track">
-                <div class="pm-lux-fill ${overallPct >= 100 ? 'is-done' : ''}" style="width:${Math.max(overallPct, completedLessons > 0 ? 3 : 0)}%"></div>
+              <div class="pl-home-metric">
+                <span class="pl-home-metric-val">${ico('flame')} ${st.streak || 1}d</span>
+                <span class="pl-home-metric-lbl">Day Streak</span>
+              </div>
+              <div class="pl-home-metric">
+                <span class="pl-home-metric-val">${ico('target')} ${overallPct}%</span>
+                <span class="pl-home-metric-lbl">Curriculum</span>
               </div>
             </div>
           </section>
 
-          <!-- Priority 3: Continue Learning (Primary Action) -->
-          <section class="pm-lux-continue">
-            <div class="pm-card-row">
-              <span class="pm-lux-kicker">${esc(resume.cat.title)}</span>
-              <span class="pm-badge ${resumePct === 100 ? 'is-mastered' : 'is-progress'}">Unit ${resume.unitIdx + 1} · Lesson ${resume.partIdx + 1}</span>
-            </div>
-            <div class="pm-lux-continue-title">${esc(resumePart.title)}</div>
-            <div style="display:flex;flex-direction:column;gap:0.32rem">
-              <div class="pm-milestone-row">
-                <span>${hasStudiedAny ? `${Math.round((resumeRec.timeSpentSec || 0) / 60)}m studied` : 'Ready to begin'}</span>
-                <span>Your progress: ${resumePct}%</span>
-              </div>
-              <div class="pm-lux-track">
-                <div class="pm-lux-fill ${resumePct === 100 ? 'is-done' : ''}" style="width:${resumePct}%"></div>
-              </div>
-            </div>
-            <div style="display:flex;gap:0.55rem;flex-wrap:wrap;margin-top:0.15rem">
-              <button id="pm-home-resume" type="button" class="pm-btn pm-btn-primary" style="flex:1">${hasStudiedAny ? 'Continue Learning →' : 'Start Learning →'}</button>
-              <button id="pm-home-browse-cats" type="button" class="pm-btn pm-btn-secondary">Curriculum</button>
-            </div>
-          </section>
-
-          <!-- Priority 4: Learning Statistics (4 Compact Metric Cards) -->
-          <section class="pm-lux-stats-grid" aria-label="Learning Statistics">
-            <button id="pm-home-history" type="button" class="pm-lux-stat-card">
-              <div class="pm-lux-stat-num">${ico("history")} ${String(historyLogs.length).padStart(2, '0')}</div>
-              <div class="pm-lux-stat-lbl">Study logs</div>
-            </button>
-            <button id="pm-home-notebook" type="button" class="pm-lux-stat-card">
-              <div class="pm-lux-stat-num">${ico("notebook-pen")} ${String(notesList.length).padStart(2, '0')}</div>
-              <div class="pm-lux-stat-lbl">Notebook notes</div>
-            </button>
-            <button id="pm-home-goals" type="button" class="pm-lux-stat-card">
-              <div class="pm-lux-stat-num">${ico("flame")} ${String(st.streak || 1).padStart(2, '0')}d</div>
-              <div class="pm-lux-stat-lbl">Day streak &amp; goals</div>
-            </button>
-            <div class="pm-lux-stat-card" style="cursor:default">
-              <div class="pm-lux-stat-num">${ico("target")} ${avgAcc}%</div>
-              <div class="pm-lux-stat-lbl">Avg accuracy</div>
-            </div>
-          </section>
-
-          <!-- Priority 5: My Curriculum & Practice -->
-          <section class="pm-card">
-            <div class="pm-card-row">
+          <!-- 3. Clean 2x2 Quick Access -->
+          <section class="pl-home-qa-grid" aria-label="Quick Access">
+            <button id="pm-home-open-curriculum" type="button" class="pl-home-qa-tile">
+              <span class="pl-home-qa-ico">${ico('layers')}</span>
               <div>
-                <div class="pm-section-title">My Curriculum</div>
-                <div style="font-size:0.78rem;color:var(--pm-muted);margin-top:0.15rem">20 psychology categories · ${totalLessons} Academic Edition lessons</div>
+                <div class="pl-home-qa-title">Curriculum</div>
+                <div class="pl-home-qa-sub">20 domains · ${totalLessons} lessons</div>
               </div>
-              <span class="pm-badge ${eligible.length ? 'is-mastered' : ''}">${eligible.length} Studied</span>
-            </div>
-            <div style="display:flex;gap:0.55rem;flex-wrap:wrap;margin-top:0.35rem">
-              <button id="pm-home-open-curriculum" type="button" class="pm-btn pm-btn-secondary" style="flex:1">Explore 20 Categories</button>
-              <button id="pm-home-play" type="button" class="pm-btn pm-btn-primary" style="flex:1">${eligible.length ? 'Play Studied Material →' : 'Start Practice →'}</button>
-            </div>
+            </button>
+            <button id="pm-home-exam-btn" type="button" class="pl-home-qa-tile">
+              <span class="pl-home-qa-ico">${ico('graduation-cap')}</span>
+              <div>
+                <div class="pl-home-qa-title">Exam Bank</div>
+                <div class="pl-home-qa-sub">${mcqTotal} MCQs · ${isPaid ? 'Unlocked' : 'Free sample'}</div>
+              </div>
+            </button>
+            <button id="pm-home-comm-btn" type="button" class="pl-home-qa-tile">
+              <span class="pl-home-qa-ico">${ico('clapperboard')}</span>
+              <div>
+                <div class="pl-home-qa-title">Community</div>
+                <div class="pl-home-qa-sub">Posts, videos &amp; polls</div>
+              </div>
+            </button>
+            <button id="pm-home-rev" type="button" class="pl-home-qa-tile">
+              <span class="pl-home-qa-ico">${ico('rotate-ccw')}</span>
+              <div>
+                <div class="pl-home-qa-title">Revision</div>
+                <div class="pl-home-qa-sub">${missedList.length} concepts flagged</div>
+              </div>
+            </button>
           </section>
 
-          <!-- Priority 6: Revision Center -->
-          <section class="pm-card">
-            <div class="pm-card-row">
-              <span class="pm-section-title">Revision Center</span>
-              <span class="pm-badge ${missedList.length ? 'is-revision' : 'is-mastered'}">${missedList.length} Flagged</span>
-            </div>
-            <p style="font-size:0.8rem;color:var(--pm-muted);line-height:1.45">
-              ${missedList.length
-                ? `Spaced repetition recommends reviewing: ${missedList.slice(0, 3).map((m) => esc(m.term)).join(', ')}.`
-                : 'No struggling concepts flagged yet. Complete quizzes to build your spaced-repetition queue.'}
-            </p>
-            <div class="pm-card-row" style="margin-top:0.2rem">
-              <button id="pm-home-rev" type="button" class="pm-btn pm-btn-secondary pm-btn-sm">Open Revision Arena</button>
-              <button id="pm-home-access" type="button" class="pm-btn pm-btn-gold pm-btn-sm">
-                ${ent.intermediate && ent.advanced ? '✓ Full Access Active' : 'Membership Tiers'}
-              </button>
-            </div>
-          </section>
-
-          <!-- Priority 7: Examination Center (Reserved Orange/Amber Accent) -->
-          <section class="pm-lux-exam">
-            <div class="pm-card-row">
-              <span class="pm-section-title">Examination Center</span>
-              <span class="pm-lux-exam-badge ${isPaid ? 'is-unlocked' : ''}">${mcqTotal} MCQs ${isPaid ? '· Unlocked' : '· Premium'}</span>
-            </div>
-            <p style="font-size:0.79rem;color:var(--pm-muted);line-height:1.45">Dedicated exam question bank separated from readings — filter by any of the 20 categories.</p>
-            <div class="pm-exam-analytics">
-              <span>Avg Accuracy: <strong style="color:var(--pm-text)">${avgAcc}%</strong></span>
-              <span>·</span>
-              <span>Flagged Concepts: <strong style="color:var(--pm-text)">${missedList.length}</strong></span>
-              <span>·</span>
-              <span>Studied Units: <strong style="color:var(--pm-text)">${eligible.length}</strong></span>
-            </div>
-            <select id="pm-pmq-cat-sel" class="pm-input" style="width:100%;font-size:0.8rem;padding:0.5rem 0.65rem;border-radius:11px">
-              <option value="ALL">All 20 Categories (${mcqTotal} MCQs)</option>
-              ${CATEGORIES.map(c => `<option value="${esc(c.title)}">${esc(c.title)}</option>`).join('')}
-            </select>
-            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center">
-              <button id="pm-pmq-start-100" type="button" class="pm-btn pm-btn-primary pm-btn-sm">${isPaid ? 'Start 100-Q Exam' : 'Try 5-Q Free Sample'}</button>
-              ${isPaid ? `<button id="pm-pmq-start-25" type="button" class="pm-btn pm-btn-secondary pm-btn-sm">25-Q Quick Drill</button>` : `<button id="pm-pmq-go-pay" type="button" class="pm-btn pm-btn-gold pm-btn-sm">Unlock All</button>`}
-            </div>
-          </section>
-
-          <!-- Priority 8: Announcements (Compact, Below Primary Actions) -->
-          ${renderAnnouncementsSectionHtml(true)}
         </div>
       `;
 
-      bindAnnouncementHandlers(body);
-      const openReadTab = () => { appState.tab = 'read'; appState.subView = 'main'; render(); };
-      document.getElementById('pm-home-browse-cats')?.addEventListener('click', openReadTab);
-      document.getElementById('pm-home-open-curriculum')?.addEventListener('click', openReadTab);
-      document.getElementById('pm-home-resume').addEventListener('click', () => {
+      document.getElementById('pm-home-open-curriculum')?.addEventListener('click', () => { appState.tab = 'read'; appState.subView = 'main'; render(); });
+      document.getElementById('pm-home-resume')?.addEventListener('click', () => {
         appState.tab = 'read';
         appState.catId = resume.cat.id;
         appState.unitIdx = resume.unitIdx;
@@ -5090,34 +5075,15 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         appState.subView = 'focus_gate';
         render();
       });
-
-      document.getElementById('pm-home-play').addEventListener('click', () => {
-        if (eligible.length) {
-          appState.tab = 'play';
-          appState.subView = 'main';
-        } else {
-          appState.tab = 'read';
-          appState.catId = 'cat_02';
-          appState.unitIdx = 0;
-          appState.subView = 'unit';
-        }
-        render();
+      document.getElementById('pm-home-exam-btn')?.addEventListener('click', () => {
+        startPremiumMcqSession(isPaid ? 25 : 5, 'ALL');
       });
-
-      document.getElementById('pm-home-history').addEventListener('click', () => { appState.subView = 'history'; render(); });
-      document.getElementById('pm-home-notebook').addEventListener('click', () => { appState.subView = 'notebook'; render(); });
-      document.getElementById('pm-home-goals').addEventListener('click', () => { appState.subView = 'goals'; render(); });
-      document.getElementById('pm-home-rev').addEventListener('click', () => { appState.tab = 'arena'; appState.arenaSub = 'revision'; render(); });
-      document.getElementById('pm-home-access').addEventListener('click', () => { appState.subView = 'paywall'; render(); });
-      document.getElementById('pm-pmq-start-100')?.addEventListener('click', () => {
-        const catVal = document.getElementById('pm-pmq-cat-sel')?.value || 'ALL';
-        startPremiumMcqSession(100, catVal);
+      document.getElementById('pm-home-comm-btn')?.addEventListener('click', () => {
+        if (window.openPlCommunity) window.openPlCommunity();
       });
-      document.getElementById('pm-pmq-start-25')?.addEventListener('click', () => {
-        const catVal = document.getElementById('pm-pmq-cat-sel')?.value || 'ALL';
-        startPremiumMcqSession(25, catVal);
+      document.getElementById('pm-home-rev')?.addEventListener('click', () => {
+        appState.tab = 'arena'; appState.arenaSub = 'revision'; render();
       });
-      document.getElementById('pm-pmq-go-pay')?.addEventListener('click', () => { appState.subView = 'paywall'; render(); });
     }
 
     /* ======================================================================
@@ -9242,6 +9208,22 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
               <div class="pl-drawer-row-l"><span class="pl-drawer-ico">${iconSvg('bar-chart-3')}</span><div><div class="pl-drawer-label">Knowledge Dashboard</div><div class="pl-drawer-sub">Mastery stats &amp; achievements</div></div></div>
               ${iconSvg('chevron-right')}
             </button>
+            <button type="button" class="pl-drawer-row" data-drw-tool="history">
+              <div class="pl-drawer-row-l"><span class="pl-drawer-ico">${iconSvg('history')}</span><div><div class="pl-drawer-label">Study Logs</div><div class="pl-drawer-sub">Recent session history</div></div></div>
+              ${iconSvg('chevron-right')}
+            </button>
+            <button type="button" class="pl-drawer-row" data-drw-tool="notebook">
+              <div class="pl-drawer-row-l"><span class="pl-drawer-ico">${iconSvg('notebook-pen')}</span><div><div class="pl-drawer-label">Notebook Notes</div><div class="pl-drawer-sub">Your saved lesson notes</div></div></div>
+              ${iconSvg('chevron-right')}
+            </button>
+            <button type="button" class="pl-drawer-row" data-drw-tool="goals">
+              <div class="pl-drawer-row-l"><span class="pl-drawer-ico">${iconSvg('target')}</span><div><div class="pl-drawer-label">Daily Goals &amp; Streak</div><div class="pl-drawer-sub">Track consistency targets</div></div></div>
+              ${iconSvg('chevron-right')}
+            </button>
+            <button type="button" class="pl-drawer-row" data-drw-tool="exam100">
+              <div class="pl-drawer-row-l"><span class="pl-drawer-ico">${iconSvg('graduation-cap')}</span><div><div class="pl-drawer-label">100-Q Exam Bank</div><div class="pl-drawer-sub">Full psychology MCQ bank</div></div></div>
+              ${iconSvg('chevron-right')}
+            </button>
           `;
         } else if (view === 'settings') {
           const mode = typeof getThemeMode === 'function' ? getThemeMode() : 'system';
@@ -9347,7 +9329,15 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
             const t = b.getAttribute('data-drw-tool');
             closePlRightDrawer();
             if (t === 'search') { if (typeof openGlobalSearchModal === 'function') openGlobalSearchModal(); }
-            else if (typeof appState !== 'undefined') {
+            else if (t === 'history' || t === 'notebook' || t === 'goals') {
+              if (typeof appState !== 'undefined') {
+                appState.tab = 'home';
+                appState.subView = t;
+                if (typeof render === 'function') render();
+              }
+            } else if (t === 'exam100') {
+              if (typeof startPremiumMcqSession === 'function') startPremiumMcqSession(100, 'ALL');
+            } else if (typeof appState !== 'undefined') {
               appState.tab = t;
               appState.subView = 'main';
               if (typeof render === 'function') render();
