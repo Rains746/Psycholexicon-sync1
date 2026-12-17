@@ -13,7 +13,7 @@
         android:label="Psycholexicon"
         android:supportsRtl="true"
         android:usesCleartextTraffic="true"
-        android:theme="@style/Theme.AppCompat.NoActionBar">
+        android:theme="@style/Theme.Psycholexicon">
         <activity
             android:name=".MainActivity"
             android:exported="true"

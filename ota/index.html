@@ -528,138 +528,161 @@
     .pm-table th, .pm-table td { padding: 0.5rem 0.55rem; border-bottom: 1px solid var(--pm-border); text-align: left; }
     .pm-table th { color: var(--pm-muted); font-weight: 700; text-transform: uppercase; font-size: 0.68rem; }
   
-    /* PL Studio App Launch Intro Overlay */
+    /* PL Studio & Psycholexicon Neural Brain-ECG Launch Intro */
     #pm-app-intro {
       position: fixed; inset: 0; z-index: 90;
-      background-color: #090D1C;
-      background-image: radial-gradient(circle at 50% 35%, #1E1646 0%, #090D1C 78%);
+      background-color: #060917;
+      background-image:
+        radial-gradient(circle at 50% 38%, rgba(124, 58, 237, 0.28) 0%, rgba(15, 23, 52, 0.55) 38%, #060917 78%),
+        radial-gradient(circle at 18% 82%, rgba(34, 211, 238, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 86% 18%, rgba(52, 211, 153, 0.12) 0%, transparent 42%);
       color: #F8FAFC;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       padding: clamp(1rem, 3vw, 2rem); text-align: center;
-      transition: opacity 0.4s ease, transform 0.4s ease;
+      overflow: hidden;
+      transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
-
-    /* Cool Intro Elements & Animations */
-    #pm-app-intro { overflow: hidden; }
-    .pm-intro-orb {
-      position: absolute; border-radius: 50%; filter: blur(55px); opacity: 0.45; pointer-events: none;
-      animation: pmOrbFloat 8s ease-in-out infinite alternate;
+    #pm-app-intro.is-leaving { opacity: 0; transform: scale(1.03); pointer-events: none; }
+    .pm-intro-grid {
+      position: absolute; inset: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: radial-gradient(circle at 50% 44%, rgba(0,0,0,0.9) 10%, transparent 72%);
+      -webkit-mask-image: radial-gradient(circle at 50% 44%, rgba(0,0,0,0.9) 10%, transparent 72%);
     }
-    .pm-intro-orb.orb-a { width: 260px; height: 260px; background: #7C3AED; top: -60px; left: -50px; }
-    .pm-intro-orb.orb-b { width: 240px; height: 240px; background: #0891B2; bottom: -50px; right: -40px; animation-delay: -3.5s; }
     .pm-intro-particles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
     .pm-intro-dot {
-      position: absolute; bottom: -12px; width: 4px; height: 4px; border-radius: 50%;
-      background: rgba(253, 230, 138, 0.55); box-shadow: 0 0 8px rgba(124, 58, 237, 0.7);
+      position: absolute; bottom: -10px; width: 3px; height: 3px; border-radius: 50%;
+      background: #A5F3FC; box-shadow: 0 0 8px rgba(34, 211, 238, 0.85);
+      will-change: transform, opacity;
       animation: pmDotRise linear infinite;
     }
-    .pm-intro-orbit-wrap {
-      position: relative; width: 112px; height: 112px; display: flex; align-items: center; justify-content: center;
-    }
-    .pm-intro-ring-outer {
-      position: absolute; inset: 0; border-radius: 50%;
-      border: 1.5px dashed rgba(167, 139, 250, 0.55);
-      animation: pmSpinSlow 12s linear infinite;
-    }
-    .pm-intro-ring-outer::after {
-      content: ''; position: absolute; top: -4px; left: 50%; width: 7px; height: 7px;
-      margin-left: -3.5px; border-radius: 50%; background: #34D399; box-shadow: 0 0 10px #34D399;
-    }
-    .pm-intro-ring-inner {
-      position: absolute; inset: 10px; border-radius: 50%;
-      border: 1.5px solid rgba(34, 211, 238, 0.35);
-      border-top-color: #FDE68A;
-      animation: pmSpinRev 7s linear infinite;
-    }
-    .pm-intro-shimmer {
-      background: linear-gradient(90deg, #FDE68A 0%, #FFFFFF 45%, #FDE68A 100%);
-      background-size: 200% auto;
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-      animation: pmShimmerText 3.2s linear infinite;
-    }
-    .pm-intro-chips {
-      display: flex; flex-wrap: wrap; justify-content: center; gap: 0.45rem;
-      max-width: 420px; margin-top: 0.15rem;
-    }
-    .pm-intro-chip {
-      padding: 0.28rem 0.72rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
-      background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #E2E8F0; opacity: 0; transform: translateY(10px) scale(0.95);
-      animation: pmChipPop 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    .pm-intro-wave-svg { width: min(220px, 65%); height: 34px; overflow: visible; }
-    .pm-intro-wave-path {
-      stroke-dasharray: 320; stroke-dashoffset: 320;
-      animation: pmWaveDraw 1.8s ease-out forwards;
-    }
-    @keyframes pmOrbFloat {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(28px, 22px) scale(1.16); }
-    }
     @keyframes pmDotRise {
-      0% { transform: translateY(0) scale(0.8); opacity: 0; }
-      15% { opacity: 0.85; }
-      85% { opacity: 0.6; }
-      100% { transform: translateY(-105vh) scale(1.2); opacity: 0; }
-    }
-    @keyframes pmSpinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    @keyframes pmSpinRev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
-    @keyframes pmShimmerText { to { background-position: 200% center; } }
-    @keyframes pmChipPop { to { opacity: 1; transform: translateY(0) scale(1); } }
-    @keyframes pmWaveDraw { to { stroke-dashoffset: 0; } }
-    .pm-brain-ecg-svg {
-      width: min(260px, 76%); height: auto; overflow: visible;
-      filter: drop-shadow(0 0 18px rgba(34, 211, 238, 0.3));
-      animation: pmBrainBeat 2.2s ease-in-out 1.6s infinite;
-    }
-    .pm-brain-wave-path {
-      stroke-dasharray: 1100; stroke-dashoffset: 1100;
-      animation: pmWaveDraw 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    .pm-brain-inner-fold {
-      stroke-dasharray: 140; stroke-dashoffset: 140;
-      animation: pmWaveDraw 1.1s ease-out 0.8s forwards;
-    }
-    @keyframes pmBrainBeat {
-      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 16px rgba(34, 211, 238, 0.28)); }
-      16% { transform: scale(1.045); filter: drop-shadow(0 0 28px rgba(52, 211, 153, 0.6)); }
-      32% { transform: scale(1); filter: drop-shadow(0 0 16px rgba(34, 211, 238, 0.28)); }
-      46% { transform: scale(1.028); filter: drop-shadow(0 0 22px rgba(124, 58, 237, 0.5)); }
-      62% { transform: scale(1); }
-    }
-
-    #pm-app-intro.is-leaving { opacity: 0; transform: scale(1.02); pointer-events: none; }
-    .pm-pl-intro-skip {
-      position: absolute; top: calc(0.9rem + env(safe-area-inset-top, 0px)); right: 1rem;
-      padding: 0.38rem 0.8rem; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18);
-      color: #CBD5E1; font-size: 0.74rem; font-weight: 700;
+      0% { transform: translateY(0) scale(0.7); opacity: 0; }
+      20% { opacity: 0.75; }
+      80% { opacity: 0.4; }
+      100% { transform: translateY(-105vh) scale(1.1); opacity: 0; }
     }
     .pm-pl-intro-stage {
-      width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative; z-index: 2; width: 100%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
       text-align: center; gap: 0.85rem;
-      animation: pmIntroFadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: pmIntroFadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     .pm-pl-intro-emblem {
       width: 74px; height: 74px; border-radius: 22px;
-      background: linear-gradient(135deg, #7C3AED, #0891B2);
+      background: linear-gradient(135deg, #7C3AED 0%, #0891B2 100%);
       display: flex; align-items: center; justify-content: center;
-      color: #FFFFFF; box-shadow: 0 12px 32px rgba(124, 58, 237, 0.45);
-      animation: pmIntroPulse 2.4s ease-in-out infinite;
+      color: #FFFFFF;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.18), 0 14px 36px rgba(124, 58, 237, 0.48);
+      animation: pmIntroPulse 2s ease-in-out infinite;
     }
+    .pm-neural-hero {
+      position: relative; width: min(280px, 82vw); height: 196px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .pm-sonar-ring {
+      position: absolute; width: 146px; height: 146px; border-radius: 50%;
+      border: 1px solid rgba(34, 211, 238, 0.32);
+      animation: pmSonarExpand 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+      pointer-events: none;
+    }
+    .pm-sonar-ring.r2 { animation-delay: 1.2s; border-color: rgba(139, 92, 246, 0.34); }
+    @keyframes pmSonarExpand {
+      0% { transform: scale(0.76); opacity: 0.75; }
+      100% { transform: scale(1.52); opacity: 0; }
+    }
+    .pm-orbit-ring {
+      position: absolute; width: 174px; height: 174px; border-radius: 50%;
+      border: 1px dashed rgba(167, 139, 250, 0.35);
+      animation: pmSpinSlow 18s linear infinite; pointer-events: none;
+    }
+    .pm-orbit-ring::before {
+      content: ''; position: absolute; top: -3.5px; left: 50%; width: 6px; height: 6px;
+      margin-left: -3px; border-radius: 50%; background: #22D3EE; box-shadow: 0 0 12px #22D3EE;
+    }
+    .pm-orbit-ring::after {
+      content: ''; position: absolute; bottom: -3.5px; left: 50%; width: 5px; height: 5px;
+      margin-left: -2.5px; border-radius: 50%; background: #34D399; box-shadow: 0 0 10px #34D399;
+    }
+    @keyframes pmSpinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .pm-cool-brain-svg {
+      position: relative; z-index: 3; width: min(276px, 82vw); height: auto; overflow: visible;
+      animation: pmBrainBreathe 2.4s ease-in-out infinite;
+    }
+    @keyframes pmBrainBreathe {
+      0%, 100% { transform: scale(1); }
+      18% { transform: scale(1.03); }
+      34% { transform: scale(1); }
+    }
+    .pm-cortex-shell {
+      stroke-dasharray: 520; stroke-dashoffset: 520;
+      animation: pmDrawStroke 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .pm-cortex-gyri {
+      stroke-dasharray: 160; stroke-dashoffset: 160;
+      animation: pmDrawStroke 0.85s ease-out 0.35s forwards;
+    }
+    @keyframes pmDrawStroke { to { stroke-dashoffset: 0; } }
+    .pm-ecg-glow-line {
+      stroke-dasharray: 540; stroke-dashoffset: 540;
+      animation: pmEcgSweep 1.75s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+    }
+    .pm-ecg-core-line {
+      stroke-dasharray: 95 460; stroke-dashoffset: 555;
+      animation: pmEcgComet 1.75s linear infinite;
+    }
+    @keyframes pmEcgSweep {
+      0% { stroke-dashoffset: 540; opacity: 0.35; }
+      55% { stroke-dashoffset: 0; opacity: 1; }
+      85% { stroke-dashoffset: 0; opacity: 0.9; }
+      100% { stroke-dashoffset: 0; opacity: 0.35; }
+    }
+    @keyframes pmEcgComet {
+      0% { stroke-dashoffset: 555; }
+      100% { stroke-dashoffset: -110; }
+    }
+    .pm-synapse {
+      opacity: 0.35; transform-box: fill-box; transform-origin: center;
+      animation: pmSynapseFire 1.75s ease-in-out infinite;
+    }
+    .pm-synapse.s1 { animation-delay: 0.15s; }
+    .pm-synapse.s2 { animation-delay: 0.38s; }
+    .pm-synapse.s3 { animation-delay: 0.62s; }
+    .pm-synapse.s4 { animation-delay: 0.86s; }
+    .pm-synapse.s5 { animation-delay: 1.08s; }
+    .pm-synapse.s6 { animation-delay: 1.28s; }
+    @keyframes pmSynapseFire {
+      0%, 100% { opacity: 0.3; transform: scale(0.85); }
+      40% { opacity: 1; transform: scale(1.55); }
+      65% { opacity: 0.45; transform: scale(1); }
+    }
+    .pm-intro-shimmer {
+      background: linear-gradient(90deg, #E9D5FF 0%, #FFFFFF 35%, #67E8F9 68%, #A7F3D0 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: pmShimmerText 2.8s linear infinite;
+    }
+    @keyframes pmShimmerText { to { background-position: 220% center; } }
     .pm-pl-intro-badge {
       display: inline-flex; align-items: center; gap: 0.35rem;
-      padding: 0.3rem 0.85rem; border-radius: 999px;
-      font-size: 0.74rem; font-weight: 800; letter-spacing: 0.05em;
-      background: rgba(16, 185, 129, 0.16); border: 1px solid #34D399; color: #34D399;
+      padding: 0.28rem 0.8rem; border-radius: 999px;
+      font-size: 0.66rem; font-weight: 800; letter-spacing: 0.1em;
+      background: rgba(34, 211, 238, 0.11); border: 1px solid rgba(34, 211, 238, 0.4); color: #67E8F9;
     }
     .pm-pl-intro-bar-wrap {
-      width: min(260px, 68%); height: 4px; border-radius: 999px;
-      background: rgba(148, 163, 184, 0.22); overflow: hidden; margin-top: 0.25rem;
+      width: min(196px, 60%); height: 3px; border-radius: 999px;
+      background: rgba(148, 163, 184, 0.18); overflow: hidden; margin-top: 0.35rem;
     }
     .pm-pl-intro-bar-fill {
       height: 100%; border-radius: 999px;
-      background: linear-gradient(90deg, #7C3AED, #22D3EE);
+      background: linear-gradient(90deg, #8B5CF6, #22D3EE, #34D399);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pm-intro-dot, .pm-pl-intro-emblem, .pm-intro-shimmer, .pm-sonar-ring, .pm-orbit-ring, .pm-cool-brain-svg, .pm-ecg-glow-line, .pm-ecg-core-line, .pm-synapse { animation: none !important; }
+      .pm-cortex-shell, .pm-cortex-gyri { stroke-dashoffset: 0 !important; animation: none !important; }
     }
 
     /* ChatGPT-Inspired Structured Academic Reader */
@@ -1184,6 +1207,137 @@
         margin-bottom: 2px;
       }
     }
+
+  
+    /* === PRO READER UPGRADES (AUTO-HIDE BAR, WORD HIGHLIGHTS, SEARCH, RECALL) === */
+    .pm-read-shell.pm-ed-book .pm-read-topbar {
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      will-change: transform;
+    }
+    .pm-read-shell.pm-ed-book .pm-read-topbar.is-autohidden {
+      transform: translateY(-115%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Word / Phrase Inline Highlights */
+    mark.pm-whl {
+      border-radius: 4px;
+      padding: 0 3px;
+      color: inherit;
+      cursor: pointer;
+    }
+    mark.pm-whl-concept { background: rgba(250, 204, 21, 0.32); border-bottom: 1.5px solid #eab308; }
+    mark.pm-whl-example { background: rgba(16, 185, 129, 0.28); border-bottom: 1.5px solid #10b981; }
+    mark.pm-whl-trap    { background: rgba(244, 63, 94, 0.28); border-bottom: 1.5px solid #f43f5e; }
+    mark.pm-search-hit  { background: #facc15; color: #0f172a; border-radius: 3px; padding: 0 2px; }
+
+    /* Bottom-docked Floating Word Highlight Bar (never collides with Android Copy popup) */
+    .pm-word-hl-bar {
+      position: fixed;
+      left: 50%;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 1150;
+      width: calc(100% - 24px);
+      max-width: 480px;
+      background: #13192b;
+      color: #f8fafc;
+      border: 1px solid rgba(167, 139, 250, 0.45);
+      border-radius: 16px;
+      padding: 10px 12px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.58);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .pm-whl-preview {
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pm-whl-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .pm-whl-btn {
+      border: none;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+    .pm-whl-btn.b-concept { background: rgba(250, 204, 21, 0.26); color: #fde047; }
+    .pm-whl-btn.b-example { background: rgba(16, 185, 129, 0.26); color: #6ee7b7; }
+    .pm-whl-btn.b-trap    { background: rgba(244, 63, 94, 0.26); color: #fda4af; }
+    .pm-whl-btn.b-fc      { background: #7c3aed; color: #ffffff; }
+    .pm-whl-btn.b-clear   { background: rgba(148, 163, 184, 0.2); color: #e2e8f0; margin-left: auto; }
+
+    /* Floating Quick-Jump Pill */
+    .pm-fab-jump {
+      position: fixed;
+      right: 14px;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      z-index: 900;
+      display: flex;
+      gap: 6px;
+    }
+    .pm-fab-btn {
+      border: 1px solid var(--ed-border, rgba(255,255,255,0.14));
+      background: var(--ed-surface, #171d2e);
+      color: var(--ed-strong, #ffffff);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.74rem;
+      font-weight: 750;
+      padding: 7px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38);
+    }
+
+    /* Tap-to-Reveal Recall Strip */
+    .pm-recall-box {
+      background: var(--ed-closing-bg);
+      border: 1px solid var(--ed-border);
+      border-left: 3.5px solid var(--ed-accent);
+      border-radius: 14px;
+      padding: 0.85rem 0.95rem;
+      margin: 1rem 0 0.75rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .pm-recall-item {
+      background: var(--ed-bg, rgba(15,23,42,0.5));
+      border: 1px solid var(--ed-border);
+      border-radius: 10px;
+      padding: 0.6rem 0.75rem;
+      margin-top: 0.45rem;
+      cursor: pointer;
+    }
+    .pm-recall-q {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ed-strong);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      line-height: 1.4;
+    }
+    .pm-recall-a {
+      display: none;
+      margin-top: 0.45rem;
+      padding-top: 0.45rem;
+      border-top: 1px dashed var(--ed-border);
+      font-size: 0.76rem;
+      line-height: 1.5;
+      color: var(--ed-muted);
+    }
+    .pm-recall-item.is-open .pm-recall-a { display: block; }
 
   </style>
 </head>
@@ -6261,6 +6415,150 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       return out.join('\n');
     }
 
+
+    const WORD_HL_STORAGE_KEY = 'pm_word_highlights_v1';
+
+    function getWordHighlights(partId) {
+      const all = readJson(WORD_HL_STORAGE_KEY, {});
+      return Array.isArray(all[partId]) ? all[partId] : [];
+    }
+
+    function saveWordHighlight(partId, text, color) {
+      const clean = String(text || '').trim().replace(/\s+/g, ' ');
+      if (clean.length < 2 || clean.length > 260) return false;
+      const all = readJson(WORD_HL_STORAGE_KEY, {});
+      const list = Array.isArray(all[partId]) ? all[partId] : [];
+      const existingIdx = list.findIndex(x => x.text.toLowerCase() === clean.toLowerCase());
+      if (existingIdx >= 0) list[existingIdx].color = color;
+      else list.unshift({ text: clean, color, createdAt: Date.now() });
+      all[partId] = list.slice(0, 80);
+      writeJson(WORD_HL_STORAGE_KEY, all);
+      return true;
+    }
+
+    function removeWordHighlight(partId, text) {
+      const all = readJson(WORD_HL_STORAGE_KEY, {});
+      if (!Array.isArray(all[partId])) return;
+      all[partId] = all[partId].filter(x => x.text.toLowerCase() !== String(text || '').toLowerCase());
+      writeJson(WORD_HL_STORAGE_KEY, all);
+    }
+
+    function applySavedWordHighlightsHtml(htmlStr, partId) {
+      const list = getWordHighlights(partId);
+      if (!list.length || !htmlStr) return htmlStr;
+      // Longest phrases first
+      const sorted = [...list].sort((a, b) => b.text.length - a.text.length);
+      let out = htmlStr;
+      for (const item of sorted) {
+        const escRx = item.text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        let rx;
+        try { rx = new RegExp('(' + escRx + ')', 'gi'); } catch (_) { continue; }
+        const parts = out.split(/(<[^>]+>)/g);
+        let skipDepth = 0;
+        for (let i = 0; i < parts.length; i++) {
+          const seg = parts[i];
+          if (!seg) continue;
+          if (seg.startsWith('<')) {
+            if (/^<(?:mark|button|script|style)\b/i.test(seg)) skipDepth++;
+            else if (/^<\/(?:mark|button|script|style)\b/i.test(seg)) skipDepth = Math.max(0, skipDepth - 1);
+            continue;
+          }
+          if (skipDepth > 0) continue;
+          parts[i] = seg.replace(rx, (m) => `<mark class="pm-whl pm-whl-${esc(item.color || 'concept')}" data-pm-whl="${esc(item.text)}">${m}</mark>`);
+        }
+        out = parts.join('');
+      }
+      return out;
+    }
+
+    function closeWordHighlightBar() {
+      const el = document.getElementById('pm-word-hl-bar');
+      if (el) el.remove();
+    }
+
+    function showWordHighlightBar(selectedText, part, cat, isExistingMark) {
+      closeWordHighlightBar();
+      const clean = String(selectedText || '').trim().replace(/\s+/g, ' ');
+      if (clean.length < 2) return;
+      const bar = document.createElement('div');
+      bar.id = 'pm-word-hl-bar';
+      bar.className = 'pm-word-hl-bar';
+      bar.innerHTML = `
+        <div class="pm-whl-preview">Selected: “${esc(clean.slice(0, 72))}${clean.length > 72 ? '…' : ''}”</div>
+        <div class="pm-whl-actions">
+          <button type="button" class="pm-whl-btn b-concept" data-whl-act="concept">● Concept</button>
+          <button type="button" class="pm-whl-btn b-example" data-whl-act="example">● Example</button>
+          <button type="button" class="pm-whl-btn b-trap" data-whl-act="trap">● Exam Trap</button>
+          <button type="button" class="pm-whl-btn b-fc" data-whl-act="flashcard">+ Flashcard</button>
+          ${isExistingMark ? `<button type="button" class="pm-whl-btn b-clear" data-whl-act="remove">Remove</button>` : `<button type="button" class="pm-whl-btn b-clear" data-whl-act="close">✕</button>`}
+        </div>
+      `;
+      document.body.appendChild(bar);
+      bar.querySelectorAll('[data-whl-act]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const act = btn.getAttribute('data-whl-act');
+          if (act === 'close') {
+            closeWordHighlightBar();
+            try { window.getSelection()?.removeAllRanges(); } catch (_) {}
+            return;
+          }
+          if (act === 'remove') {
+            removeWordHighlight(part.partId, clean);
+            closeWordHighlightBar();
+            showToast('Word highlight removed');
+            render();
+            return;
+          }
+          if (act === 'flashcard') {
+            const notes = readJson(K.NOTES, []);
+            notes.unshift({
+              partId: part.partId,
+              catTitle: cat.title,
+              term: clean.slice(0, 60),
+              note: `Highlighted from ${part.title}: "${clean}"`,
+              createdAt: Date.now()
+            });
+            writeJson(K.NOTES, notes.slice(0, 140));
+            closeWordHighlightBar();
+            try { window.getSelection()?.removeAllRanges(); } catch (_) {}
+            showToast('Saved word highlight to Notes & Revision');
+            return;
+          }
+          saveWordHighlight(part.partId, clean, act);
+          closeWordHighlightBar();
+          try { window.getSelection()?.removeAllRanges(); } catch (_) {}
+          showToast('Word highlighted');
+          render();
+        });
+      });
+    }
+
+    function buildRecallPrompts(resource, part) {
+      const prompts = [];
+      const objSec = (resource.sections || []).find(s => /learning objectives/i.test(s.title));
+      if (objSec && objSec.html) {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = objSec.html;
+        const lis = Array.from(tmp.querySelectorAll('li')).map(li => li.textContent.trim()).filter(t => t.length > 18);
+        for (const t of lis.slice(0, 3)) {
+          const clean = t.replace(/^[•\-–]\s*/, '');
+          prompts.push({
+            q: `Can you ${clean.charAt(0).toLowerCase() + clean.slice(1).replace(/\.$/, '')}?`,
+            a: `Verify you can explain this in your own words with one concrete example from ${part.title}.`
+          });
+        }
+      }
+      if (!prompts.length) {
+        prompts.push(
+          { q: `Define the central construct of ${part.title} in two sentences.`, a: `Focus on its operational definition and how it differs from adjacent concepts.` },
+          { q: `Name one empirical study or mechanism supporting this lesson.`, a: `Recall the method, key finding, and why it rules out intuition.` },
+          { q: `Give one real-world application or limitation.`, a: `Connect the principle to clinical, educational, or everyday behavior.` }
+        );
+      }
+      return prompts;
+    }
+
     function buildPartResource(catObj, unitIdx, partIdx) {
       const unit = getCategoryUnits(catObj)[unitIdx];
       const part = unit.parts[partIdx];
@@ -7819,7 +8117,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
                   <button type="button" class="pm-ed-theme-btn ${prefs.edTheme === 'light' ? 'is-active' : ''}" data-ed-settheme="light">Light</button>
                 </div>
               </div>
-              <div class="pm-ed-hint">Tip: Tap any <span class="pm-term-hl" style="pointer-events:none">highlighted term</span> to view its complete meaning &amp; example.</div>
+              <div class="pm-ed-hint">Tip: Tap any <span class="pm-term-hl" style="pointer-events:none">dotted term</span> for its meaning, or select any word to color-highlight it.</div>
               <div class="pm-doc-meta">
                 <span>Section ${doneSec} of ${totalSec} &bull; ~${remainingMin}m left</span>
                 <span id="pm-read-pct-lbl">${pct}% &bull; Saved</span>
@@ -7848,6 +8146,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
                 <strong style="font-size:0.82rem">Table of Contents (${doneSec}/${totalSec})</strong>
                 <span style="font-size:0.72rem;color:var(--pm-muted)">${totalSec - doneSec} remaining</span>
               </div>
+              <input id="pm-inlesson-search" type="search" class="pm-input" placeholder="Search keyword in this lesson…" style="width:100%;font-size:0.78rem;padding:0.45rem 0.65rem;margin:0.45rem 0" />
               <div style="display:flex;flex-direction:column;gap:0.15rem;max-height:240px;overflow-y:auto">
                 ${resource.sections.map((s, i) => `
                   <button type="button" class="pm-toc-item ${i === appState.activeSectionIdx ? 'is-active' : ''}" data-pm-secjump="${i}">
@@ -7889,7 +8188,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
                   <span class="pm-ed-sec-num">${idx + 1}.</span>
                   <h3>${esc(sec.title.replace(/^\d+\.\s*/, ''))}</h3>
                 </div>
-                <div>${wrapPassages(sec.html, idx)}</div>
+                <div>${applySavedWordHighlightsHtml(sec.html, part.partId)}</div>
               </section>
             `).join('')}
           </div>
@@ -7901,8 +8200,12 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
               <button id="pm-mark-read-done" type="button" class="pm-btn pm-btn-neon" style="flex:1">✓ Mark Completed</button>
               <button id="pm-start-assessment" type="button" class="pm-btn pm-btn-primary" style="flex:1">Knowledge Check →</button>
             </div>
-            ${appState.partIdx < unit.parts.length - 1 ? `<button id="pm-next-part-btn" type="button" class="pm-btn pm-btn-secondary" style="width:100%">Next: Part ${appState.partIdx + 2} →</button>` : ''}
+            ${appState.partIdx < unit.parts.length - 1 ? `<button id="pm-next-part-btn" type="button" class="pm-btn pm-btn-secondary" style="width:100%">Next: Lesson ${appState.partIdx + 2} →</button>` : ''}
           </div>
+          </div>
+          <div class="pm-fab-jump">
+            <button id="pm-fab-nextsec" type="button" class="pm-fab-btn">Next § ↓</button>
+            <button id="pm-fab-top" type="button" class="pm-fab-btn">↑</button>
           </div>
         </div>
       `;
@@ -7910,7 +8213,15 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       if (appState.readerScrollTop > 0) body.scrollTop = appState.readerScrollTop;
       // Scroll-based reading position persistence without full rerender
       let scrollSaveTimer = null;
+      let lastReaderScroll = body.scrollTop || 0;
+      const topBarEl = body.querySelector('.pm-read-topbar');
       body.onscroll = () => {
+        const curY = body.scrollTop || 0;
+        if (topBarEl && !appState.readerTocOpen && !appState.readerMoreOpen) {
+          if (curY > 70 && curY > lastReaderScroll + 8) topBarEl.classList.add('is-autohidden');
+          else if (curY < lastReaderScroll - 4 || curY <= 30) topBarEl.classList.remove('is-autohidden');
+        }
+        lastReaderScroll = curY;
         clearTimeout(scrollSaveTimer);
         scrollSaveTimer = setTimeout(() => {
           const maxScroll = Math.max(1, body.scrollHeight - body.clientHeight);
@@ -7932,6 +8243,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       document.getElementById('pm-back-parts')?.addEventListener('click', () => {
         if (appState.studyLocked) { promptUnlockStudyLock(); return; }
         body.onscroll = null;
+        closeWordHighlightBar();
         stopFocusTimer(true);
         appState.subView = 'unit';
         render();
@@ -7968,6 +8280,74 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
 
       // Auto-convert any remaining HTML <table> into mobile stacked cards
       applyAutoTableLabels(body);
+
+      // 1. Word / Phrase Selection Highlighting inside reading stream
+      const streamEl = body.querySelector('.pm-read-stream');
+      let selTimer = null;
+      const checkWordSelection = () => {
+        clearTimeout(selTimer);
+        selTimer = setTimeout(() => {
+          const sel = window.getSelection ? window.getSelection() : null;
+          if (!sel || sel.isCollapsed || !streamEl) return;
+          const txt = sel.toString().trim();
+          if (txt.length < 2 || txt.length > 260) return;
+          const anchorNode = sel.anchorNode;
+          if (!anchorNode || !streamEl.contains(anchorNode)) return;
+          showWordHighlightBar(txt, part, cat, false);
+        }, 180);
+      };
+      if (streamEl) {
+        streamEl.addEventListener('mouseup', checkWordSelection);
+        streamEl.addEventListener('touchend', checkWordSelection);
+      }
+      if (window.__pmSelHandler) document.removeEventListener('selectionchange', window.__pmSelHandler);
+      window.__pmSelHandler = checkWordSelection;
+      document.addEventListener('selectionchange', window.__pmSelHandler);
+
+      // Tap existing word highlight to recolor, save as flashcard, or remove
+      body.querySelectorAll('mark.pm-whl[data-pm-whl]').forEach((mk) => {
+        mk.addEventListener('click', (e) => {
+          e.stopPropagation();
+          showWordHighlightBar(mk.getAttribute('data-pm-whl'), part, cat, true);
+        });
+      });
+
+      // 2. Tap-to-Reveal Recall Strip
+      body.querySelectorAll('[data-pm-recall]').forEach((item) => {
+        item.addEventListener('click', () => item.classList.toggle('is-open'));
+      });
+
+      // 3. In-Lesson Keyword Search inside TOC
+      document.getElementById('pm-inlesson-search')?.addEventListener('input', (e) => {
+        const q = String(e.target.value || '').trim();
+        if (!streamEl) return;
+        // Clear previous search marks
+        streamEl.querySelectorAll('mark.pm-search-hit').forEach((m) => {
+          m.replaceWith(document.createTextNode(m.textContent));
+        });
+        if (q.length < 2) return;
+        const rx = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+        let firstHit = null;
+        streamEl.querySelectorAll('p, li, .pm-ed-titlebox, .pm-ed-subblock').forEach((el) => {
+          if (rx.test(el.textContent)) {
+            el.innerHTML = el.innerHTML.replace(/(<[^>]+>)|([^<]+)/g, (m, tag, txt) => tag ? tag : txt.replace(rx, '<mark class="pm-search-hit">$1</mark>'));
+            if (!firstHit) firstHit = el;
+          }
+        });
+        if (firstHit) firstHit.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      // 4. Floating Quick-Jump Pill (Next § ↓ and Back to Top ↑)
+      document.getElementById('pm-fab-nextsec')?.addEventListener('click', () => {
+        const nextIdx = ((appState.activeSectionIdx || 0) + 1) % Math.max(1, resource.sections.length);
+        appState.activeSectionIdx = nextIdx;
+        const targetSec = document.getElementById(`pm-sec-${nextIdx}`);
+        if (targetSec) targetSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      document.getElementById('pm-fab-top')?.addEventListener('click', () => {
+        body.scrollTo({ top: 0, behavior: 'smooth' });
+        if (topBarEl) topBarEl.classList.remove('is-autohidden');
+      });
 
       // Passage tap selection & contextual toolbar actions
       body.querySelectorAll('[data-pm-passage]').forEach((el) => {
@@ -9421,6 +9801,8 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       if (document.getElementById('pm-app-intro')) return;
       const overlay = document.createElement('div');
       overlay.id = 'pm-app-intro';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-label', 'Psycholexicon Launch Intro');
       document.body.appendChild(overlay);
 
       let closed = false;
@@ -9433,99 +9815,120 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         if (closed) return;
         closed = true;
         clearIntroTimers();
+        try { localStorage.setItem('pm_intro_seen_v1', '1'); } catch (_) {}
         overlay.classList.add('is-leaving');
-        setTimeout(() => { if (overlay.parentNode) overlay.remove(); }, 400);
+        setTimeout(() => { if (overlay.parentNode) overlay.remove(); }, 350);
       };
+      window.dismissAppIntro = dismiss;
 
       const particlesHtml = `
-        <div class="pm-intro-orb orb-a"></div>
-        <div class="pm-intro-orb orb-b"></div>
+        <div class="pm-intro-grid"></div>
         <div class="pm-intro-particles">
-          ${[8,16,24,33,42,51,60,68,77,85,92].map((left, idx) =>
-            `<span class="pm-intro-dot" style="left:${left}%;animation-duration:${5.5 + (idx % 4) * 1.4}s;animation-delay:-${(idx * 0.7).toFixed(1)}s"></span>`
+          ${[14, 30, 48, 66, 82].map((left, idx) =>
+            `<span class="pm-intro-dot" style="left:${left}%;animation-duration:${4.8 + (idx % 3) * 1.3}s;animation-delay:-${(idx * 0.9).toFixed(1)}s"></span>`
           ).join('')}
         </div>
       `;
 
-      function renderStep1() {
+      function renderStep1(durationMs) {
         if (closed) return;
         overlay.innerHTML = `
           ${particlesHtml}
-          <div class="pm-pl-intro-stage" style="position:relative;z-index:2">
-            <div class="pm-pl-intro-emblem" style="position:relative;z-index:2">
-              <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M6 7c0 4.5 2.5 7 6 7s6-2.5 6-7"/><circle cx="12" cy="3" r="1.5" fill="currentColor" stroke="none"/><path d="M8.5 20.5h7"/></svg>
+          <div class="pm-pl-intro-stage">
+            <div class="pm-pl-intro-emblem">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M6 7c0 4.5 2.5 7 6 7s6-2.5 6-7"/><circle cx="12" cy="3" r="1.5" fill="currentColor" stroke="none"/><path d="M8.5 20.5h7"/></svg>
             </div>
-            <div class="pm-intro-shimmer" style="font-family:var(--pm-font-display);font-size:clamp(1.6rem,4.8vw,2.2rem);font-weight:800;letter-spacing:0.16em">PL STUDIO</div>
-            <div style="font-size:0.82rem;color:#CBD5E1;letter-spacing:0.06em;text-transform:uppercase">Presents &bull; Psychology Education Platform</div>
-            <div class="pm-pl-intro-bar-wrap"><div class="pm-pl-intro-bar-fill" style="animation:pmIntroBar 7s linear forwards"></div></div>
+            <div class="pm-intro-shimmer" style="font-family:var(--pm-font-display);font-size:clamp(1.5rem,4.6vw,2rem);font-weight:800;letter-spacing:0.18em">PL STUDIO</div>
+            <div style="font-size:0.7rem;color:#94A3B8;letter-spacing:0.16em;text-transform:uppercase">Presents</div>
+            <div class="pm-pl-intro-bar-wrap"><div class="pm-pl-intro-bar-fill" style="animation:pmIntroBar ${durationMs}ms linear forwards"></div></div>
           </div>
         `;
         try { soundEngine.play('intro1'); } catch (_) {}
-        haptic(20);
-        refreshIcons();
+        haptic(15);
       }
 
-      function renderStep2() {
+      function renderStep2(durationMs) {
         if (closed) return;
         overlay.innerHTML = `
           ${particlesHtml}
-          <div class="pm-pl-intro-stage" style="position:relative;z-index:2">
-            <svg class="pm-brain-ecg-svg" viewBox="0 0 260 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <div class="pm-pl-intro-stage">
+            <div class="pm-neural-hero">
+              <div class="pm-sonar-ring"></div>
+              <div class="pm-sonar-ring r2"></div>
+              <div class="pm-orbit-ring"></div>
+              <svg class="pm-cool-brain-svg" viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <defs>
-                  <linearGradient id="pmWaveGrad" x1="8" y1="65" x2="252" y2="65" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#7C3AED"/>
+                  <linearGradient id="pmBrainShellGrad" x1="85" y1="30" x2="235" y2="165" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#A78BFA"/>
                     <stop offset="50%" stop-color="#22D3EE"/>
                     <stop offset="100%" stop-color="#34D399"/>
                   </linearGradient>
-                  <filter id="pmGlowDot" x="-50%" y="-50%" width="200%" height="200%">
-                    <feGaussianBlur stdDeviation="2.5" result="blur" />
+                  <linearGradient id="pmBrainFillGrad" x1="160" y1="28" x2="160" y2="168" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="rgba(139, 92, 246, 0.22)"/>
+                    <stop offset="55%" stop-color="rgba(34, 211, 238, 0.14)"/>
+                    <stop offset="100%" stop-color="rgba(52, 211, 153, 0.08)"/>
+                  </linearGradient>
+                  <linearGradient id="pmEcgNeonGrad" x1="8" y1="100" x2="312" y2="100" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#7C3AED"/>
+                    <stop offset="32%" stop-color="#22D3EE"/>
+                    <stop offset="68%" stop-color="#34D399"/>
+                    <stop offset="100%" stop-color="#8B5CF6"/>
+                  </linearGradient>
+                  <filter id="pmNeonBloom" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur stdDeviation="4" result="b"/>
                     <feMerge>
-                      <feMergeNode in="blur" />
-                      <feMergeNode in="SourceGraphic" />
+                      <feMergeNode in="b"/>
+                      <feMergeNode in="SourceGraphic"/>
                     </feMerge>
                   </filter>
                 </defs>
-                <path class="pm-brain-wave-path"
-                  d="M 8 68 H 48 L 55 58 L 62 78 L 69 68 C 66 56, 67 42, 77 33 C 82 20, 99 14, 114 20 C 122 14, 138 14, 146 20 C 161 14, 178 20, 183 33 C 193 42, 194 56, 191 68 L 198 58 L 205 78 L 212 68 H 252 M 74 68 C 72 82, 82 95, 98 95 C 107 103, 122 103, 127 94 M 186 68 C 188 82, 178 95, 162 95 C 153 103, 138 103, 133 94"
-                  stroke="url(#pmWaveGrad)" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
-                <path class="pm-brain-inner-fold"
-                  d="M 84 68 H 104 L 112 52 L 122 86 L 132 34 L 142 80 L 150 60 L 157 68 H 176"
-                  stroke="url(#pmWaveGrad)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
-                <path class="pm-brain-inner-fold" d="M 130 20 V 32" stroke="url(#pmWaveGrad)" stroke-width="2.8" stroke-linecap="round" />
-                <path class="pm-brain-inner-fold" d="M 92 33 C 98 42, 110 41, 115 33" stroke="url(#pmWaveGrad)" stroke-width="2.6" stroke-linecap="round" />
-                <path class="pm-brain-inner-fold" d="M 168 33 C 162 42, 150 41, 145 33" stroke="url(#pmWaveGrad)" stroke-width="2.6" stroke-linecap="round" />
-                <circle r="4.2" fill="#FFFFFF" filter="url(#pmGlowDot)">
-                  <animateMotion dur="2.6s" repeatCount="indefinite"
-                    path="M 8 68 H 48 L 55 58 L 62 78 L 69 68 C 66 56, 67 42, 77 33 C 82 20, 99 14, 114 20 C 122 14, 138 14, 146 20 C 161 14, 178 20, 183 33 C 193 42, 194 56, 191 68 L 198 58 L 205 78 L 212 68 H 252" />
-                </circle>
+                <path d="M 157 42 C 145 27, 118 28, 108 44 C 91 45, 79 59, 82 76 C 70 86, 70 107, 82 117 C 80 135, 95 149, 114 148 C 122 162, 144 164, 157 151 Z" fill="url(#pmBrainFillGrad)" />
+                <path d="M 163 42 C 175 27, 202 28, 212 44 C 229 45, 241 59, 238 76 C 250 86, 250 107, 238 117 C 240 135, 225 149, 206 148 C 198 162, 176 164, 163 151 Z" fill="url(#pmBrainFillGrad)" />
+                <path class="pm-cortex-shell" d="M 157 42 C 145 27, 118 28, 108 44 C 91 45, 79 59, 82 76 C 70 86, 70 107, 82 117 C 80 135, 95 149, 114 148 C 122 162, 144 164, 157 151" stroke="url(#pmBrainShellGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <path class="pm-cortex-shell" d="M 163 42 C 175 27, 202 28, 212 44 C 229 45, 241 59, 238 76 C 250 86, 250 107, 238 117 C 240 135, 225 149, 206 148 C 198 162, 176 164, 163 151" stroke="url(#pmBrainShellGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <path class="pm-cortex-gyri" d="M 157 42 V 151" stroke="rgba(167,139,250,0.45)" stroke-width="1.6" stroke-dasharray="3 4"/>
+                <path class="pm-cortex-gyri" d="M 110 58 C 122 54, 134 62, 142 56" stroke="url(#pmBrainShellGrad)" stroke-width="1.9" stroke-linecap="round" opacity="0.78"/>
+                <path class="pm-cortex-gyri" d="M 96 81 C 110 74, 126 83, 140 76" stroke="url(#pmBrainShellGrad)" stroke-width="1.9" stroke-linecap="round" opacity="0.72"/>
+                <path class="pm-cortex-gyri" d="M 103 128 C 116 134, 132 126, 144 134" stroke="url(#pmBrainShellGrad)" stroke-width="1.9" stroke-linecap="round" opacity="0.72"/>
+                <path class="pm-cortex-gyri" d="M 210 58 C 198 54, 186 62, 178 56" stroke="url(#pmBrainShellGrad)" stroke-width="1.9" stroke-linecap="round" opacity="0.78"/>
+                <path class="pm-cortex-gyri" d="M 224 81 C 210 74, 194 83, 180 76" stroke="url(#pmBrainShellGrad)" stroke-width="1.9" stroke-linecap="round" opacity="0.72"/>
+                <path class="pm-cortex-gyri" d="M 217 128 C 204 134, 188 126, 176 134" stroke="url(#pmBrainShellGrad)" stroke-width="1.9" stroke-linecap="round" opacity="0.72"/>
+                <circle class="pm-synapse s1" cx="110" cy="58" r="3" fill="#A78BFA"/>
+                <circle class="pm-synapse s2" cx="96" cy="81" r="2.8" fill="#22D3EE"/>
+                <circle class="pm-synapse s3" cx="142" cy="56" r="2.6" fill="#67E8F9"/>
+                <circle class="pm-synapse s4" cx="178" cy="56" r="2.6" fill="#34D399"/>
+                <circle class="pm-synapse s5" cx="224" cy="81" r="2.8" fill="#22D3EE"/>
+                <circle class="pm-synapse s6" cx="210" cy="128" r="3" fill="#34D399"/>
+                <path d="M 8 102 H 74 L 86 92 L 96 112 L 106 102 H 126 L 138 74 L 150 132 L 161 52 L 173 124 L 184 86 L 194 102 H 216 L 226 93 L 236 111 L 246 102 H 312" stroke="rgba(34, 211, 238, 0.22)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path class="pm-ecg-glow-line" filter="url(#pmNeonBloom)" d="M 8 102 H 74 L 86 92 L 96 112 L 106 102 H 126 L 138 74 L 150 132 L 161 52 L 173 124 L 184 86 L 194 102 H 216 L 226 93 L 236 111 L 246 102 H 312" stroke="url(#pmEcgNeonGrad)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path class="pm-ecg-core-line" filter="url(#pmNeonBloom)" d="M 8 102 H 74 L 86 92 L 96 112 L 106 102 H 126 L 138 74 L 150 132 L 161 52 L 173 124 L 184 86 L 194 102 H 216 L 226 93 L 236 111 L 246 102 H 312" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
-            <span class="pm-pl-intro-badge">PSYCHOLOGY EDUCATION PLATFORM</span>
-            <div class="pm-intro-shimmer" style="font-family:var(--pm-font-display);font-size:clamp(1.5rem,4.5vw,2rem);font-weight:800;letter-spacing:0.08em">PSYCHOLEXICON</div>
-            <div style="font-size:0.86rem;color:#F8FAFC;max-width:420px;line-height:1.45">Focus-Locked Reading &bull; 10-Question Mastery Checks &bull; 100-Level CBT Clinical Quest</div>
-            <div class="pm-pl-intro-bar-wrap"><div class="pm-pl-intro-bar-fill" style="animation:pmIntroBar 3s linear forwards"></div></div>
+            </div>
+            <span class="pm-pl-intro-badge">ACADEMIC PSYCHOLOGY PLATFORM</span>
+            <div class="pm-intro-shimmer" style="font-family:var(--pm-font-display);font-size:clamp(1.5rem,4.6vw,2rem);font-weight:900;letter-spacing:0.1em">PSYCHOLEXICON</div>
+            <div class="pm-pl-intro-bar-wrap"><div class="pm-pl-intro-bar-fill" style="animation:pmIntroBar ${durationMs}ms linear forwards"></div></div>
           </div>
         `;
         try { soundEngine.play('intro2'); } catch (_) {}
-        haptic(25);
-        refreshIcons();
+        haptic(20);
       }
 
-      let lastTapTime = 0;
-      overlay.addEventListener('dblclick', () => {
+      overlay.addEventListener('click', () => {
         try { soundEngine.play('tap'); } catch (_) {}
         dismiss();
       });
-      overlay.addEventListener('touchend', () => {
-        const now = Date.now();
-        if (now - lastTapTime < 350) {
-          try { soundEngine.play('tap'); } catch (_) {}
-          dismiss();
-        }
-        lastTapTime = now;
-      }, { passive: true });
-      renderStep1();
-      introTimers.push(setTimeout(renderStep2, 7000));
-      introTimers.push(setTimeout(dismiss, 10050));
+
+      let hasSeenBefore = false;
+      try { hasSeenBefore = localStorage.getItem('pm_intro_seen_v1') === '1'; } catch (_) {}
+
+      if (hasSeenBefore) {
+        renderStep2(1200);
+        introTimers.push(setTimeout(dismiss, 1200));
+      } else {
+        renderStep1(1100);
+        introTimers.push(setTimeout(() => renderStep2(2100), 1100));
+        introTimers.push(setTimeout(dismiss, 3200));
+      }
     }
 
     window.refreshNativeFocusStatus = function() {
@@ -9536,7 +9939,8 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       try {
         const intro = document.getElementById('pm-app-intro');
         if (intro) {
-          intro.remove();
+          if (typeof window.dismissAppIntro === 'function') window.dismissAppIntro();
+          else intro.remove();
           return 'handled';
         }
         if (appState.focusActive || appState.studyLocked) {

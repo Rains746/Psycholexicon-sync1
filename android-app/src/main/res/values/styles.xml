@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.Psycholexicon" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/psycholexicon_bg</item>
+        <item name="android:statusBarColor">@color/psycholexicon_bg</item>
+        <item name="android:navigationBarColor">@color/psycholexicon_bg</item>
+    </style>
+    <color name="psycholexicon_bg">#060917</color>
+</resources>
