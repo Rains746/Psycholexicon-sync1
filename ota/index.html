@@ -2567,7 +2567,26 @@
       };
     }
 
+    const PL_OWNER_EMAILS = ['rainsegnelr@gmail.com'];
+    function isPlOwnerAccount() {
+      try {
+        if (typeof getPlAuthSession !== 'function') return false;
+        const s = getPlAuthSession();
+        if (!s || !s.token || s.mode === 'guest') return false;
+        return PL_OWNER_EMAILS.includes(String(s.email || '').trim().toLowerCase());
+      } catch (_) { return false; }
+    }
+
+    function isPlPremiumSession() {
+      try {
+        if (typeof getPlAuthSession !== 'function') return false;
+        const s = getPlAuthSession();
+        return !!(s && s.token && s.plan === 'premium');
+      } catch (_) { return false; }
+    }
+
     function isUnitAccessible(unitIdx, unitObj) {
+      if (isPlOwnerAccount() || isPlPremiumSession()) return true;
       const cat = CATEGORIES[appState.catIdx];
       const u = unitObj || (cat && cat.units && cat.units[unitIdx]);
       const lvl = (u && u.level) || getUnitLevel(unitIdx);
@@ -2582,7 +2601,7 @@
     const FREE_DAILY_LIMIT_SEC = 600; // 10 minutes per day for free Beginner users
 
     function hasPaidSubscription() {
-      
+      if (isPlOwnerAccount() || isPlPremiumSession()) return true;
       const ent = getEntitlements();
       return !!(ent.intermediate || ent.advanced || ent.complimentary);
     }
@@ -3522,7 +3541,8 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
               j += cols;
             }
             const nextIsCard = j < blocks.length && blocks[j].startsWith('@@CARD||');
-            if (rows.length >= 2 || (rows.length === 1 && (nextIsCard || !!glued))) {
+            const singleRowIsClearTable = rows.length === 1 && rows[0].slice(1).every(cell => !isStandaloneShortTitle(cell) || cell.length > 32);
+            if (rows.length >= 2 || (rows.length === 1 && (nextIsCard || !!glued || singleRowIsClearTable))) {
               matchedTableCols = cols;
               matchedHeaders = hdrs;
               matchedRows = rows;
@@ -6196,8 +6216,9 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
        ====================================================================== */
     function getCbtProgress() {
       const p = readJson(K.CBT_PROGRESS, null);
-      if (p && typeof p.unlockedLevel === 'number') return p;
-      return { unlockedLevel: 1, stars: {} };
+      const base = (p && typeof p.unlockedLevel === 'number') ? p : { unlockedLevel: 1, stars: {} };
+      if (isPlOwnerAccount()) return { ...base, unlockedLevel: 100 };
+      return base;
     }
 
     function saveCbtProgress(p) {
