@@ -1849,7 +1849,7 @@
     }
 
   
-    /* ── Psycholexicon Structured Auth UI (v2026.12.17.17) ── */
+    /* ── Psycholexicon Structured Auth UI (v2026.12.17.18) ── */
     #pl-auth-overlay {
       position: fixed;
       inset: 0;
@@ -7120,7 +7120,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
 
           const verEl = document.createElement('div');
           verEl.className = 'pm-version-tap';
-          verEl.textContent = 'Psycholexicon Academic Edition · v2026.12.17.17';
+          verEl.textContent = 'Psycholexicon Academic Edition · v2026.12.17.18';
       try {
         const sess = typeof window.getPlAuthSession === 'function' ? window.getPlAuthSession() : null;
         const line = document.getElementById('pl-profile-acct-line');
@@ -7480,8 +7480,27 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
     }
 
 
-    /* ── Psycholexicon Structured Auth Flow (v2026.12.17.17) ── */
+    /* ── Psycholexicon Structured Auth Flow (v2026.12.17.18) ── */
     const PL_AUTH_KEY = 'pl_auth_session_v1';
+    const PL_LEARNER_API = 'https://psycholexicon-sync-api.onrender.com/api/v1/learner';
+
+    async function plAuthFetch(path, body, token) {
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) headers['Authorization'] = 'Bearer ' + token;
+      const res = await fetch(PL_LEARNER_API + path, {
+        method: body === null ? 'GET' : 'POST',
+        headers,
+        body: body === null ? undefined : JSON.stringify(body)
+      });
+      let data = {};
+      try { data = await res.json(); } catch (_) {}
+      if (!res.ok) {
+        const err = new Error(data.error || ('Request failed (' + res.status + ')'));
+        err.status = res.status;
+        throw err;
+      }
+      return data;
+    }
     const PL_HERO_PHOTO = 'https://images.pexels.com/photos/6206997/pexels-photo-6206997.jpeg?auto=compress&cs=tinysrgb&w=1080';
     const PL_PSI_SVG = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M6 7c0 4.5 2.5 7 6 7s6-2.5 6-7"/><circle cx="12" cy="3" r="1.4" fill="currentColor" stroke="none"/><path d="M8.5 20.5h7"/></svg>`;
     const PL_AIC = {
@@ -7534,11 +7553,13 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       fullName: '',
       pwDraft: '',
       flowOrigin: 'auth',
+      purpose: 'verify',
+      busy: false,
       msg: '',
       msgType: '',
       remember: true,
       cooldown: 0,
-      expectedOtp: '123456'
+      
     };
 
     function plPwStrength(pw) {
@@ -7697,7 +7718,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
           <div class="pl-a-info">${PL_AIC.mail}<span>${plEsc(plAuthState.email)}</span></div>
           ${alertHtml}
           <button type="button" class="pl-a-primary" data-pl-act="send-otp">Send OTP to Email ${PL_AIC.arrow}</button>
-          <div class="pl-a-hint">Offline demo OTP: <strong>123456</strong></div>`;
+          <div class="pl-a-hint">OTP expires in <strong>10 minutes</strong></div>`;
       } else if (plAuthState.screen === 'otp_verify') {
         const isForgot = plAuthState.flowOrigin === 'forgot';
         cardHtml = `
@@ -7727,7 +7748,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
               </div>` : ''}
             <button type="submit" class="pl-a-primary">${isForgot ? 'Reset Password' : 'Complete Sign In'} ${PL_AIC.arrow}</button>
           </form>
-          <div class="pl-a-hint">Demo OTP: <strong>123456</strong> · <button type="button" class="pl-a-link" id="pl-a-resend-btn" data-pl-act="resend" ${plAuthState.cooldown > 0 ? 'disabled' : ''}>${plAuthState.cooldown > 0 ? `Resend in ${plAuthState.cooldown}s` : 'Resend OTP'}</button></div>`;
+          <div class="pl-a-hint"><button type="button" class="pl-a-link" id="pl-a-resend-btn" data-pl-act="resend" ${plAuthState.cooldown > 0 ? 'disabled' : ''}>${plAuthState.cooldown > 0 ? `Resend in ${plAuthState.cooldown}s` : 'Resend OTP'}</button></div>`;
       } else if (plAuthState.screen === 'google') {
         cardHtml = `
           <button type="button" class="pl-a-back" data-pl-go="login">← Back to Login</button>
@@ -7866,15 +7887,34 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
           render();
           showToast('Continuing as Guest — progress saved locally.');
         } else if (act === 'send-otp') {
-          plAuthState.msg = `OTP sent to ${plAuthState.email} (demo code: 123456).`;
-          plAuthState.msgType = 'ok';
-          plAuthState.screen = 'otp_verify';
-          startPlOtpCooldown();
-          renderPlAuthModal();
+          if (plAuthState.busy) return;
+          plAuthState.busy = true;
+          actBtn.disabled = true;
+          actBtn.textContent = 'Sending OTP...';
+          plAuthFetch('/otp/send', { email: plAuthState.email, purpose: plAuthState.purpose || 'verify' })
+            .then((data) => {
+              plAuthState.msg = data.sent
+                ? `6-digit OTP sent to ${plAuthState.email}. Check your inbox.`
+                : (data.devPreviewCode
+                    ? `Email service not configured yet — preview OTP: ${data.devPreviewCode}`
+                    : `OTP generated for ${plAuthState.email}. Check server logs or configure email key.`);
+              plAuthState.msgType = 'ok';
+              plAuthState.screen = 'otp_verify';
+              startPlOtpCooldown();
+            })
+            .catch((err) => {
+              plAuthState.msg = err.message || 'Could not send OTP. Check your connection.';
+              plAuthState.msgType = 'error';
+            })
+            .finally(() => {
+              plAuthState.busy = false;
+              renderPlAuthModal();
+            });
         } else if (act === 'choose-trial') {
           const sess = getPlAuthSession() || {};
           sess.plan = 'free_trial';
           savePlAuthSession(sess, plAuthState.remember);
+          if (sess.token) plAuthFetch('/plan', { plan: 'free_trial' }, sess.token).catch(() => {});
           closePlAuthModal();
           render();
           showToast('Free Trial active — welcome to Psycholexicon!');
@@ -7882,6 +7922,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
           const sess = getPlAuthSession() || {};
           sess.plan = 'upgrade_selected';
           savePlAuthSession(sess, plAuthState.remember);
+          if (sess.token) plAuthFetch('/plan', { plan: 'upgrade_selected' }, sess.token).catch(() => {});
           closePlAuthModal();
           try { appState.tab = 'profile'; } catch (_) {}
           render();
@@ -7891,85 +7932,202 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
             else if (typeof showPayModal === 'function') showPayModal();
           }, 120);
         } else if (act === 'resend' && plAuthState.cooldown === 0) {
-          plAuthState.msg = 'A fresh 6-digit OTP was sent (demo code: 123456).';
-          plAuthState.msgType = 'ok';
-          startPlOtpCooldown();
-          renderPlAuthModal();
+          const p = plAuthState.flowOrigin === 'forgot' ? 'reset' : (plAuthState.purpose || 'verify');
+          plAuthFetch('/otp/send', { email: plAuthState.email, purpose: p })
+            .then((data) => {
+              plAuthState.msg = data.sent
+                ? 'A fresh 6-digit OTP was sent to your email.'
+                : (data.devPreviewCode ? `Preview OTP: ${data.devPreviewCode}` : 'A fresh OTP was generated.');
+              plAuthState.msgType = 'ok';
+              startPlOtpCooldown();
+            })
+            .catch((err) => {
+              plAuthState.msg = err.message || 'Could not resend OTP.';
+              plAuthState.msgType = 'error';
+            })
+            .finally(() => renderPlAuthModal());
         }
       };
 
       el.onsubmit = (e) => {
         e.preventDefault();
+        if (plAuthState.busy) return;
         const form = e.target;
         const type = form.dataset.plForm;
+        const submitBtn = form.querySelector('button[type="submit"]');
+
+        const setBusy = (label) => {
+          plAuthState.busy = true;
+          if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = label; }
+        };
+        const done = () => {
+          plAuthState.busy = false;
+          renderPlAuthModal();
+        };
+
         if (type === 'login') {
-          plAuthState.email = (form.email.value || '').trim();
+          const email = (form.email.value || '').trim().toLowerCase();
+          const password = form.password.value || '';
+          plAuthState.email = email;
           plAuthState.remember = !!(form.remember && form.remember.checked);
           plAuthState.method = 'Email + Password';
           plAuthState.flowOrigin = 'auth';
-          plAuthState.msg = '';
-          plAuthState.screen = 'otp_prompt';
-          renderPlAuthModal();
+          plAuthState.purpose = 'verify';
+          setBusy('Signing in...');
+          plAuthFetch('/login', { email, password })
+            .then((data) => {
+              plAuthState.fullName = data.fullName || plAuthState.fullName;
+              plAuthState.msg = '';
+              plAuthState.screen = 'otp_prompt';
+            })
+            .catch((err) => {
+              plAuthState.msg = err.message || 'Could not reach server. Please check your internet.';
+              plAuthState.msgType = 'error';
+            })
+            .finally(done);
         } else if (type === 'signup') {
-          const pw = form.password.value || '';
-          if (pw.length < 6) { plAuthState.msg = 'Password must be at least 6 characters.'; plAuthState.msgType = 'error'; renderPlAuthModal(); return; }
-          if (pw !== form.confirmPassword.value) { plAuthState.msg = 'Passwords do not match.'; plAuthState.msgType = 'error'; renderPlAuthModal(); return; }
-          plAuthState.fullName = (form.fullName.value || '').trim() || 'Learner';
-          plAuthState.email = (form.email.value || '').trim();
+          const fullName = (form.fullName.value || '').trim();
+          const email = (form.email.value || '').trim().toLowerCase();
+          const password = form.password.value || '';
+          if (password.length < 6) { plAuthState.msg = 'Password must be at least 6 characters.'; plAuthState.msgType = 'error'; renderPlAuthModal(); return; }
+          if (password !== form.confirmPassword.value) { plAuthState.msg = 'Passwords do not match.'; plAuthState.msgType = 'error'; renderPlAuthModal(); return; }
+          plAuthState.fullName = fullName || 'Learner';
+          plAuthState.email = email;
           plAuthState.method = 'Email + Password';
           plAuthState.flowOrigin = 'auth';
-          plAuthState.msg = '';
-          plAuthState.screen = 'otp_prompt';
-          renderPlAuthModal();
+          plAuthState.purpose = 'verify';
+          setBusy('Creating account...');
+          plAuthFetch('/register', { fullName: plAuthState.fullName, email, password })
+            .then(() => {
+              plAuthState.msg = '';
+              plAuthState.screen = 'otp_prompt';
+            })
+            .catch((err) => {
+              plAuthState.msg = err.message || 'Could not create account. Please try again.';
+              plAuthState.msgType = 'error';
+            })
+            .finally(done);
         } else if (type === 'google') {
-          const em = (form.email.value || '').trim().toLowerCase();
-          if (!em || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) {
+          const email = (form.email.value || '').trim().toLowerCase();
+          if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             plAuthState.msg = 'Please enter a valid Gmail address.';
             plAuthState.msgType = 'error';
             renderPlAuthModal();
             return;
           }
-          plAuthState.email = em;
+          plAuthState.email = email;
           plAuthState.method = 'Google (Gmail)';
           plAuthState.flowOrigin = 'auth';
-          plAuthState.msg = '';
-          plAuthState.screen = 'otp_prompt';
-          renderPlAuthModal();
+          plAuthState.purpose = 'google';
+          setBusy('Connecting Gmail...');
+          plAuthFetch('/google-start', { email })
+            .then((data) => {
+              plAuthState.fullName = data.fullName || email.split('@')[0];
+              if (data.requiresOtp === false && data.token && data.learner) {
+                savePlAuthSession({
+                  id: data.learner.id,
+                  fullName: data.learner.fullName,
+                  email: data.learner.email,
+                  method: 'Google (Gmail)',
+                  plan: data.learner.plan,
+                  token: data.token,
+                  verified: true,
+                  isGuest: false,
+                  at: Date.now()
+                }, plAuthState.remember);
+                plAuthState.msg = '';
+                plAuthState.screen = 'plan';
+              } else {
+                plAuthState.msg = '';
+                plAuthState.screen = 'otp_prompt';
+              }
+            })
+            .catch((err) => {
+              plAuthState.msg = err.message || 'Could not start Google sign-in.';
+              plAuthState.msgType = 'error';
+            })
+            .finally(done);
         } else if (type === 'forgot') {
-          plAuthState.email = (form.email.value || '').trim();
+          const email = (form.email.value || '').trim().toLowerCase();
+          plAuthState.email = email;
           plAuthState.flowOrigin = 'forgot';
+          plAuthState.purpose = 'reset';
           plAuthState.method = 'Password Reset + OTP';
-          plAuthState.msg = `Reset OTP sent to ${plAuthState.email} (demo code: 123456).`;
-          plAuthState.msgType = 'ok';
-          plAuthState.screen = 'otp_verify';
-          startPlOtpCooldown();
-          renderPlAuthModal();
+          setBusy('Sending reset OTP...');
+          plAuthFetch('/password/forgot', { email })
+            .then((data) => {
+              plAuthState.msg = data.sent
+                ? `If an account exists for ${email}, a 6-digit reset OTP was sent.`
+                : (data.devPreviewCode ? `Preview Reset OTP: ${data.devPreviewCode}` : `If an account exists for ${email}, a reset OTP was generated.`);
+              plAuthState.msgType = 'ok';
+              plAuthState.screen = 'otp_verify';
+              startPlOtpCooldown();
+            })
+            .catch((err) => {
+              plAuthState.msg = err.message || 'Could not send reset OTP.';
+              plAuthState.msgType = 'error';
+            })
+            .finally(done);
         } else if (type === 'otp') {
           const code = Array.from(form.querySelectorAll('.pl-a-otp-box')).map((i) => i.value.trim()).join('');
-          if (code !== plAuthState.expectedOtp) {
-            plAuthState.msg = 'Please enter the 6-digit demo OTP: 123456.';
+          if (!/^\d{6}$/.test(code)) {
+            plAuthState.msg = 'Please enter all 6 digits of your OTP.';
             plAuthState.msgType = 'error';
             renderPlAuthModal();
             return;
           }
-          if (plAuthState.flowOrigin === 'forgot' && form.newPw.value !== form.confirmNewPw.value) {
-            plAuthState.msg = 'New passwords do not match.';
-            plAuthState.msgType = 'error';
-            renderPlAuthModal();
-            return;
+          if (plAuthState.flowOrigin === 'forgot') {
+            const newPw = form.newPw.value || '';
+            if (newPw.length < 6) { plAuthState.msg = 'New password must be at least 6 characters.'; plAuthState.msgType = 'error'; renderPlAuthModal(); return; }
+            if (newPw !== form.confirmNewPw.value) { plAuthState.msg = 'New passwords do not match.'; plAuthState.msgType = 'error'; renderPlAuthModal(); return; }
+            setBusy('Resetting password...');
+            plAuthFetch('/password/reset', { email: plAuthState.email, code, newPassword: newPw })
+              .then((data) => {
+                savePlAuthSession({
+                  id: data.learner.id,
+                  fullName: data.learner.fullName,
+                  email: data.learner.email,
+                  method: 'Email + Password',
+                  plan: data.learner.plan,
+                  token: data.token,
+                  verified: true,
+                  isGuest: false,
+                  at: Date.now()
+                }, plAuthState.remember);
+                clearInterval(plAuthTimer);
+                plAuthState.msg = '';
+                plAuthState.screen = 'plan';
+              })
+              .catch((err) => {
+                plAuthState.msg = err.message || 'Invalid or expired OTP.';
+                plAuthState.msgType = 'error';
+              })
+              .finally(done);
+          } else {
+            setBusy('Verifying OTP...');
+            plAuthFetch('/otp/verify', { email: plAuthState.email, code, purpose: plAuthState.purpose || 'verify' })
+              .then((data) => {
+                savePlAuthSession({
+                  id: data.learner.id,
+                  fullName: data.learner.fullName,
+                  email: data.learner.email,
+                  method: plAuthState.method,
+                  plan: data.learner.plan,
+                  token: data.token,
+                  verified: true,
+                  isGuest: false,
+                  at: Date.now()
+                }, plAuthState.remember);
+                clearInterval(plAuthTimer);
+                plAuthState.msg = '';
+                plAuthState.screen = 'plan';
+              })
+              .catch((err) => {
+                plAuthState.msg = err.message || 'Invalid or expired OTP.';
+                plAuthState.msgType = 'error';
+              })
+              .finally(done);
           }
-          savePlAuthSession({
-            fullName: plAuthState.fullName || plAuthState.email.split('@')[0] || 'Learner',
-            email: plAuthState.email,
-            method: plAuthState.method,
-            verified: true,
-            isGuest: false,
-            at: Date.now()
-          }, plAuthState.remember);
-          clearInterval(plAuthTimer);
-          plAuthState.msg = '';
-          plAuthState.screen = 'plan';
-          renderPlAuthModal();
         }
       };
 

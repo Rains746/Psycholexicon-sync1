@@ -6,6 +6,7 @@ import { DatabaseAdapter } from './db/database';
 import { env } from './config/env';
 import { errorHandler, structuredLogger } from './middleware/auth';
 import { createAuthRouter } from './routes/auth';
+import { createLearnerAuthRouter } from './routes/learnerAuth';
 import { createCurriculumRouter } from './routes/curriculum';
 import { createContentRouter } from './routes/content';
 import { createSyncAndPublishRouter } from './routes/syncAndPublish';
@@ -20,6 +21,7 @@ export function createApp(db: DatabaseAdapter): express.Express {
 
   if (env.nodeEnv !== 'test') {
     app.use('/api/v1/sync', rateLimit({ windowMs: env.rateLimitWindowMs, max: env.rateLimitMaxPublic, standardHeaders: true, legacyHeaders: false }));
+    app.use('/api/v1/learner', rateLimit({ windowMs: env.rateLimitWindowMs, max: 60, standardHeaders: true, legacyHeaders: false }));
     app.use('/api/v1', rateLimit({ windowMs: env.rateLimitWindowMs, max: env.rateLimitMaxAdmin, standardHeaders: true, legacyHeaders: false }));
   }
 
@@ -28,6 +30,7 @@ export function createApp(db: DatabaseAdapter): express.Express {
   });
 
   app.use('/api/v1/auth', createAuthRouter(db));
+  app.use('/api/v1/learner', createLearnerAuthRouter(db));
   app.use('/api/v1', createSyncAndPublishRouter(db));
   app.use('/api/v1', createCurriculumRouter(db));
   app.use('/api/v1', createContentRouter(db));
