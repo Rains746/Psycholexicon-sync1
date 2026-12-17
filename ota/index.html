@@ -277,31 +277,45 @@
       filter: sepia(0.62) saturate(0.88) brightness(0.92);
     }
 
-    /* ── v40 Clean Left-Aligned Bottom Bar (No Boxy Pills, Unified Warm Brown Icons) ── */
-    .pm-bottom-nav,
+    /* ── v44 Evenly Spaced Full-Width Horizontal Bottom Bar ── */
+    .pm-bottom-nav {
+      display: flex !important;
+      align-items: center;
+      justify-content: space-around !important;
+      gap: 0.25rem;
+      padding: 0.38rem 0.65rem calc(0.48rem + env(safe-area-inset-bottom, 0px)) !important;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
     .pm-bottom-nav.pl-social-nav {
       display: flex !important;
       align-items: center;
-      justify-content: flex-start;
-      gap: 0.35rem;
-      padding: 0.36rem 0.75rem calc(0.46rem + env(safe-area-inset-bottom, 0px)) !important;
+      justify-content: space-between !important;
+      gap: 0.25rem;
+      padding: 0.38rem 0.65rem calc(0.48rem + env(safe-area-inset-bottom, 0px)) !important;
       overflow-x: auto;
       scrollbar-width: none;
     }
     .pm-bottom-nav::-webkit-scrollbar { display: none; }
     .pm-nav-btn {
       position: relative;
+      flex: 1 1 0;
       flex-direction: row !important;
-      justify-content: flex-start !important;
-      gap: 0.38rem !important;
-      min-height: 38px !important;
-      padding: 0.42rem 0.72rem !important;
+      justify-content: center !important;
+      align-items: center !important;
+      gap: 0.4rem !important;
+      min-height: 40px !important;
+      padding: 0.44rem 0.65rem !important;
       border-radius: 10px !important;
       background: transparent !important;
-      font-size: 0.8rem !important;
+      font-size: 0.81rem !important;
       font-weight: 700 !important;
       white-space: nowrap;
-      flex-shrink: 0;
+    }
+    .pm-bottom-nav.pl-social-nav .pm-nav-btn {
+      flex: 0 0 auto;
+      padding: 0.42rem 0.58rem !important;
+      font-size: 0.76rem !important;
     }
     .pm-nav-btn.active {
       background: transparent !important;
@@ -311,8 +325,9 @@
     .pm-nav-btn.active::after {
       content: "";
       position: absolute;
-      left: 0.72rem;
-      right: 0.72rem;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 46px;
       bottom: 2px;
       height: 2.5px;
       border-radius: 99px;
