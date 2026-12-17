@@ -1,14 +1,14 @@
 {
-  "version": "2026.12.17.50",
+  "version": "2026.12.17.51",
   "announcement": "",
   "announcements": [],
   "premiumMcqs": [],
   "pricing": {},
   "articles": {},
   "terms": [],
-  "updated_at": "2026-12-18T03:36:00Z",
+  "updated_at": "2026-12-18T03:43:00Z",
   "curriculum_version": "2026.12.17-114u",
-  "updatedAt": "2026-12-18T03:36:00+05:30",
+  "updatedAt": "2026-12-18T03:43:00+05:30",
   "notes": "v39: Sepia set as default theme with warm sepia banners & brown icons, left-aligned bottom bar (Home/Read/Social), and clean bold flat Right-Side Drawer with Profile.",
-  "releaseNotes": "v50: Compact Soft Hero + Open Hairline Rows Home layout (zero pill clutter, zero bulky boxes below hero, fits cleanly on one screen; top & bottom bars untouched)."
+  "releaseNotes": "v51: Converted extra passive pills (.pm-badge, .pm-xp-pill, .pm-source-pill, auth/plan status pills) into crisp bold text app-wide while preserving interactive chips and buttons."
 }
