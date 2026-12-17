@@ -249,49 +249,101 @@
     html.sepia-theme .pl-avatar {
       color: #FDF8EE !important;
     }
-    html.sepia-theme .pm-nav-btn { color: #7C624A; }
-    html.sepia-theme .pm-nav-btn.active { color: #5C2D14; background: #E5D9BF; }
-    html.sepia-theme .pm-nav-btn.active .pm-ico-lg { color: #5C2D14; }
+    html.sepia-theme .pm-nav-btn { color: #7A3E1D; background: transparent !important; }
+    html.sepia-theme .pm-nav-btn .pm-ico-lg,
+    html.sepia-theme .pm-nav-btn .pm-ico { color: #7A3E1D !important; }
+    html.sepia-theme .pm-nav-btn.active { color: #5C2D14; background: transparent !important; }
+    html.sepia-theme .pm-nav-btn.active .pm-ico-lg,
+    html.sepia-theme .pm-nav-btn.active .pm-ico { color: #7A3E1D !important; }
+    html.sepia-theme .pm-nav-btn.active::after { background: #7A3E1D; }
+    html.sepia-theme .pm-term-sheet {
+      background: #EFE7D4;
+      color: #2B2118;
+      border-color: rgba(92, 45, 20, 0.22);
+    }
+    html.sepia-theme .pm-term-sheet-kicker { color: #7A3E1D; }
+    html.sepia-theme .pm-whl-btn.b-fc { background: #7A3E1D; color: #FDF8EE; }
+    html.sepia-theme .pm-pl-intro { background: #F7F1E3 !important; }
+    html.sepia-theme .pm-pl-intro-stage > div:nth-child(2) { color: #2B2118 !important; }
+    html.sepia-theme .pm-pl-intro-stage > div:nth-child(3) { color: #6B5744 !important; }
+    html.sepia-theme .pm-pl-intro-bar-wrap { background: rgba(92, 45, 20, 0.14) !important; }
+    html.sepia-theme .pm-pl-intro-bar-fill { background: linear-gradient(90deg, #7A3E1D, #5C2D14) !important; }
     html.sepia-theme .pm-icon-btn,
     html.sepia-theme .pl-menu-circle-btn {
       background: #E5D9BF; border-color: rgba(92, 45, 20, 0.18); color: #5C2D14;
     }
-    html.sepia-theme .pl-auth-hero img,
+    html.sepia-theme .pl-a-hero img,
     html.sepia-theme .pm-banner-img {
-      filter: sepia(0.55) saturate(0.92) brightness(0.95);
+      filter: sepia(0.62) saturate(0.88) brightness(0.92);
     }
 
-    /* ── v39 Left-Aligned Bottom Bar (Profile Removed from Bottom Bar) ── */
+    /* ── v40 Clean Left-Aligned Bottom Bar (No Boxy Pills, Unified Warm Brown Icons) ── */
     .pm-bottom-nav,
     .pm-bottom-nav.pl-social-nav {
       display: flex !important;
       align-items: center;
       justify-content: flex-start;
-      gap: 0.4rem;
-      padding: 0.42rem 0.85rem calc(0.5rem + env(safe-area-inset-bottom, 0px)) !important;
+      gap: 0.35rem;
+      padding: 0.36rem 0.75rem calc(0.46rem + env(safe-area-inset-bottom, 0px)) !important;
       overflow-x: auto;
       scrollbar-width: none;
     }
     .pm-bottom-nav::-webkit-scrollbar { display: none; }
     .pm-nav-btn {
+      position: relative;
       flex-direction: row !important;
       justify-content: flex-start !important;
       gap: 0.38rem !important;
       min-height: 38px !important;
-      padding: 0.45rem 0.78rem !important;
-      border-radius: 12px !important;
-      font-size: 0.78rem !important;
-      font-weight: 800 !important;
+      padding: 0.42rem 0.72rem !important;
+      border-radius: 10px !important;
+      background: transparent !important;
+      font-size: 0.8rem !important;
+      font-weight: 700 !important;
       white-space: nowrap;
       flex-shrink: 0;
     }
-    .pm-nav-btn.active { background: var(--pm-surface-2); color: var(--pm-accent-2); }
+    .pm-nav-btn.active {
+      background: transparent !important;
+      color: var(--pm-accent-2);
+      font-weight: 800 !important;
+    }
+    .pm-nav-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 0.72rem;
+      right: 0.72rem;
+      bottom: 2px;
+      height: 2.5px;
+      border-radius: 99px;
+      background: var(--pm-accent-2);
+    }
+    .pm-nav-btn.pl-post-cta::after { display: none !important; }
     .pm-nav-btn.pl-post-cta { background: var(--pm-grad) !important; color: #fff !important; }
     .pm-nav-btn.pl-post-cta .pm-nav-ico { width: auto !important; height: auto !important; background: none !important; color: #fff !important; }
     .pl-nav-badge { position: static !important; margin-left: 2px; }
 
     /* ── v39 Clean Bold Flat Right-Side Drawer (No Pill Boxes) ── */
     .pl-drawer-scroll { gap: 0.1rem !important; padding: 0.55rem 0.85rem 1.4rem !important; }
+    /* ── v43 Profile Picture Avatar & Camera Badge ── */
+    .pl-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+    .pl-prof-av-wrap {
+      position: relative; width: 62px; height: 62px; flex-shrink: 0; cursor: pointer;
+    }
+    .pl-prof-av-circle {
+      width: 62px; height: 62px; border-radius: 50%; overflow: hidden;
+      background: var(--pm-grad); color: #fff; font-weight: 800; font-size: 1.2rem;
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid var(--pm-border);
+    }
+    .pl-prof-av-circle img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pl-prof-cam-badge {
+      position: absolute; right: -2px; bottom: -2px; width: 24px; height: 24px;
+      border-radius: 50%; background: var(--pm-surface); color: var(--pm-accent-2);
+      border: 1.5px solid var(--pm-border); display: inline-flex; align-items: center;
+      justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,0.16);
+    }
+    .pl-prof-cam-badge svg { width: 13px; height: 13px; }
     .pl-drawer-sec {
       font-size: 0.72rem !important; font-weight: 800 !important; letter-spacing: 0.04em !important;
       text-transform: none !important; padding: 0.78rem 0.25rem 0.28rem !important;
@@ -2329,6 +2381,61 @@
       --pl-a-ok-bg: rgba(5, 150, 105, 0.18);
       --pl-a-ok-bd: rgba(52, 211, 153, 0.38);
       --pl-a-ok-tx: #6ee7b7;
+    }
+    html.sepia-theme #pl-auth-overlay {
+      background: #F7F1E3;
+      color: #2B2118;
+      --pl-a-topbar: #F5EDE0;
+      --pl-a-border: rgba(92, 45, 20, 0.16);
+      --pl-a-surface: #EFE7D4;
+      --pl-a-soft: #E7DCC4;
+      --pl-a-text: #2B2118;
+      --pl-a-sub: #6B5744;
+      --pl-a-muted: #7C624A;
+      --pl-a-accent: #7A3E1D;
+      --pl-a-accent-soft: #E6D8BC;
+      --pl-a-accent-bd: rgba(122, 62, 29, 0.28);
+      --pl-a-seg-bg: #E4D7BC;
+      --pl-a-input-bg: #F8F3E6;
+      --pl-a-input-bd: rgba(92, 45, 20, 0.22);
+      --pl-a-toggle-bg: #E5D9BF;
+      --pl-a-toggle-fg: #5C2D14;
+      --pl-a-footer-bg: #EFE7D4;
+      --pl-a-err-bg: #F9E6E2;
+      --pl-a-err-bd: #E5B4A8;
+      --pl-a-err-tx: #9B2C1B;
+      --pl-a-ok-bg: #E7F0E3;
+      --pl-a-ok-bd: #B6CFAF;
+      --pl-a-ok-tx: #2F5D2A;
+    }
+    html.sepia-theme #pl-auth-overlay .pl-a-badge {
+      background: linear-gradient(135deg, #7A3E1D 0%, #5C2D14 100%);
+      color: #FDF8EE;
+      box-shadow: 0 4px 12px rgba(92, 45, 20, 0.28);
+    }
+    html.sepia-theme #pl-auth-overlay .pl-a-hero {
+      background: linear-gradient(135deg, #4A2E1B 0%, #24150B 100%);
+      border-color: rgba(92, 45, 20, 0.22);
+    }
+    html.sepia-theme #pl-auth-overlay .pl-a-hero-scrim {
+      background: linear-gradient(180deg, rgba(44, 26, 12, 0.14) 0%, rgba(44, 26, 12, 0.48) 50%, rgba(32, 18, 8, 0.88) 100%);
+    }
+    html.sepia-theme #pl-auth-overlay .pl-a-hero-sub { color: rgba(253, 248, 238, 0.92); }
+    html.sepia-theme #pl-auth-overlay .pl-a-seg-btn.active,
+    html.sepia-theme #pl-auth-overlay .pl-a-primary,
+    html.sepia-theme #pl-auth-overlay .pl-p-ico.pro {
+      background: linear-gradient(135deg, #7A3E1D 0%, #5C2D14 100%);
+      color: #FDF8EE;
+      box-shadow: 0 4px 14px rgba(92, 45, 20, 0.26);
+    }
+    html.sepia-theme #pl-auth-overlay .pl-a-input-wrap:focus-within,
+    html.sepia-theme #pl-auth-overlay .pl-a-otp-box:focus {
+      border-color: #7A3E1D;
+      box-shadow: 0 0 0 3px rgba(122, 62, 29, 0.16);
+    }
+    html.sepia-theme #pl-auth-overlay .pl-a-check input { accent-color: #7A3E1D; }
+    html.sepia-theme #pl-auth-overlay .pl-p-card.featured {
+      box-shadow: 0 10px 26px rgba(92, 45, 20, 0.14);
     }
     .pl-a-bar {
       background: var(--pl-a-topbar);
@@ -5138,13 +5245,13 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
             </div>
           </section>
 
-          <!-- 3. Clean 2x2 Quick Access -->
+          <!-- 3. Clean 2x2 Quick Access (Zero Duplicates with Bottom Bar) -->
           <section class="pl-home-qa-grid" aria-label="Quick Access">
-            <button id="pm-home-open-curriculum" type="button" class="pl-home-qa-tile">
-              <span class="pl-home-qa-ico">${ico('layers')}</span>
+            <button id="pm-home-play-btn" type="button" class="pl-home-qa-tile">
+              <span class="pl-home-qa-ico">${ico('brain-circuit')}</span>
               <div>
-                <div class="pl-home-qa-title">Curriculum</div>
-                <div class="pl-home-qa-sub">20 domains · ${totalLessons} lessons</div>
+                <div class="pl-home-qa-title">Play</div>
+                <div class="pl-home-qa-sub">Quizzes &amp; active recall</div>
               </div>
             </button>
             <button id="pm-home-exam-btn" type="button" class="pl-home-qa-tile">
@@ -5154,11 +5261,11 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
                 <div class="pl-home-qa-sub">${mcqTotal} MCQs · ${isPaid ? 'Unlocked' : 'Free sample'}</div>
               </div>
             </button>
-            <button id="pm-home-comm-btn" type="button" class="pl-home-qa-tile">
-              <span class="pl-home-qa-ico">${ico('clapperboard')}</span>
+            <button id="pm-home-arena-btn" type="button" class="pl-home-qa-tile">
+              <span class="pl-home-qa-ico">${ico('swords')}</span>
               <div>
-                <div class="pl-home-qa-title">Community</div>
-                <div class="pl-home-qa-sub">Posts, videos &amp; polls</div>
+                <div class="pl-home-qa-title">Focus Arena</div>
+                <div class="pl-home-qa-sub">Timed sprints &amp; DND lock</div>
               </div>
             </button>
             <button id="pm-home-rev" type="button" class="pl-home-qa-tile">
@@ -5173,7 +5280,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         </div>
       `;
 
-      document.getElementById('pm-home-open-curriculum')?.addEventListener('click', () => { appState.tab = 'read'; appState.subView = 'main'; render(); });
+      document.getElementById('pm-home-play-btn')?.addEventListener('click', () => { appState.tab = 'play'; appState.subView = 'main'; render(); });
       document.getElementById('pm-home-resume')?.addEventListener('click', () => {
         appState.tab = 'read';
         appState.catId = resume.cat.id;
@@ -5186,8 +5293,8 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       document.getElementById('pm-home-exam-btn')?.addEventListener('click', () => {
         startPremiumMcqSession(isPaid ? 25 : 5, 'ALL');
       });
-      document.getElementById('pm-home-comm-btn')?.addEventListener('click', () => {
-        if (window.openPlCommunity) window.openPlCommunity();
+      document.getElementById('pm-home-arena-btn')?.addEventListener('click', () => {
+        appState.tab = 'arena'; appState.arenaSub = 'sprint'; render();
       });
       document.getElementById('pm-home-rev')?.addEventListener('click', () => {
         appState.tab = 'arena'; appState.arenaSub = 'revision'; render();
@@ -5292,7 +5399,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
               <span class="pm-badge is-progress">${sess.idx + 1} / ${sess.questions.length} &bull; Score: ${sess.score}</span>
             </div>
             <div style="height:5px;border-radius:999px;background:rgba(148,163,184,0.2);overflow:hidden;margin-top:0.55rem">
-              <div style="height:100%;width:${pctDone}%;background:linear-gradient(90deg,#7c3aed,#10b981);transition:width 0.25s ease"></div>
+              <div style="height:100%;width:${pctDone}%;background:var(--pm-grad);transition:width 0.25s ease"></div>
             </div>
           </div>
           <div style="flex:1;display:flex;flex-direction:column;justify-content:center;width:100%;max-width:540px;margin:0 auto;padding:0.75rem 0">
@@ -6164,7 +6271,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       }
 
       body.innerHTML = `
-        <div class="pm-read-shell pm-ed-book pm-width-${prefs.width}" data-ed-theme="${prefs.edTheme || 'dark'}">
+        <div class="pm-read-shell pm-ed-book pm-width-${prefs.width}" data-ed-theme="${prefs.edTheme || 'sepia'}">
           <header class="pm-read-topbar">
             <button id="pm-back-parts" type="button" class="pm-read-icon-btn">
               ${appState.studyLocked ? ico("lock") + " Locked" : "← Parts"}
@@ -6191,8 +6298,8 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
               <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap">
                 <div class="pm-source-pill ${resource.isVerified ? 'is-verified' : ''}">${esc(resource.source || 'Editorial Book')}</div>
                 <div class="pm-ed-theme-bar" role="group" aria-label="Reading theme">
-                  <button type="button" class="pm-ed-theme-btn ${(prefs.edTheme || 'dark') === 'dark' ? 'is-active' : ''}" data-ed-settheme="dark">Dark</button>
-                  <button type="button" class="pm-ed-theme-btn ${prefs.edTheme === 'sepia' ? 'is-active' : ''}" data-ed-settheme="sepia">Sepia</button>
+                  <button type="button" class="pm-ed-theme-btn ${prefs.edTheme === 'dark' ? 'is-active' : ''}" data-ed-settheme="dark">Dark</button>
+                  <button type="button" class="pm-ed-theme-btn ${(prefs.edTheme || 'sepia') === 'sepia' ? 'is-active' : ''}" data-ed-settheme="sepia">Sepia</button>
                   <button type="button" class="pm-ed-theme-btn ${prefs.edTheme === 'light' ? 'is-active' : ''}" data-ed-settheme="light">Light</button>
                 </div>
               </div>
@@ -6354,7 +6461,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       // Editorial Theme switcher (Dark / Sepia / Light)
       body.querySelectorAll('[data-ed-settheme]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          const p = readJson(K.READER_PREFS, { font: 'md', lh: 'normal', width: 'medium', edTheme: 'dark' });
+          const p = readJson(K.READER_PREFS, { font: 'md', lh: 'normal', width: 'medium', edTheme: 'sepia' });
           p.edTheme = btn.getAttribute('data-ed-settheme');
           writeJson(K.READER_PREFS, p);
           render();
@@ -7104,7 +7211,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
           <div class="pm-intro-stage">
             <div class="pm-intro-emblem">
               <div class="pm-intro-ring"></div>
-              <div style="width:68px;height:68px;border-radius:20px;background:linear-gradient(135deg,#7C3AED,#0891B2);display:flex;align-items:center;justify-content:center;color:#FFFFFF;box-shadow:0 10px 28px rgba(124,58,237,0.45)">
+              <div style="width:68px;height:68px;border-radius:20px;background:var(--pm-grad);display:flex;align-items:center;justify-content:center;color:#FFFFFF;box-shadow:0 10px 28px rgba(92,45,20,0.28)">
                 <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M6 7c0 4.5 2.5 7 6 7s6-2.5 6-7"/><circle cx="12" cy="3" r="1.5" fill="currentColor" stroke="none"/><path d="M8.5 20.5h7"/></svg>
               </div>
             </div>
@@ -7594,7 +7701,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
                 <rect x="4" y="4" width="18" height="18" fill="#0F172A"/><rect x="8" y="8" width="10" height="10" fill="#FFF"/><rect x="10" y="10" width="6" height="6" fill="#0F172A"/>
                 <rect x="46" y="4" width="18" height="18" fill="#0F172A"/><rect x="50" y="8" width="10" height="10" fill="#FFF"/><rect x="52" y="10" width="6" height="6" fill="#0F172A"/>
                 <rect x="4" y="46" width="18" height="18" fill="#0F172A"/><rect x="8" y="50" width="10" height="10" fill="#FFF"/><rect x="10" y="52" width="6" height="6" fill="#0F172A"/>
-                <rect x="28" y="10" width="12" height="6" fill="#0F172A"/><rect x="26" y="26" width="16" height="16" fill="#6D28D9"/>
+                <rect x="28" y="10" width="12" height="6" fill="#0F172A"/><rect x="26" y="26" width="16" height="16" fill="var(--pm-accent, #7A3E1D)"/>
                 <rect x="46" y="30" width="16" height="8" fill="#0F172A"/><rect x="30" y="48" width="14" height="14" fill="#0F172A"/>
               </svg>
             </div>
@@ -7698,12 +7805,26 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       body.innerHTML = `
         <div class="pm-screen">
           <div class="pm-card">
-            <div class="pm-card-row">
-              <div>
-                <h2 style="font-size:1.1rem;font-weight:800">Knowledge Dashboard</h2>
-                <div style="font-size:0.75rem;color:var(--pm-muted);margin-top:2px" id="pl-profile-acct-line"></div>
-                <div style="font-size:0.78rem;color:var(--pm-muted)">
-                  Tier: ${ent.intermediate || ent.advanced ? 'Paid / Unlocked' : 'Beginner (Permanent Free)'} • Adaptive Level: ${computeAdaptiveDifficulty()}
+            <div class="pm-card-row" style="align-items:flex-start;gap:0.75rem">
+              <div style="display:flex;align-items:center;gap:0.75rem;min-width:0">
+                <div class="pl-prof-av-wrap" id="pl-prof-photo-btn" role="button" tabindex="0" title="Add or change profile picture" aria-label="Change profile picture">
+                  <div class="pl-prof-av-circle" id="pl-prof-av-circle">
+                    ${(() => {
+                      const savedPhoto = (typeof window.getPlSavedAvatar === 'function' ? window.getPlSavedAvatar() : '');
+                      const sName = (typeof getPlAuthSession === 'function' && getPlAuthSession()?.fullName) || 'PS';
+                      const init = sName.trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase() || 'PS';
+                      return savedPhoto ? `<img src="${esc(savedPhoto)}" alt="Profile photo" />` : esc(init);
+                    })()}
+                  </div>
+                  <span class="pl-prof-cam-badge">${ico("camera")}</span>
+                  <input type="file" id="pl-prof-photo-input" accept="image/*" style="display:none" />
+                </div>
+                <div style="min-width:0">
+                  <h2 style="font-size:1.1rem;font-weight:800">Knowledge Dashboard</h2>
+                  <div style="font-size:0.75rem;color:var(--pm-muted);margin-top:2px" id="pl-profile-acct-line"></div>
+                  <div style="font-size:0.78rem;color:var(--pm-muted)">
+                    Tier: ${ent.intermediate || ent.advanced ? 'Paid / Unlocked' : 'Beginner (Permanent Free)'} • Adaptive Level: ${computeAdaptiveDifficulty()}
+                  </div>
                 </div>
               </div>
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end">
@@ -7733,17 +7854,6 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
           </div>
 
           <div class="pm-card">
-            <span class="pm-section-title">Theme Appearance (Immediate &amp; Persistent)</span>
-            <div class="pl-grid-2x2">
-              ${['light', 'sepia', 'dark', 'system'].map((tm) => `
-                <button type="button" class="pm-btn ${mode === tm ? 'pm-btn-primary' : 'pm-btn-secondary'} pm-btn-sm" data-pm-settheme="${tm}">
-                  ${tm === 'light' ? (ico("sun") + ' Light') : tm === 'sepia' ? (ico("book-open") + ' Sepia') : tm === 'dark' ? (ico("moon") + ' Dark') : (ico("monitor") + ' System')}
-                </button>
-              `).join('')}
-            </div>
-          </div>
-
-          <div class="pm-card">
             <span class="pm-section-title">Achievements (${(st.achievements || []).length})</span>
             <div style="display:flex;flex-wrap:wrap;gap:0.4rem">
               ${(st.achievements || []).map((a) => `<span class="pm-badge is-mastered">${ico("award")} ${esc(a)}</span>`).join('') || '<span style="font-size:0.8rem;color:var(--pm-muted)">Complete a unit or revision session to earn achievements.</span>'}
@@ -7760,7 +7870,6 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
                 <div style="font-size:0.74rem;color:var(--pm-muted)">Synced Version: ${esc(localStorage.getItem(K.REMOTE_VERSION) || 'Built-in')}</div>
               </div>
               <div style="display:flex;gap:0.4rem;flex-wrap:wrap">
-                <button id="pm-prof-sync" type="button" class="pm-btn pm-btn-primary pm-btn-sm">Check Updates</button>
                 <button id="pm-prof-offline" type="button" class="pm-btn pm-btn-secondary pm-btn-sm">${readJson(K.OFFLINE_SIM, false) ? "Offline Mode (Go Online)" : "Online (Test Offline)"}</button>
               </div>
             </div>
@@ -7775,6 +7884,15 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         });
       });
       document.getElementById('pl-edit-social-prof-btn')?.addEventListener('click', () => { if (window.openPlProfileSetup) window.openPlProfileSetup(); });
+      document.getElementById('pl-prof-photo-btn')?.addEventListener('click', () => {
+        document.getElementById('pl-prof-photo-input')?.click();
+      });
+      document.getElementById('pl-prof-photo-input')?.addEventListener('change', async (ev) => {
+        const file = ev.target && ev.target.files && ev.target.files[0];
+        if (!file || typeof window.handlePlQuickAvatarUpload !== 'function') return;
+        await window.handlePlQuickAvatarUpload(file);
+        ev.target.value = '';
+      });
       document.getElementById('pm-prof-adm')?.addEventListener('click', () => { openAdminKeyGate(); });
       document.getElementById('pm-prof-pay').addEventListener('click', () => { appState.subView = 'paywall'; render(); });
       document.getElementById('pm-copy-receipt')?.addEventListener('click', () => {
@@ -7966,7 +8084,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       overlay.setAttribute('aria-label', 'Psycholexicon Launch Intro');
       overlay.innerHTML = `
         <div class="pm-pl-intro-stage" style="gap:0.7rem;will-change:transform,opacity;">
-          <div class="pm-pl-intro-emblem" style="background:linear-gradient(135deg,#6D28D9 0%,#4C1D95 100%);animation:none;box-shadow:0 12px 32px rgba(109,40,217,0.45);">
+          <div class="pm-pl-intro-emblem" style="background:var(--pm-grad);animation:none;box-shadow:0 12px 32px rgba(92,45,20,0.32);">
             <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M6 7c0 4.5 2.5 7 6 7s6-2.5 6-7"/><circle cx="12" cy="3" r="1.5" fill="currentColor" stroke="none"/><path d="M8.5 20.5h7"/></svg>
           </div>
           <div style="font-family:var(--pm-font-display);font-size:clamp(1.45rem,4.6vw,1.9rem);font-weight:900;letter-spacing:0.12em;color:#F8FAFC;">PSYCHOLEXICON</div>
@@ -8292,17 +8410,23 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         document.body.appendChild(el);
       }
       const isDark = document.documentElement.classList.contains('dark-theme');
-      const hc = plAuthState.screen === 'signup'
-        ? { h: 'Create Account', s: 'Start tracking lessons, flashcards, and quizzes' }
-        : plAuthState.screen === 'plan'
-          ? { h: 'Choose Your Path', s: "Pick how you'd like to start learning" }
-          : plAuthState.screen === 'forgot'
-            ? { h: 'Reset Password', s: 'Verify your email to set a new password' }
-          : plAuthState.screen === 'google'
-            ? { h: 'Google Sign-In', s: 'Enter your Gmail address to verify via OTP' }
-            : (plAuthState.screen === 'otp_prompt' || plAuthState.screen === 'otp_verify')
-              ? { h: 'Verify Your Email', s: 'Quick one-time code to secure your account' }
-            : { h: 'Welcome Back!', s: 'Continue your journey in Psychology' };
+      const activeSess = getPlAuthSession();
+      const validScreens = ['login', 'signup', 'otp_prompt', 'otp_verify', 'google', 'forgot', 'plan', 'account'];
+      if (!validScreens.includes(plAuthState.screen)) plAuthState.screen = activeSess ? 'account' : 'login';
+      if (plAuthState.screen === 'account' && !activeSess) plAuthState.screen = 'login';
+      const hc = plAuthState.screen === 'account'
+        ? { h: 'Your Account', s: (activeSess && (activeSess.email || activeSess.fullName)) || 'Manage your Psycholexicon profile & sign-in' }
+        : plAuthState.screen === 'signup'
+          ? { h: 'Create Account', s: 'Start tracking lessons, flashcards, and quizzes' }
+          : plAuthState.screen === 'plan'
+            ? { h: 'Choose Your Path', s: "Pick how you'd like to start learning" }
+            : plAuthState.screen === 'forgot'
+              ? { h: 'Reset Password', s: 'Verify your email to set a new password' }
+            : plAuthState.screen === 'google'
+              ? { h: 'Google Sign-In', s: 'Enter your Gmail address to verify via OTP' }
+              : (plAuthState.screen === 'otp_prompt' || plAuthState.screen === 'otp_verify')
+                ? { h: 'Verify Your Email', s: 'Quick one-time code to secure your account' }
+              : { h: 'Welcome Back!', s: 'Continue your journey in Psychology' };
 
       const alertHtml = plAuthState.msg ? `<div class="pl-a-alert ${plAuthState.msgType}">${plEsc(plAuthState.msg)}</div>` : '';
       const isAuthTab = plAuthState.screen === 'login' || plAuthState.screen === 'signup';
@@ -8510,6 +8634,19 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
             </ul>
             <button type="button" class="pl-a-primary" data-pl-act="choose-buy">Buy Plan ${PL_AIC.arrow}</button>
           </div>`;
+      } else if (plAuthState.screen === 'account' && activeSess) {
+        const planLabel = activeSess.plan === 'pro' || activeSess.plan === 'upgrade_selected' ? 'Premium' : (activeSess.isGuest ? 'Guest Mode' : 'Free Trial');
+        cardHtml = `
+          <button type="button" class="pl-a-back" data-pl-act="close-auth">← Back to App</button>
+          <div class="pl-a-pill">${PL_AIC.user} ${plEsc(planLabel)}</div>
+          <div class="pl-a-title">${plEsc(activeSess.fullName || 'Psycholexicon Learner')}</div>
+          <div class="pl-a-desc">${activeSess.isGuest ? 'You are currently browsing as a Guest. Sign in or create an account to sync your progress and join the community.' : 'Your account is active and synced with Psycholexicon.'}</div>
+          ${activeSess.email ? `<div class="pl-a-info">${PL_AIC.mail}<span>${plEsc(activeSess.email)}</span></div>` : ''}
+          ${alertHtml}
+          <button type="button" class="pl-a-primary" data-pl-act="edit-profile">${PL_AIC.userPlus} Create / Edit Public Profile</button>
+          ${activeSess.isGuest
+            ? `<button type="button" class="pl-p-secondary" data-pl-go="login">Sign In / Create Account ${PL_AIC.arrow}</button>`
+            : `<button type="button" class="pl-p-secondary" data-pl-act="signout">Sign Out</button>`}`;
       }
 
       el.innerHTML = `
@@ -8559,9 +8696,17 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         if (!actBtn) return;
         const act = actBtn.dataset.plAct;
         if (act === 'theme') {
-          const next = document.documentElement.classList.contains('dark-theme') ? 'light' : 'dark';
+          const cur = document.documentElement.classList.contains('sepia-theme') ? 'sepia' : (document.documentElement.classList.contains('dark-theme') ? 'dark' : 'light');
+          const next = cur === 'sepia' ? 'light' : (cur === 'light' ? 'dark' : 'sepia');
           applyThemeMode(next);
           actBtn.innerHTML = next === 'dark' ? PL_AIC.moon : PL_AIC.sun;
+        } else if (act === 'close-auth') {
+          closePlAuthModal();
+        } else if (act === 'edit-profile') {
+          closePlAuthModal();
+          if (typeof window.openPlProfileSetup === 'function') window.openPlProfileSetup();
+        } else if (act === 'signout') {
+          signOutPlAuth();
         } else if (act === 'google') {
           plAuthState.msg = '';
           plAuthState.screen = 'google';
@@ -9157,7 +9302,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
           contentHtml = `
             <div class="pl-drawer-row" style="background:var(--pm-surface-2);margin-bottom:0.2rem" data-drw-act="account">
               <div class="pl-drawer-row-l">
-                <span class="pl-avatar">${escH(initials(sess?.name || 'Guest'))}</span>
+                <span class="pl-avatar">${getSavedAvatar() ? `<img src="${escH(getSavedAvatar())}" alt="Avatar" />` : escH(initials(sess?.name || 'Guest'))}</span>
                 <div style="min-width:0">
                   <div class="pl-drawer-label">${escH(sess?.name || 'Sign In / Create Account')}</div>
                   <div class="pl-drawer-sub">${sess ? (sess.plan === 'premium' ? 'Premium Plan' : 'Free Trial Account') : 'Sync progress, community & messages'}</div>
@@ -9172,55 +9317,13 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
                 <span class="pl-drawer-ico">${iconSvg('user')}</span>
                 <div style="min-width:0">
                   <div class="pl-drawer-label">Profile</div>
-                  <div class="pl-drawer-sub">Mastery stats, themes &amp; plan</div>
-                </div>
-              </div>
-              ${iconSvg('chevron-right')}
-            </button>
-            <button type="button" class="pl-drawer-row" data-drw-act="edit_profile">
-              <div class="pl-drawer-row-l">
-                <span class="pl-drawer-ico">${iconSvg('user-pen')}</span>
-                <div style="min-width:0">
-                  <div class="pl-drawer-label">Create / Edit Profile</div>
-                  <div class="pl-drawer-sub">Display name, @handle, bio &amp; avatar</div>
+                  <div class="pl-drawer-sub">Edit profile, mastery stats &amp; plan</div>
                 </div>
               </div>
               ${iconSvg('chevron-right')}
             </button>
 
-            <div class="pl-drawer-sec">Practice &amp; Gaming</div>
-            <button type="button" class="pl-drawer-row" data-drw-tool="play">
-              <div class="pl-drawer-row-l">
-                <span class="pl-drawer-ico">${iconSvg('brain-circuit')}</span>
-                <div style="min-width:0">
-                  <div class="pl-drawer-label">Play</div>
-                  <div class="pl-drawer-sub">Quizzes, active recall &amp; challenges</div>
-                </div>
-              </div>
-              ${iconSvg('chevron-right')}
-            </button>
-            <button type="button" class="pl-drawer-row" data-drw-tool="arena">
-              <div class="pl-drawer-row-l">
-                <span class="pl-drawer-ico">${iconSvg('swords')}</span>
-                <div style="min-width:0">
-                  <div class="pl-drawer-label">Arena</div>
-                  <div class="pl-drawer-sub">Focus sprints, DND lock &amp; revision</div>
-                </div>
-              </div>
-              ${iconSvg('chevron-right')}
-            </button>
-
-            <div class="pl-drawer-sec">Curriculum &amp; Study</div>
-            <button type="button" class="pl-drawer-row" data-drw-push="categories">
-              <div class="pl-drawer-row-l">
-                <span class="pl-drawer-ico">${iconSvg('layers')}</span>
-                <div style="min-width:0">
-                  <div class="pl-drawer-label">Categories</div>
-                  <div class="pl-drawer-sub">${(typeof CATEGORIES !== 'undefined' ? CATEGORIES.length : 20)} psychology domains</div>
-                </div>
-              </div>
-              ${iconSvg('chevron-right')}
-            </button>
+            <div class="pl-drawer-sec">Study</div>
             <button type="button" class="pl-drawer-row" data-drw-push="recent">
               <div class="pl-drawer-row-l">
                 <span class="pl-drawer-ico">${iconSvg('clock')}</span>
@@ -9236,36 +9339,13 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
                 <span class="pl-drawer-ico">${iconSvg('compass')}</span>
                 <div style="min-width:0">
                   <div class="pl-drawer-label">Study Tools</div>
-                  <div class="pl-drawer-sub">Search, Play, Focus Arena &amp; Stats</div>
+                  <div class="pl-drawer-sub">Search, Logs, Notebook &amp; Goals</div>
                 </div>
               </div>
               ${iconSvg('chevron-right')}
             </button>
 
-            <div class="pl-drawer-sec">Community &amp; Messaging</div>
-            <button type="button" class="pl-drawer-row" data-drw-act="community">
-              <div class="pl-drawer-row-l">
-                <span class="pl-drawer-ico">${iconSvg('clapperboard')}</span>
-                <div style="min-width:0">
-                  <div class="pl-drawer-label">Community &amp; Videos</div>
-                  <div class="pl-drawer-sub">Posts, study videos, MCQ polls</div>
-                </div>
-              </div>
-              ${iconSvg('chevron-right')}
-            </button>
-            <button type="button" class="pl-drawer-row" data-drw-act="inbox">
-              <div class="pl-drawer-row-l">
-                <span class="pl-drawer-ico">${iconSvg('mail')}</span>
-                <div style="min-width:0">
-                  <div class="pl-drawer-label">Inbox &amp; Requests</div>
-                  <div class="pl-drawer-sub">Primary chats &amp; message requests</div>
-                </div>
-              </div>
-              <div style="display:flex;align-items:center;gap:6px">
-                ${plV34.requestThreads > 0 ? `<span class="pl-drawer-pill">${plV34.requestThreads}</span>` : ''}
-                ${iconSvg('chevron-right')}
-              </div>
-            </button>
+            <div class="pl-drawer-sec">Alerts</div>
             <button type="button" class="pl-drawer-row" data-drw-act="notifications">
               <div class="pl-drawer-row-l">
                 <span class="pl-drawer-ico">${iconSvg('bell')}</span>
@@ -9346,18 +9426,6 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
               <div class="pl-drawer-row-l"><span class="pl-drawer-ico">${iconSvg('search')}</span><div><div class="pl-drawer-label">Global Search</div><div class="pl-drawer-sub">Search lessons &amp; glossary</div></div></div>
               ${iconSvg('chevron-right')}
             </button>
-            <button type="button" class="pl-drawer-row" data-drw-tool="play">
-              <div class="pl-drawer-row-l"><span class="pl-drawer-ico">${iconSvg('brain-circuit')}</span><div><div class="pl-drawer-label">Practice &amp; Play</div><div class="pl-drawer-sub">Quizzes, recall &amp; challenges</div></div></div>
-              ${iconSvg('chevron-right')}
-            </button>
-            <button type="button" class="pl-drawer-row" data-drw-tool="arena">
-              <div class="pl-drawer-row-l"><span class="pl-drawer-ico">${iconSvg('swords')}</span><div><div class="pl-drawer-label">Focus Arena</div><div class="pl-drawer-sub">Timed sprints &amp; DND lock</div></div></div>
-              ${iconSvg('chevron-right')}
-            </button>
-            <button type="button" class="pl-drawer-row" data-drw-tool="profile">
-              <div class="pl-drawer-row-l"><span class="pl-drawer-ico">${iconSvg('bar-chart-3')}</span><div><div class="pl-drawer-label">Knowledge Dashboard</div><div class="pl-drawer-sub">Mastery stats &amp; achievements</div></div></div>
-              ${iconSvg('chevron-right')}
-            </button>
             <button type="button" class="pl-drawer-row" data-drw-tool="history">
               <div class="pl-drawer-row-l"><span class="pl-drawer-ico">${iconSvg('history')}</span><div><div class="pl-drawer-label">Study Logs</div><div class="pl-drawer-sub">Recent session history</div></div></div>
               ${iconSvg('chevron-right')}
@@ -9368,10 +9436,6 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
             </button>
             <button type="button" class="pl-drawer-row" data-drw-tool="goals">
               <div class="pl-drawer-row-l"><span class="pl-drawer-ico">${iconSvg('target')}</span><div><div class="pl-drawer-label">Daily Goals &amp; Streak</div><div class="pl-drawer-sub">Track consistency targets</div></div></div>
-              ${iconSvg('chevron-right')}
-            </button>
-            <button type="button" class="pl-drawer-row" data-drw-tool="exam100">
-              <div class="pl-drawer-row-l"><span class="pl-drawer-ico">${iconSvg('graduation-cap')}</span><div><div class="pl-drawer-label">100-Q Exam Bank</div><div class="pl-drawer-sub">Full psychology MCQ bank</div></div></div>
               ${iconSvg('chevron-right')}
             </button>
           `;
@@ -10496,18 +10560,95 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         paintIcons();
       };
 
+      /* ── Profile Picture Helpers (Local + PostgreSQL Sync) ── */
+      const AVATAR_CACHE_KEY = 'pl_v43_avatar_url';
+      function getSavedAvatar() {
+        if (plV34.myProfile && plV34.myProfile.avatarUrl) return plV34.myProfile.avatarUrl;
+        try { return localStorage.getItem(AVATAR_CACHE_KEY) || ''; } catch (_) { return ''; }
+      }
+      function setSavedAvatar(url) {
+        try {
+          if (url) localStorage.setItem(AVATAR_CACHE_KEY, url);
+          else localStorage.removeItem(AVATAR_CACHE_KEY);
+        } catch (_) {}
+      }
+      window.getPlSavedAvatar = getSavedAvatar;
+
+      function compressAvatarFile(file) {
+        return new Promise((resolve, reject) => {
+          if (!file || !file.type || !file.type.startsWith('image/')) {
+            reject(new Error('Please select an image file.'));
+            return;
+          }
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('Could not read image file.'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Invalid image file.'));
+            img.onload = () => {
+              const size = 240;
+              const canvas = document.createElement('canvas');
+              canvas.width = size;
+              canvas.height = size;
+              const ctx = canvas.getContext('2d');
+              const minSide = Math.min(img.width, img.height);
+              const sx = Math.floor((img.width - minSide) / 2);
+              const sy = Math.floor((img.height - minSide) / 2);
+              ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+              const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+              resolve(dataUrl);
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function handlePlQuickAvatarUpload(file) {
+        try {
+          const dataUrl = await compressAvatarFile(file);
+          setSavedAvatar(dataUrl);
+          const circle = document.getElementById('pl-prof-av-circle');
+          if (circle) circle.innerHTML = `<img src="${escH(dataUrl)}" alt="Profile photo" />`;
+          if (getToken()) {
+            let prof = plV34.myProfile;
+            if (!prof) {
+              try { const d = await commFetch('/profile/me'); prof = d && d.profile ? d.profile : null; } catch (_) {}
+            }
+            const sess = getSession() || {};
+            const displayName = (prof && prof.displayName) || sess.name || 'Psycholexicon Learner';
+            const handle = (prof && prof.handle) || (displayName.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 18) || 'learner') + '_' + String(Date.now()).slice(-3);
+            const res = await commFetch('/profile/me', {
+              method: 'POST',
+              body: {
+                displayName,
+                handle,
+                studyFocus: (prof && prof.studyFocus) || 'General Psychology',
+                bio: (prof && prof.bio) || '',
+                avatarColor: (prof && prof.avatarColor) || 'linear-gradient(135deg,#7A3E1D,#5C2D14)',
+                avatarUrl: dataUrl,
+              },
+            });
+            if (res && res.profile) plV34.myProfile = res.profile;
+          }
+          if (typeof showToast === 'function') showToast('Profile picture updated');
+        } catch (err) {
+          if (typeof showToast === 'function') showToast(err.message || 'Could not update profile picture');
+        }
+      }
+      window.handlePlQuickAvatarUpload = handlePlQuickAvatarUpload;
+
       /* ── Real Create / Edit Social Profile (PostgreSQL learner_profiles) ── */
       async function maybePromptProfileSetup() {
         if (!getToken() || plV34.checkedProfileOnce) return;
         plV34.checkedProfileOnce = true;
         try {
-          if (localStorage.getItem('pl_prof_setup_skipped_v1') === '1') return;
-        } catch (_) {}
-        try {
           const d = await commFetch('/profile/me');
           if (d && d.profile) {
             plV34.myProfile = d.profile;
+            if (d.profile.avatarUrl) setSavedAvatar(d.profile.avatarUrl);
           } else {
+            try { if (localStorage.getItem('pl_prof_setup_skipped_v1') === '1') return; } catch (_) {}
             openPlProfileSetup(d?.defaultName || '');
           }
         } catch (_) {}
@@ -10528,6 +10669,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
           try {
             const d = await commFetch('/profile/me');
             prof = d.profile || null;
+            if (prof && prof.avatarUrl) setSavedAvatar(prof.avatarUrl);
             if (!defaultNameOpt && d.defaultName) defaultNameOpt = d.defaultName;
           } catch (_) {}
         }
@@ -10535,13 +10677,14 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         const curName = (prof && prof.displayName) || defaultNameOpt || sess.name || '';
         const suggestedHandle = (prof && prof.handle) || curName.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 18) || 'learner';
         const swatches = [
-          'linear-gradient(135deg,#6736C9,#4C249E)',
+          'linear-gradient(135deg,#7A3E1D,#5C2D14)',
           'linear-gradient(135deg,#0EA5E9,#2563EB)',
           'linear-gradient(135deg,#059669,#047857)',
           'linear-gradient(135deg,#D97706,#B45309)',
-          'linear-gradient(135deg,#DB2777,#9D174D)',
+          'linear-gradient(135deg,#6736C9,#4C249E)',
         ];
         let selColor = (prof && prof.avatarColor) || swatches[0];
+        let curAvatarUrl = (prof && prof.avatarUrl) || getSavedAvatar() || '';
         const focusOpts = [
           'General Psychology', 'Clinical Psychology', 'Cognitive Psychology',
           'Biological Psychology', 'Developmental Psychology', 'Social Psychology',
@@ -10563,7 +10706,12 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
             <div class="pl-overlay-body">
               <div class="pl-post-card" style="gap:0.75rem">
                 <div style="display:flex;flex-direction:column;align-items:center;gap:0.55rem;padding:0.25rem 0">
-                  <span id="pl-ps-av" class="pl-avatar" style="width:68px;height:68px;font-size:1.35rem;background:${escH(selColor)}">${escH(initials(curName || 'PS'))}</span>
+                  <span id="pl-ps-av" class="pl-avatar" style="width:74px;height:74px;font-size:1.35rem;background:${escH(selColor)};overflow:hidden">${curAvatarUrl ? `<img src="${escH(curAvatarUrl)}" alt="Profile photo" />` : escH(initials(curName || 'PS'))}</span>
+                  <div style="display:flex;gap:0.45rem;align-items:center;flex-wrap:wrap;justify-content:center">
+                    <button type="button" class="pm-btn pm-btn-secondary pm-btn-sm" id="pl-ps-upload-btn">${iconSvg('camera')} ${curAvatarUrl ? 'Change Photo' : 'Upload Photo'}</button>
+                    ${curAvatarUrl ? `<button type="button" class="pm-btn pm-btn-outline pm-btn-sm" id="pl-ps-remove-photo">Remove</button>` : ''}
+                    <input type="file" id="pl-ps-file" accept="image/*" style="display:none" />
+                  </div>
                   <div style="display:flex;gap:0.45rem;align-items:center">
                     ${swatches.map((sw) => `<button type="button" data-ps-col="${escH(sw)}" style="width:26px;height:26px;border-radius:50%;background:${sw};border:2.5px solid ${selColor === sw ? 'var(--pm-text)' : 'transparent'}"></button>`).join('')}
                   </div>
@@ -10582,9 +10730,6 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
                 <label style="font-size:0.72rem;font-weight:700;color:var(--pm-muted)">Short Bio</label>
                 <textarea id="pl-ps-bio" class="pl-input" rows="3" maxlength="240" placeholder="Share what you are studying or preparing for...">${escH((prof && prof.bio) || '')}</textarea>
 
-                <label style="font-size:0.72rem;font-weight:700;color:var(--pm-muted)">Profile Photo URL (optional)</label>
-                <input id="pl-ps-url" class="pl-input" value="${escH((prof && prof.avatarUrl) || '')}" placeholder="https://... (optional)" maxlength="500" />
-
                 <button type="button" class="pm-btn pm-btn-primary" id="pl-ps-save">${iconSvg('check')} Save Profile</button>
               </div>
             </div>
@@ -10593,6 +10738,28 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
           el.querySelector('#pl-ps-close')?.addEventListener('click', () => {
             try { localStorage.setItem('pl_prof_setup_skipped_v1', '1'); } catch (_) {}
             el.remove();
+          });
+          el.querySelector('#pl-ps-upload-btn')?.addEventListener('click', () => {
+            el.querySelector('#pl-ps-file')?.click();
+          });
+          el.querySelector('#pl-ps-file')?.addEventListener('change', async (ev) => {
+            const file = ev.target && ev.target.files && ev.target.files[0];
+            if (!file) return;
+            try {
+              curAvatarUrl = await compressAvatarFile(file);
+              const av = el.querySelector('#pl-ps-av');
+              if (av) av.innerHTML = `<img src="${escH(curAvatarUrl)}" alt="Profile photo" />`;
+              if (typeof showToast === 'function') showToast('Photo ready — tap Save Profile');
+            } catch (err) {
+              if (typeof showToast === 'function') showToast(err.message || 'Could not load image');
+            }
+          });
+          el.querySelector('#pl-ps-remove-photo')?.addEventListener('click', () => {
+            curAvatarUrl = '';
+            const av = el.querySelector('#pl-ps-av');
+            const nm = (el.querySelector('#pl-ps-name')?.value || curName || 'PS');
+            if (av) av.textContent = initials(nm);
+            el.querySelector('#pl-ps-remove-photo')?.remove();
           });
           el.querySelectorAll('[data-ps-col]').forEach((b) => {
             b.addEventListener('click', () => {
@@ -10606,20 +10773,20 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
           });
           el.querySelector('#pl-ps-name')?.addEventListener('input', (ev) => {
             const av = el.querySelector('#pl-ps-av');
-            if (av) av.textContent = initials(ev.target.value || 'PS');
+            if (av && !curAvatarUrl) av.textContent = initials(ev.target.value || 'PS');
           });
           el.querySelector('#pl-ps-save')?.addEventListener('click', async () => {
             const displayName = (el.querySelector('#pl-ps-name')?.value || '').trim();
             const handle = (el.querySelector('#pl-ps-handle')?.value || '').trim().replace(/^@+/, '');
             const studyFocus = (el.querySelector('#pl-ps-focus')?.value || 'General Psychology').trim();
             const bio = (el.querySelector('#pl-ps-bio')?.value || '').trim();
-            const avatarUrl = (el.querySelector('#pl-ps-url')?.value || '').trim();
             try {
               const res = await commFetch('/profile/me', {
                 method: 'POST',
-                body: { displayName, handle, studyFocus, bio, avatarColor: selColor, avatarUrl },
+                body: { displayName, handle, studyFocus, bio, avatarColor: selColor, avatarUrl: curAvatarUrl },
               });
               plV34.myProfile = res.profile;
+              setSavedAvatar(curAvatarUrl);
               try { localStorage.removeItem('pl_prof_setup_skipped_v1'); } catch (_) {}
               if (typeof showToast === 'function') showToast('Profile saved');
               el.remove();

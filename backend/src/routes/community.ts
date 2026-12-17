@@ -130,6 +130,17 @@ async function ensureCommunityTables(db: DatabaseAdapter): Promise<void> {
       is_read INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL
     )`,
+    `CREATE TABLE IF NOT EXISTS learner_profiles (
+      learner_id TEXT PRIMARY KEY,
+      display_name TEXT,
+      handle TEXT,
+      bio TEXT,
+      study_focus TEXT,
+      avatar_color TEXT,
+      avatar_url TEXT,
+      updated_at TEXT NOT NULL
+    )`,
+
     `CREATE TABLE IF NOT EXISTS support_tickets (
       id TEXT PRIMARY KEY,
       learner_id TEXT NOT NULL,
@@ -181,6 +192,25 @@ const dmMessageSchema = z.object({
 
 const dmActionSchema = z.object({
   action: z.enum(['accept', 'delete', 'block']),
+});
+
+const SAFE_AVATAR_COLOR_RE = /^(?:#[0-9a-fA-F]{3,8}|linear-gradient\([0-9a-zA-Z#,%.\s()-]{4,100}\))$/;
+const SAFE_HTTPS_URL_RE = /^https:\/\/[^\s"'<>]+$/i;
+const SAFE_DATA_IMG_RE = /^data:image\/(?:jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i;
+
+const profileSchema = z.object({
+  displayName: z.string().trim().min(2).max(60),
+  handle: z.string().trim().min(2).max(32).regex(/^[a-zA-Z0-9_]+$/, 'Handle can only use letters, numbers, and underscores'),
+  bio: z.string().trim().max(240).optional(),
+  studyFocus: z.string().trim().max(80).optional(),
+  avatarColor: z.string().trim().max(120).refine(
+    (v) => !v || (SAFE_AVATAR_COLOR_RE.test(v) && !/url\s*\(|expression\s*\(|;/i.test(v)),
+    'Invalid avatar color format'
+  ).optional(),
+  avatarUrl: z.string().trim().max(120000).refine(
+    (v) => !v || (v.length <= 500 && SAFE_HTTPS_URL_RE.test(v)) || SAFE_DATA_IMG_RE.test(v),
+    'Avatar must be a valid https:// URL or compressed JPEG/PNG/WebP image'
+  ).optional(),
 });
 
 const supportSchema = z.object({
@@ -235,44 +265,98 @@ export function createCommunityRouter(db: DatabaseAdapter): Router {
         bRows.forEach(r => myBlocks.add(r.blocked_id));
       }
 
-      const posts = [];
-      for (const r of rows) {
-        if (myBlocks.has(r.author_id)) continue;
-        const likeRow = await db.get<{ cnt: number }>(`SELECT COUNT(*) AS cnt FROM community_post_likes WHERE post_id = ?`, [r.id]);
-        const commRow = await db.get<{ cnt: number }>(`SELECT COUNT(*) AS cnt FROM community_post_comments WHERE post_id = ?`, [r.id]);
-        const likedByMe = me
-          ? Boolean(await db.get(`SELECT 1 FROM community_post_likes WHERE post_id = ? AND learner_id = ?`, [r.id, me.sub]))
-          : false;
+      const visibleRows = rows.filter((r) => !myBlocks.has(r.author_id));
+      const postIds = visibleRows.map((r) => String(r.id));
+      const authorIds = Array.from(new Set(visibleRows.map((r) => String(r.author_id))));
 
+      const likesMap = new Map<string, number>();
+      const commentsMap = new Map<string, number>();
+      const myLikedSet = new Set<string>();
+      const pollVotesMap = new Map<string, Map<number, number>>();
+      const myPollVoteMap = new Map<string, number>();
+      const profileMap = new Map<string, { display_name?: string; handle?: string; avatar_color?: string; avatar_url?: string }>();
+
+      if (postIds.length > 0) {
+        const ph = postIds.map(() => '?').join(',');
+        const likeCounts = await db.all<{ post_id: string; cnt: number }>(
+          `SELECT post_id, COUNT(*) AS cnt FROM community_post_likes WHERE post_id IN (${ph}) GROUP BY post_id`,
+          postIds
+        );
+        likeCounts.forEach((x) => likesMap.set(String(x.post_id), Number(x.cnt || 0)));
+
+        const commCounts = await db.all<{ post_id: string; cnt: number }>(
+          `SELECT post_id, COUNT(*) AS cnt FROM community_post_comments WHERE post_id IN (${ph}) GROUP BY post_id`,
+          postIds
+        );
+        commCounts.forEach((x) => commentsMap.set(String(x.post_id), Number(x.cnt || 0)));
+
+        if (me) {
+          const myLikes = await db.all<{ post_id: string }>(
+            `SELECT post_id FROM community_post_likes WHERE learner_id = ? AND post_id IN (${ph})`,
+            [me.sub, ...postIds]
+          );
+          myLikes.forEach((x) => myLikedSet.add(String(x.post_id)));
+        }
+
+        const pollPostIds = visibleRows.filter((r) => r.post_type === 'poll').map((r) => String(r.id));
+        if (pollPostIds.length > 0) {
+          const pph = pollPostIds.map(() => '?').join(',');
+          const allVotes = await db.all<{ post_id: string; option_idx: number; cnt: number }>(
+            `SELECT post_id, option_idx, COUNT(*) AS cnt FROM community_poll_votes WHERE post_id IN (${pph}) GROUP BY post_id, option_idx`,
+            pollPostIds
+          );
+          allVotes.forEach((v) => {
+            const pid = String(v.post_id);
+            if (!pollVotesMap.has(pid)) pollVotesMap.set(pid, new Map());
+            pollVotesMap.get(pid)!.set(Number(v.option_idx), Number(v.cnt || 0));
+          });
+          if (me) {
+            const myVotes = await db.all<{ post_id: string; option_idx: number }>(
+              `SELECT post_id, option_idx FROM community_poll_votes WHERE learner_id = ? AND post_id IN (${pph})`,
+              [me.sub, ...pollPostIds]
+            );
+            myVotes.forEach((v) => myPollVoteMap.set(String(v.post_id), Number(v.option_idx)));
+          }
+        }
+      }
+
+      if (authorIds.length > 0) {
+        const aph = authorIds.map(() => '?').join(',');
+        const profRows = await db.all<any>(
+          `SELECT learner_id, display_name, handle, avatar_color, avatar_url FROM learner_profiles WHERE learner_id IN (${aph})`,
+          authorIds
+        );
+        profRows.forEach((p) => profileMap.set(String(p.learner_id), p));
+      }
+
+      const posts = visibleRows.map((r) => {
+        const pid = String(r.id);
+        const prof = profileMap.get(String(r.author_id));
         let poll = null;
         if (r.post_type === 'poll' && r.poll_options_json) {
           let options: string[] = [];
           try { options = JSON.parse(r.poll_options_json); } catch { options = []; }
-          const voteRows = await db.all<{ option_idx: number; cnt: number }>(
-            `SELECT option_idx, COUNT(*) AS cnt FROM community_poll_votes WHERE post_id = ? GROUP BY option_idx`,
-            [r.id]
-          );
-          const votes = options.map((_, i) => {
-            const found = voteRows.find(v => Number(v.option_idx) === i);
-            return found ? Number(found.cnt) : 0;
-          });
-          const myVoteRow = me
-            ? await db.get<{ option_idx: number }>(`SELECT option_idx FROM community_poll_votes WHERE post_id = ? AND learner_id = ?`, [r.id, me.sub])
-            : undefined;
+          const vmap = pollVotesMap.get(pid);
+          const votes = options.map((_, i) => (vmap ? (vmap.get(i) || 0) : 0));
           poll = {
             options,
             votes,
             correctIdx: r.poll_correct_idx !== null && r.poll_correct_idx !== undefined ? Number(r.poll_correct_idx) : null,
             explanation: r.poll_explanation || '',
-            votedIdx: myVoteRow ? Number(myVoteRow.option_idx) : null,
+            votedIdx: myPollVoteMap.has(pid) ? myPollVoteMap.get(pid)! : null,
           };
         }
 
-        posts.push({
+        const resolvedName = (prof && prof.display_name) || r.author_name;
+        const resolvedHandle = (prof && prof.handle) ? `@${prof.handle.replace(/^@/, '')}` : makeHandle(resolvedName, r.author_id);
+
+        return {
           id: r.id,
           authorId: r.author_id,
-          authorName: r.author_name,
-          authorHandle: makeHandle(r.author_name, r.author_id),
+          authorName: resolvedName,
+          authorHandle: resolvedHandle,
+          authorAvatarColor: (prof && prof.avatar_color) || '',
+          authorAvatarUrl: (prof && prof.avatar_url) || '',
           postType: r.post_type,
           categoryTag: r.category_tag,
           content: r.content,
@@ -281,13 +365,13 @@ export function createCommunityRouter(db: DatabaseAdapter): Router {
           poll,
           isOfficial: Boolean(r.is_official),
           isPinned: Boolean(r.is_pinned),
-          likes: Number(likeRow?.cnt || 0),
-          commentsCount: Number(commRow?.cnt || 0),
-          likedByMe,
+          likes: likesMap.get(pid) || 0,
+          commentsCount: commentsMap.get(pid) || 0,
+          likedByMe: myLikedSet.has(pid),
           isFollowingAuthor: myFollows.has(r.author_id),
           createdAt: r.created_at,
-        });
-      }
+        };
+      });
 
       res.json({ posts });
     } catch (err) {
@@ -492,6 +576,81 @@ export function createCommunityRouter(db: DatabaseAdapter): Router {
     }
   });
 
+  router.get('/profile/me', requireLearnerAuth, async (req: AuthedLearnerRequest, res: Response, next: NextFunction) => {
+    try {
+      const meId = req.learner!.sub;
+      const p = await db.get<any>(`SELECT * FROM learner_profiles WHERE learner_id = ?`, [meId]);
+      const acct = await db.get<any>(`SELECT id, full_name FROM learner_accounts WHERE id = ?`, [meId]);
+      if (!p) {
+        res.json({ profile: null, defaultName: acct?.full_name || req.learner!.fullName });
+        return;
+      }
+      res.json({
+        profile: {
+          id: meId,
+          displayName: p.display_name || acct?.full_name || req.learner!.fullName,
+          handle: p.handle || '',
+          bio: p.bio || '',
+          studyFocus: p.study_focus || 'General Psychology',
+          avatarColor: p.avatar_color || 'linear-gradient(135deg,#6736C9,#4C249E)',
+          avatarUrl: p.avatar_url || '',
+          updatedAt: p.updated_at,
+        },
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post('/profile/me', requireLearnerAuth, async (req: AuthedLearnerRequest, res: Response, next: NextFunction) => {
+    try {
+      const parsed = profileSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid profile data' });
+        return;
+      }
+      const meId = req.learner!.sub;
+      const handle = parsed.data.handle.toLowerCase();
+      const conflict = await db.get<any>(
+        `SELECT learner_id FROM learner_profiles WHERE LOWER(handle) = ? AND learner_id != ?`,
+        [handle, meId]
+      );
+      if (conflict) {
+        res.status(409).json({ error: 'That @username is already taken. Try another one.' });
+        return;
+      }
+      const now = new Date().toISOString();
+      const existing = await db.get<any>(`SELECT learner_id FROM learner_profiles WHERE learner_id = ?`, [meId]);
+      if (existing) {
+        await db.run(
+          `UPDATE learner_profiles SET display_name = ?, handle = ?, bio = ?, study_focus = ?, avatar_color = ?, avatar_url = ?, updated_at = ? WHERE learner_id = ?`,
+          [parsed.data.displayName, handle, parsed.data.bio || '', parsed.data.studyFocus || 'General Psychology', parsed.data.avatarColor || 'linear-gradient(135deg,#6736C9,#4C249E)', parsed.data.avatarUrl || '', now, meId]
+        );
+      } else {
+        await db.run(
+          `INSERT INTO learner_profiles (learner_id, display_name, handle, bio, study_focus, avatar_color, avatar_url, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+          [meId, parsed.data.displayName, handle, parsed.data.bio || '', parsed.data.studyFocus || 'General Psychology', parsed.data.avatarColor || 'linear-gradient(135deg,#6736C9,#4C249E)', parsed.data.avatarUrl || '', now]
+        );
+      }
+      await db.run(`UPDATE learner_accounts SET full_name = ? WHERE id = ?`, [parsed.data.displayName, meId]);
+      res.json({
+        ok: true,
+        profile: {
+          id: meId,
+          displayName: parsed.data.displayName,
+          handle,
+          bio: parsed.data.bio || '',
+          studyFocus: parsed.data.studyFocus || 'General Psychology',
+          avatarColor: parsed.data.avatarColor || 'linear-gradient(135deg,#6736C9,#4C249E)',
+          avatarUrl: parsed.data.avatarUrl || '',
+          updatedAt: now,
+        },
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+
   router.get('/profile/:learnerId', async (req: Request, res: Response, next: NextFunction) => {
     try {
       const targetId = String(req.params.learnerId);
@@ -508,11 +667,17 @@ export function createCommunityRouter(db: DatabaseAdapter): Router {
       const iFollow = me ? Boolean(await db.get(`SELECT 1 FROM learner_follows WHERE follower_id = ? AND following_id = ?`, [me.sub, targetId])) : false;
       const followsMe = me ? Boolean(await db.get(`SELECT 1 FROM learner_follows WHERE follower_id = ? AND following_id = ?`, [targetId, me.sub])) : false;
 
+      const ext = await db.get<any>(`SELECT display_name, handle, bio, study_focus, avatar_color, avatar_url FROM learner_profiles WHERE learner_id = ?`, [targetId]);
       res.json({
         profile: {
           id: row.id,
-          fullName: row.full_name,
-          handle: makeHandle(row.full_name, row.id),
+          name: ext?.display_name || row.full_name,
+          fullName: ext?.display_name || row.full_name,
+          handle: ext?.handle ? ('@' + ext.handle) : makeHandle(row.full_name, row.id),
+          bio: ext?.bio || '',
+          studyFocus: ext?.study_focus || '',
+          avatarColor: ext?.avatar_color || '',
+          avatarUrl: ext?.avatar_url || '',
           followersCount: Number(followers?.cnt || 0),
           followingCount: Number(following?.cnt || 0),
           postsCount: Number(postCount?.cnt || 0),
