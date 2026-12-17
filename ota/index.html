@@ -7258,145 +7258,49 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       });
     }
 
-    function showAppIntro() {
-      if (document.getElementById('pm-app-intro')) return;
+    function showAppIntro(onDismissed) {
+      let alreadyShownThisSession = false;
+      try { alreadyShownThisSession = sessionStorage.getItem('pm_intro_session_v1') === '1'; } catch (_) {}
+      if (alreadyShownThisSession || document.getElementById('pm-app-intro')) {
+        if (typeof onDismissed === 'function') onDismissed();
+        return;
+      }
+      try { sessionStorage.setItem('pm_intro_session_v1', '1'); } catch (_) {}
+
       const overlay = document.createElement('div');
       overlay.id = 'pm-app-intro';
       overlay.setAttribute('role', 'dialog');
       overlay.setAttribute('aria-label', 'Psycholexicon Launch Intro');
+      overlay.innerHTML = `
+        <div class="pm-pl-intro-stage" style="gap:0.7rem;will-change:transform,opacity;">
+          <div class="pm-pl-intro-emblem" style="background:linear-gradient(135deg,#6D28D9 0%,#4C1D95 100%);animation:none;box-shadow:0 12px 32px rgba(109,40,217,0.45);">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M6 7c0 4.5 2.5 7 6 7s6-2.5 6-7"/><circle cx="12" cy="3" r="1.5" fill="currentColor" stroke="none"/><path d="M8.5 20.5h7"/></svg>
+          </div>
+          <div style="font-family:var(--pm-font-display);font-size:clamp(1.45rem,4.6vw,1.9rem);font-weight:900;letter-spacing:0.12em;color:#F8FAFC;">PSYCHOLEXICON</div>
+          <div style="font-size:0.74rem;color:#CBD5E1;letter-spacing:0.04em;">Progressive Psychology Learning &amp; Gaming</div>
+          <div class="pm-pl-intro-bar-wrap" style="margin-top:0.35rem;"><div class="pm-pl-intro-bar-fill" style="animation:pmIntroBar 850ms cubic-bezier(0.22,1,0.36,1) forwards;"></div></div>
+        </div>
+      `;
       document.body.appendChild(overlay);
 
       let closed = false;
-      let introTimers = [];
-      const clearIntroTimers = () => {
-        introTimers.forEach((id) => clearTimeout(id));
-        introTimers = [];
-      };
+      let timerId = null;
       const dismiss = () => {
         if (closed) return;
         closed = true;
-        clearIntroTimers();
+        if (timerId) { clearTimeout(timerId); timerId = null; }
         try { localStorage.setItem('pm_intro_seen_v1', '1'); } catch (_) {}
         overlay.classList.add('is-leaving');
         setTimeout(() => {
           if (overlay.parentNode) overlay.remove();
-          try {
-            if (typeof getPlAuthSession === 'function' && !getPlAuthSession() && !document.getElementById('pl-auth-overlay')) {
-              openPlAuthModal('login');
-            }
-          } catch (_) {}
-        }, 350);
+          if (typeof onDismissed === 'function') {
+            try { onDismissed(); } catch (_) {}
+          }
+        }, 260);
       };
       window.dismissAppIntro = dismiss;
-
-      const particlesHtml = `
-        <div class="pm-intro-grid"></div>
-        <div class="pm-intro-particles">
-          ${[14, 30, 48, 66, 82].map((left, idx) =>
-            `<span class="pm-intro-dot" style="left:${left}%;animation-duration:${4.8 + (idx % 3) * 1.3}s;animation-delay:-${(idx * 0.9).toFixed(1)}s"></span>`
-          ).join('')}
-        </div>
-      `;
-
-      function renderStep1(durationMs) {
-        if (closed) return;
-        overlay.innerHTML = `
-          ${particlesHtml}
-          <div class="pm-pl-intro-stage">
-            <div class="pm-pl-intro-emblem">
-              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M6 7c0 4.5 2.5 7 6 7s6-2.5 6-7"/><circle cx="12" cy="3" r="1.5" fill="currentColor" stroke="none"/><path d="M8.5 20.5h7"/></svg>
-            </div>
-            <div class="pm-intro-shimmer" style="font-family:var(--pm-font-display);font-size:clamp(1.5rem,4.6vw,2rem);font-weight:800;letter-spacing:0.18em">PL STUDIO</div>
-            <div style="font-size:0.7rem;color:#94A3B8;letter-spacing:0.16em;text-transform:uppercase">Presents</div>
-            <div class="pm-pl-intro-bar-wrap"><div class="pm-pl-intro-bar-fill" style="animation:pmIntroBar ${durationMs}ms linear forwards"></div></div>
-          </div>
-        `;
-        try { soundEngine.play('intro1'); } catch (_) {}
-        haptic(15);
-      }
-
-      function renderStep2(durationMs) {
-        if (closed) return;
-        overlay.innerHTML = `
-          ${particlesHtml}
-          <div class="pm-pl-intro-stage">
-            <div class="pm-neural-hero">
-              <div class="pm-sonar-ring"></div>
-              <div class="pm-sonar-ring r2"></div>
-              <div class="pm-orbit-ring"></div>
-              <svg class="pm-cool-brain-svg" viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <linearGradient id="pmBrainShellGrad" x1="85" y1="30" x2="235" y2="165" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#A78BFA"/>
-                    <stop offset="50%" stop-color="#22D3EE"/>
-                    <stop offset="100%" stop-color="#34D399"/>
-                  </linearGradient>
-                  <linearGradient id="pmBrainFillGrad" x1="160" y1="28" x2="160" y2="168" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="rgba(139, 92, 246, 0.22)"/>
-                    <stop offset="55%" stop-color="rgba(34, 211, 238, 0.14)"/>
-                    <stop offset="100%" stop-color="rgba(52, 211, 153, 0.08)"/>
-                  </linearGradient>
-                  <linearGradient id="pmEcgNeonGrad" x1="8" y1="100" x2="312" y2="100" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#7C3AED"/>
-                    <stop offset="32%" stop-color="#22D3EE"/>
-                    <stop offset="68%" stop-color="#34D399"/>
-                    <stop offset="100%" stop-color="#8B5CF6"/>
-                  </linearGradient>
-                  <filter id="pmNeonBloom" x="-30%" y="-30%" width="160%" height="160%">
-                    <feGaussianBlur stdDeviation="4" result="b"/>
-                    <feMerge>
-                      <feMergeNode in="b"/>
-                      <feMergeNode in="SourceGraphic"/>
-                    </feMerge>
-                  </filter>
-                </defs>
-                <path d="M 157 42 C 145 27, 118 28, 108 44 C 91 45, 79 59, 82 76 C 70 86, 70 107, 82 117 C 80 135, 95 149, 114 148 C 122 162, 144 164, 157 151 Z" fill="url(#pmBrainFillGrad)" />
-                <path d="M 163 42 C 175 27, 202 28, 212 44 C 229 45, 241 59, 238 76 C 250 86, 250 107, 238 117 C 240 135, 225 149, 206 148 C 198 162, 176 164, 163 151 Z" fill="url(#pmBrainFillGrad)" />
-                <path class="pm-cortex-shell" d="M 157 42 C 145 27, 118 28, 108 44 C 91 45, 79 59, 82 76 C 70 86, 70 107, 82 117 C 80 135, 95 149, 114 148 C 122 162, 144 164, 157 151" stroke="url(#pmBrainShellGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-                <path class="pm-cortex-shell" d="M 163 42 C 175 27, 202 28, 212 44 C 229 45, 241 59, 238 76 C 250 86, 250 107, 238 117 C 240 135, 225 149, 206 148 C 198 162, 176 164, 163 151" stroke="url(#pmBrainShellGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-                <path class="pm-cortex-gyri" d="M 157 42 V 151" stroke="rgba(167,139,250,0.45)" stroke-width="1.6" stroke-dasharray="3 4"/>
-                <path class="pm-cortex-gyri" d="M 110 58 C 122 54, 134 62, 142 56" stroke="url(#pmBrainShellGrad)" stroke-width="1.9" stroke-linecap="round" opacity="0.78"/>
-                <path class="pm-cortex-gyri" d="M 96 81 C 110 74, 126 83, 140 76" stroke="url(#pmBrainShellGrad)" stroke-width="1.9" stroke-linecap="round" opacity="0.72"/>
-                <path class="pm-cortex-gyri" d="M 103 128 C 116 134, 132 126, 144 134" stroke="url(#pmBrainShellGrad)" stroke-width="1.9" stroke-linecap="round" opacity="0.72"/>
-                <path class="pm-cortex-gyri" d="M 210 58 C 198 54, 186 62, 178 56" stroke="url(#pmBrainShellGrad)" stroke-width="1.9" stroke-linecap="round" opacity="0.78"/>
-                <path class="pm-cortex-gyri" d="M 224 81 C 210 74, 194 83, 180 76" stroke="url(#pmBrainShellGrad)" stroke-width="1.9" stroke-linecap="round" opacity="0.72"/>
-                <path class="pm-cortex-gyri" d="M 217 128 C 204 134, 188 126, 176 134" stroke="url(#pmBrainShellGrad)" stroke-width="1.9" stroke-linecap="round" opacity="0.72"/>
-                <circle class="pm-synapse s1" cx="110" cy="58" r="3" fill="#A78BFA"/>
-                <circle class="pm-synapse s2" cx="96" cy="81" r="2.8" fill="#22D3EE"/>
-                <circle class="pm-synapse s3" cx="142" cy="56" r="2.6" fill="#67E8F9"/>
-                <circle class="pm-synapse s4" cx="178" cy="56" r="2.6" fill="#34D399"/>
-                <circle class="pm-synapse s5" cx="224" cy="81" r="2.8" fill="#22D3EE"/>
-                <circle class="pm-synapse s6" cx="210" cy="128" r="3" fill="#34D399"/>
-                <path d="M 8 102 H 74 L 86 92 L 96 112 L 106 102 H 126 L 138 74 L 150 132 L 161 52 L 173 124 L 184 86 L 194 102 H 216 L 226 93 L 236 111 L 246 102 H 312" stroke="rgba(34, 211, 238, 0.22)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                <path class="pm-ecg-glow-line" filter="url(#pmNeonBloom)" d="M 8 102 H 74 L 86 92 L 96 112 L 106 102 H 126 L 138 74 L 150 132 L 161 52 L 173 124 L 184 86 L 194 102 H 216 L 226 93 L 236 111 L 246 102 H 312" stroke="url(#pmEcgNeonGrad)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-                <path class="pm-ecg-core-line" filter="url(#pmNeonBloom)" d="M 8 102 H 74 L 86 92 L 96 112 L 106 102 H 126 L 138 74 L 150 132 L 161 52 L 173 124 L 184 86 L 194 102 H 216 L 226 93 L 236 111 L 246 102 H 312" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </div>
-            <span class="pm-pl-intro-badge">ACADEMIC PSYCHOLOGY PLATFORM</span>
-            <div class="pm-intro-shimmer" style="font-family:var(--pm-font-display);font-size:clamp(1.5rem,4.6vw,2rem);font-weight:900;letter-spacing:0.1em">PSYCHOLEXICON</div>
-            <div class="pm-pl-intro-bar-wrap"><div class="pm-pl-intro-bar-fill" style="animation:pmIntroBar ${durationMs}ms linear forwards"></div></div>
-          </div>
-        `;
-        try { soundEngine.play('intro2'); } catch (_) {}
-        haptic(20);
-      }
-
-      overlay.addEventListener('click', () => {
-        try { soundEngine.play('tap'); } catch (_) {}
-        dismiss();
-      });
-
-      let hasSeenBefore = false;
-      try { hasSeenBefore = localStorage.getItem('pm_intro_seen_v1') === '1'; } catch (_) {}
-
-      if (hasSeenBefore) {
-        renderStep2(1200);
-        introTimers.push(setTimeout(dismiss, 1200));
-      } else {
-        renderStep1(1100);
-        introTimers.push(setTimeout(() => renderStep2(2100), 1100));
-        introTimers.push(setTimeout(dismiss, 3200));
-      }
+      overlay.addEventListener('click', dismiss, { once: true });
+      timerId = setTimeout(dismiss, 900);
     }
 
     window.__PM_IS_SAFE_FOR_OTA_RELOAD = function() {
@@ -7529,8 +7433,9 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         }, 80);
       } else {
         render();
-        showAppIntro();
-        setTimeout(loadDeferredBundles, 120);
+        showAppIntro(() => {
+          setTimeout(loadDeferredBundles, 40);
+        });
       }
       setTimeout(() => { syncRemoteContent(false); }, 600);
     }
