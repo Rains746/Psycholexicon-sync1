@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.17.46",
+  "version": "2026.12.17.47",
   "announcement": "",
   "announcements": [],
   "premiumMcqs": [],
@@ -10,5 +10,5 @@
   "curriculum_version": "2026.12.17-114u",
   "updatedAt": "2026-12-18T00:50:00+05:30",
   "notes": "v39: Sepia set as default theme with warm sepia banners & brown icons, left-aligned bottom bar (Home/Read/Social), and clean bold flat Right-Side Drawer with Profile.",
-  "releaseNotes": "v46: Fixed Community Post publishing & rendering schema mismatch (content/categoryTag/poll/isFollowingAuthor), added backend filter=video|poll|following support, fixed +Post CTA button contrast, active chip icon contrast, and Social 5-tab bottom bar fit."
+  "releaseNotes": "v47: Fixed infinite click-bubbling loop on Profile avatar & Edit Profile photo upload (native label + direct file input overlay), hid conflicting empty-state card while composer is open, and added inline publishing feedback."
 }

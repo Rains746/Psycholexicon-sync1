@@ -7847,7 +7847,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
           <div class="pm-card">
             <div class="pm-card-row" style="align-items:flex-start;gap:0.75rem">
               <div style="display:flex;align-items:center;gap:0.75rem;min-width:0">
-                <div class="pl-prof-av-wrap" id="pl-prof-photo-btn" role="button" tabindex="0" title="Add or change profile picture" aria-label="Change profile picture">
+                <label class="pl-prof-av-wrap" id="pl-prof-photo-btn" title="Add or change profile picture" aria-label="Change profile picture" style="display:block">
                   <div class="pl-prof-av-circle" id="pl-prof-av-circle">
                     ${(() => {
                       const savedPhoto = (typeof window.getPlSavedAvatar === 'function' ? window.getPlSavedAvatar() : '');
@@ -7857,8 +7857,8 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
                     })()}
                   </div>
                   <span class="pl-prof-cam-badge">${ico("camera")}</span>
-                  <input type="file" id="pl-prof-photo-input" accept="image/*" style="display:none" />
-                </div>
+                  <input type="file" id="pl-prof-photo-input" accept="image/*" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2" />
+                </label>
                 <div style="min-width:0">
                   <h2 style="font-size:1.1rem;font-weight:800">Knowledge Dashboard</h2>
                   <div style="font-size:0.75rem;color:var(--pm-muted);margin-top:2px" id="pl-profile-acct-line"></div>
@@ -7924,9 +7924,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         });
       });
       document.getElementById('pl-edit-social-prof-btn')?.addEventListener('click', () => { if (window.openPlProfileSetup) window.openPlProfileSetup(); });
-      document.getElementById('pl-prof-photo-btn')?.addEventListener('click', () => {
-        document.getElementById('pl-prof-photo-input')?.click();
-      });
+
       document.getElementById('pl-prof-photo-input')?.addEventListener('change', async (ev) => {
         const file = ev.target && ev.target.files && ev.target.files[0];
         if (!file || typeof window.handlePlQuickAvatarUpload !== 'function') return;
@@ -9813,6 +9811,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
                 <input id="pl-comp-exp" class="pl-input" placeholder="Explanation shown after voting (optional)" />
               </div>
             ` : ''}
+            <div id="pl-comp-err" style="display:none;font-size:0.76rem;font-weight:700;color:var(--pm-danger);padding:0.45rem 0.65rem;border-radius:10px;border:1px solid var(--pm-danger);background:rgba(239,68,68,0.08)"></div>
             <button type="button" class="pm-btn pm-btn-primary" id="pl-comp-submit">${iconSvg('send')} Publish Now</button>
           </div>
         ` : '';
@@ -9929,7 +9928,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
             ${composerHtml}
             ${errMsg ? `<div class="pl-empty-box"><div style="color:var(--pm-danger);font-weight:700;font-size:0.84rem">${escH(errMsg)}</div></div>` : ''}
             ${loading && !plV34.posts.length ? `<div class="pl-empty-box"><div style="font-size:0.82rem;color:var(--pm-muted)">Loading community feed...</div></div>` : ''}
-            ${!loading && !errMsg && !plV34.posts.length ? `
+            ${!loading && !errMsg && !plV34.posts.length && !plV34.composerOpen ? `
               <div class="pl-empty-box">
                 <span class="pl-empty-ico">${iconSvg('clapperboard')}</span>
                 <div style="font-weight:800;font-size:0.92rem">No posts here yet</div>
@@ -9949,7 +9948,12 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
           renderCommunityOverlay(false);
         };
         el.querySelector('#pl-comm-new')?.addEventListener('click', openComp);
-        el.querySelector('#pl-comm-first-btn')?.addEventListener('click', openComp);
+        el.querySelector('#pl-comm-first-btn')?.addEventListener('click', () => {
+          if (!requireSignIn('create a post')) return;
+          plV34.composerOpen = true;
+          renderCommunityOverlay(false);
+          setTimeout(() => document.getElementById('pl-comp-body')?.focus(), 60);
+        });
         el.querySelector('#pl-comp-close')?.addEventListener('click', () => { plV34.composerOpen = false; renderCommunityOverlay(false); });
         el.querySelectorAll('[data-comp-type]').forEach((b) => {
           b.addEventListener('click', () => {
@@ -9981,12 +9985,22 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
             payload.pollOptions = opts;
             payload.pollExplanation = (el.querySelector('#pl-comp-exp')?.value || '').trim();
           }
+          const btn = el.querySelector('#pl-comp-submit');
+          const errEl = el.querySelector('#pl-comp-err');
+          if (errEl) { errEl.style.display = 'none'; errEl.textContent = ''; }
+          if (btn) { btn.disabled = true; btn.textContent = 'Publishing...'; }
           try {
             await commFetch('/posts', { method: 'POST', body: payload });
             plV34.composerOpen = false;
             if (typeof showToast === 'function') showToast('Published to Community');
             loadCommunityPosts();
-          } catch (e) { if (typeof showToast === 'function') showToast(e.message || 'Could not publish post'); }
+          } catch (e) {
+            const msg = (e && e.message) || 'Could not publish post';
+            if (errEl) { errEl.textContent = msg; errEl.style.display = 'block'; }
+            if (typeof showToast === 'function') showToast(msg);
+          } finally {
+            if (btn) { btn.disabled = false; btn.innerHTML = iconSvg('send') + ' Publish Now'; paintIcons(); }
+          }
         });
         el.querySelectorAll('[data-comm-f]').forEach((b) => {
           b.addEventListener('click', () => {
@@ -10767,9 +10781,8 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
                 <div style="display:flex;flex-direction:column;align-items:center;gap:0.55rem;padding:0.25rem 0">
                   <span id="pl-ps-av" class="pl-avatar" style="width:74px;height:74px;font-size:1.35rem;background:${escH(selColor)};overflow:hidden">${curAvatarUrl ? `<img src="${escH(curAvatarUrl)}" alt="Profile photo" />` : escH(initials(curName || 'PS'))}</span>
                   <div style="display:flex;gap:0.45rem;align-items:center;flex-wrap:wrap;justify-content:center">
-                    <button type="button" class="pm-btn pm-btn-secondary pm-btn-sm" id="pl-ps-upload-btn">${iconSvg('camera')} ${curAvatarUrl ? 'Change Photo' : 'Upload Photo'}</button>
+                    <label class="pm-btn pm-btn-secondary pm-btn-sm" id="pl-ps-upload-btn" style="position:relative;overflow:hidden;cursor:pointer">${iconSvg('camera')} ${curAvatarUrl ? 'Change Photo' : 'Upload Photo'}<input type="file" id="pl-ps-file" accept="image/*" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer" /></label>
                     ${curAvatarUrl ? `<button type="button" class="pm-btn pm-btn-outline pm-btn-sm" id="pl-ps-remove-photo">Remove</button>` : ''}
-                    <input type="file" id="pl-ps-file" accept="image/*" style="display:none" />
                   </div>
                   <div style="display:flex;gap:0.45rem;align-items:center">
                     ${swatches.map((sw) => `<button type="button" data-ps-col="${escH(sw)}" style="width:26px;height:26px;border-radius:50%;background:${sw};border:2.5px solid ${selColor === sw ? 'var(--pm-text)' : 'transparent'}"></button>`).join('')}
@@ -10798,9 +10811,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
             try { localStorage.setItem('pl_prof_setup_skipped_v1', '1'); } catch (_) {}
             el.remove();
           });
-          el.querySelector('#pl-ps-upload-btn')?.addEventListener('click', () => {
-            el.querySelector('#pl-ps-file')?.click();
-          });
+
           el.querySelector('#pl-ps-file')?.addEventListener('change', async (ev) => {
             const file = ev.target && ev.target.files && ev.target.files[0];
             if (!file) return;
