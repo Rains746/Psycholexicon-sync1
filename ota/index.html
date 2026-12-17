@@ -2043,9 +2043,10 @@
       padding: 10px 12px; font-size: 12.2px; font-weight: 600; color: var(--pl-a-text);
       display: flex; align-items: center; gap: 8px; word-break: break-all;
     }
-    .pl-a-otp-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; }
+    .pl-a-otp-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; width: 100%; }
     .pl-a-otp-box {
-      height: 46px; border-radius: 10px; border: 1.4px solid var(--pl-a-input-bd);
+      width: 100%; min-width: 0; height: 48px; padding: 0; box-sizing: border-box;
+      border-radius: 10px; border: 1.4px solid var(--pl-a-input-bd);
       background: var(--pl-a-input-bg); color: var(--pl-a-text);
       text-align: center; font-family: inherit; font-size: 18px; font-weight: 800; outline: none;
     }
