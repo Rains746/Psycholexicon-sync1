@@ -240,6 +240,7 @@ export function createCommunityRouter(db: DatabaseAdapter): Router {
       const me = getOptionalLearner(req);
       const tag = String(req.query.tag || '').trim();
       const postType = String(req.query.type || '').trim();
+      const filter = String(req.query.filter || '').trim().toLowerCase();
 
       let sql = `SELECT * FROM community_posts WHERE 1=1`;
       const params: unknown[] = [];
@@ -250,8 +251,11 @@ export function createCommunityRouter(db: DatabaseAdapter): Router {
       if (tag === 'Official') {
         sql += ` AND is_official = 1`;
       }
-      if (tag === 'Videos' || postType === 'video') {
+      if (tag === 'Videos' || postType === 'video' || filter === 'video') {
         sql += ` AND post_type = 'video'`;
+      }
+      if (postType === 'poll' || filter === 'poll') {
+        sql += ` AND post_type = 'poll'`;
       }
       sql += ` ORDER BY is_pinned DESC, created_at DESC LIMIT 60`;
 
@@ -265,7 +269,7 @@ export function createCommunityRouter(db: DatabaseAdapter): Router {
         bRows.forEach(r => myBlocks.add(r.blocked_id));
       }
 
-      const visibleRows = rows.filter((r) => !myBlocks.has(r.author_id));
+      const visibleRows = rows.filter((r) => !myBlocks.has(r.author_id) && (filter !== 'following' || myFollows.has(r.author_id)));
       const postIds = visibleRows.map((r) => String(r.id));
       const authorIds = Array.from(new Set(visibleRows.map((r) => String(r.author_id))));
 

@@ -288,13 +288,12 @@
       scrollbar-width: none;
     }
     .pm-bottom-nav.pl-social-nav {
-      display: flex !important;
+      display: grid !important;
+      grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
       align-items: center;
-      justify-content: space-between !important;
-      gap: 0.25rem;
-      padding: 0.38rem 0.65rem calc(0.48rem + env(safe-area-inset-bottom, 0px)) !important;
-      overflow-x: auto;
-      scrollbar-width: none;
+      gap: 0.2rem;
+      padding: 0.36rem 0.35rem calc(0.46rem + env(safe-area-inset-bottom, 0px)) !important;
+      overflow: hidden;
     }
     .pm-bottom-nav::-webkit-scrollbar { display: none; }
     .pm-nav-btn {
@@ -313,9 +312,35 @@
       white-space: nowrap;
     }
     .pm-bottom-nav.pl-social-nav .pm-nav-btn {
-      flex: 0 0 auto;
-      padding: 0.42rem 0.58rem !important;
-      font-size: 0.76rem !important;
+      flex: none;
+      min-width: 0;
+      width: 100%;
+      padding: 0.38rem 0.2rem !important;
+      gap: 0.22rem !important;
+      font-size: 0.7rem !important;
+    }
+    html.sepia-theme .pm-nav-btn.pl-post-cta,
+    .pm-nav-btn.pl-post-cta {
+      background: var(--pm-grad) !important;
+      color: #FDF8EE !important;
+      border-radius: 10px !important;
+    }
+    html.sepia-theme .pm-nav-btn.pl-post-cta .pm-ico,
+    html.sepia-theme .pm-nav-btn.pl-post-cta .pm-ico-lg,
+    html.sepia-theme .pm-nav-btn.pl-post-cta svg,
+    .pm-nav-btn.pl-post-cta svg {
+      color: #FDF8EE !important;
+    }
+    .pl-chip.active {
+      background: var(--pm-grad) !important;
+      color: #FDF8EE !important;
+      border-color: transparent !important;
+    }
+    html.sepia-theme .pl-chip.active .pm-ico,
+    html.sepia-theme .pl-chip.active svg,
+    .pl-chip.active svg,
+    html.sepia-theme .pm-btn-primary svg {
+      color: #FDF8EE !important;
     }
     .pm-nav-btn.active {
       background: transparent !important;
@@ -9794,15 +9819,20 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
 
         const postsHtml = (plV34.posts || []).map((p) => {
           const isMe = sess && sess.id && String(sess.id) === String(p.authorId);
-          const pollHtml = (p.postType === 'poll' && Array.isArray(p.pollOptions) && p.pollOptions.length) ? (() => {
-            const totalVotes = (p.pollCounts || []).reduce((a, b) => a + Number(b || 0), 0);
-            const hasVoted = p.myVote !== null && p.myVote !== undefined;
+          const pollObj = p.poll || null;
+          const pollOptions = (pollObj && Array.isArray(pollObj.options)) ? pollObj.options : (Array.isArray(p.pollOptions) ? p.pollOptions : []);
+          const pollVotes = (pollObj && Array.isArray(pollObj.votes)) ? pollObj.votes : (Array.isArray(p.pollCounts) ? p.pollCounts : []);
+          const votedIdx = (pollObj && pollObj.votedIdx !== null && pollObj.votedIdx !== undefined) ? pollObj.votedIdx : p.myVote;
+          const pollExp = (pollObj && pollObj.explanation) || p.pollExplanation || '';
+          const pollHtml = (p.postType === 'poll' && pollOptions.length) ? (() => {
+            const totalVotes = pollVotes.reduce((a, b) => a + Number(b || 0), 0);
+            const hasVoted = votedIdx !== null && votedIdx !== undefined;
             return `
               <div style="display:flex;flex-direction:column;gap:0.4rem">
-                ${p.pollOptions.map((opt, idx) => {
-                  const cnt = Number((p.pollCounts || [])[idx] || 0);
+                ${pollOptions.map((opt, idx) => {
+                  const cnt = Number(pollVotes[idx] || 0);
                   const pct = totalVotes ? Math.round((cnt / totalVotes) * 100) : 0;
-                  const mine = hasVoted && Number(p.myVote) === idx;
+                  const mine = hasVoted && Number(votedIdx) === idx;
                   return `
                     <button type="button" class="pl-poll-opt ${mine ? 'voted' : ''}" data-vote-post="${escH(p.id)}" data-vote-idx="${idx}">
                       ${hasVoted ? `<span class="pl-poll-bar" style="width:${pct}%"></span>` : ''}
@@ -9811,7 +9841,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
                     </button>
                   `;
                 }).join('')}
-                ${hasVoted && p.pollExplanation ? `<div style="font-size:0.76rem;color:var(--pm-muted);background:var(--pm-bg);padding:0.55rem 0.7rem;border-radius:10px;border:1px solid var(--pm-border)">${escH(p.pollExplanation)}</div>` : ''}
+                ${hasVoted && pollExp ? `<div style="font-size:0.76rem;color:var(--pm-muted);background:var(--pm-bg);padding:0.55rem 0.7rem;border-radius:10px;border:1px solid var(--pm-border)">${escH(pollExp)}</div>` : ''}
               </div>
             `;
           })() : '';
@@ -9838,22 +9868,22 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
             <article class="pl-post-card">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;width:100%;min-width:0">
                 <button type="button" style="display:flex;align-items:center;gap:0.55rem;text-align:left;min-width:0;flex:1" data-open-prof="${escH(p.authorId)}">
-                  <span class="pl-avatar">${escH(initials(p.authorName))}</span>
+                  <span class="pl-avatar" style="${p.authorAvatarColor ? ('background:' + escH(p.authorAvatarColor)) : ''}">${p.authorAvatarUrl ? `<img src="${escH(p.authorAvatarUrl)}" alt="" />` : escH(initials(p.authorName))}</span>
                   <div style="min-width:0;flex:1">
                     <div style="display:flex;align-items:center;gap:0.3rem;white-space:nowrap;overflow:hidden">
                       <span style="font-weight:800;font-size:0.83rem;overflow:hidden;text-overflow:ellipsis">${escH(p.authorName)}</span>
                       ${p.isOfficial ? `<span class="pm-badge is-mastered" style="font-size:0.6rem;padding:1px 5px;flex-shrink:0">${iconSvg('badge-check')} Official</span>` : ''}
                     </div>
-                    <div style="font-size:0.68rem;color:var(--pm-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escH(relTime(p.createdAt))}${p.topic ? (' · ' + escH(p.topic)) : ''}</div>
+                    <div style="font-size:0.68rem;color:var(--pm-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escH(relTime(p.createdAt))}${(p.categoryTag || p.topic) ? (' · ' + escH(p.categoryTag || p.topic)) : ''}</div>
                   </div>
                 </button>
                 ${!isMe ? `
-                  <button type="button" class="pm-btn ${p.authorFollowed ? 'pm-btn-secondary' : 'pm-btn-primary'} pm-btn-sm" style="flex-shrink:0;padding:0.35rem 0.62rem;font-size:0.72rem" data-follow-id="${escH(p.authorId)}">
-                    ${p.authorFollowed ? 'Following' : 'Follow'}
+                  <button type="button" class="pm-btn ${(p.isFollowingAuthor || p.authorFollowed) ? 'pm-btn-secondary' : 'pm-btn-primary'} pm-btn-sm" style="flex-shrink:0;padding:0.35rem 0.62rem;font-size:0.72rem" data-follow-id="${escH(p.authorId)}">
+                    ${(p.isFollowingAuthor || p.authorFollowed) ? 'Following' : 'Follow'}
                   </button>
                 ` : ''}
               </div>
-              <div style="font-size:0.87rem;line-height:1.55;white-space:pre-wrap">${escH(p.body)}</div>
+              <div style="font-size:0.87rem;line-height:1.55;white-space:pre-wrap">${escH(p.content || p.body || '')}</div>
               ${p.postType === 'video' && p.videoUrl ? renderVideoEmbedHtml(p.videoUrl) : ''}
               ${pollHtml}
               <div class="pl-action-bar">
@@ -9928,13 +9958,27 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
           });
         });
         el.querySelector('#pl-comp-submit')?.addEventListener('click', async () => {
-          const body = (el.querySelector('#pl-comp-body')?.value || '').trim();
-          const topic = (el.querySelector('#pl-comp-topic')?.value || '').trim();
-          const payload = { postType: plV34.composerType, body, topic };
+          const content = (el.querySelector('#pl-comp-body')?.value || '').trim();
+          const categoryTag = (el.querySelector('#pl-comp-topic')?.value || '').trim() || '#General';
+          if (!content) {
+            if (typeof showToast === 'function') showToast('Please write something before publishing.');
+            return;
+          }
+          const payload = { postType: plV34.composerType, content, categoryTag };
           if (plV34.composerType === 'video') {
-            payload.videoUrl = (el.querySelector('#pl-comp-video')?.value || '').trim();
+            const vUrl = (el.querySelector('#pl-comp-video')?.value || '').trim();
+            if (!vUrl) {
+              if (typeof showToast === 'function') showToast('Please enter a YouTube or video URL.');
+              return;
+            }
+            payload.videoUrl = vUrl;
           } else if (plV34.composerType === 'poll') {
-            payload.pollOptions = Array.from(el.querySelectorAll('.pl-poll-in')).map((i) => i.value.trim()).filter(Boolean);
+            const opts = Array.from(el.querySelectorAll('.pl-poll-in')).map((i) => i.value.trim()).filter(Boolean);
+            if (opts.length < 2) {
+              if (typeof showToast === 'function') showToast('Add at least 2 poll options.');
+              return;
+            }
+            payload.pollOptions = opts;
             payload.pollExplanation = (el.querySelector('#pl-comp-exp')?.value || '').trim();
           }
           try {
@@ -9942,7 +9986,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
             plV34.composerOpen = false;
             if (typeof showToast === 'function') showToast('Published to Community');
             loadCommunityPosts();
-          } catch (e) { if (typeof showToast === 'function') showToast(e.message); }
+          } catch (e) { if (typeof showToast === 'function') showToast(e.message || 'Could not publish post'); }
         });
         el.querySelectorAll('[data-comm-f]').forEach((b) => {
           b.addEventListener('click', () => {
