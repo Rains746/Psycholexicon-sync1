@@ -1036,6 +1036,43 @@
       font-weight: 800;
       margin-right: 4px;
     }
+    .pm-ed-steps {
+      list-style: none;
+      margin: 0.75rem 0 1.05rem;
+      padding: 0.85rem 1rem;
+      background: var(--ed-surface, var(--pm-surface-2));
+      border: 1px solid var(--ed-border, var(--pm-border));
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.72rem;
+    }
+    .pm-ed-steps li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      line-height: 1.62;
+      color: var(--ed-text, var(--pm-reader-text));
+    }
+    .pm-ed-step-num {
+      flex: 0 0 auto;
+      width: 1.55rem;
+      height: 1.55rem;
+      margin-top: 0.12rem;
+      border-radius: 999px;
+      background: var(--ed-accent-soft, rgba(103, 54, 201, 0.14));
+      color: var(--ed-accent, var(--pm-accent));
+      font-family: var(--pm-font-sans);
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pm-ed-step-body {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
     .pm-ed-bullets {
       list-style: none !important;
       margin: 0.65rem 0 0.85rem !important;
@@ -3474,12 +3511,18 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         return `<ul class="pm-ed-bullets">${objs.map(o => `<li>${esc(o)}</li>`).join('')}</ul>`;
       }
 
-      // Pre-pass: split raw paragraphs, merge orphaned step numbers ("3" + "Evaluate...") & bare letters ("C)")
+      // Pre-pass: split raw paragraphs, detach glued trailing step digits ("...months. 1" + "Describe..."),
+      // merge orphaned step numbers ("2" + "Operationalize...") & bare letters ("C)"), and number implicit Step 1 before Step 2.
       const rawBlocks = text.split(/\n{2,}/).map(b => b.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean);
       const blocks = [];
       for (let i = 0; i < rawBlocks.length; i++) {
         const cur = rawBlocks[i];
-        if (/^\d{1,2}\.?$/.test(cur)) {
+        const gluedStepM = cur.match(/^([\s\S]*?[.!?]["'\)\]]?)\s+([1-9])\s*$/);
+        if (gluedStepM && i + 1 < rawBlocks.length && /^[A-Z]/.test(rawBlocks[i + 1])) {
+          blocks.push(gluedStepM[1].trim());
+          blocks.push(gluedStepM[2] + '. ' + rawBlocks[i + 1]);
+          i++;
+        } else if (/^\d{1,2}\.?$/.test(cur)) {
           if (i + 1 < rawBlocks.length) {
             blocks.push(cur.replace(/\.$/, '') + '. ' + rawBlocks[i + 1]);
             i++;
@@ -3491,6 +3534,17 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
           }
         } else {
           blocks.push(cur);
+        }
+      }
+      for (let i = 0; i < blocks.length - 1; i++) {
+        const cur = blocks[i];
+        const nxt = blocks[i + 1];
+        if (
+          /^[A-Z][^:\n]{2,88}:\s+/.test(cur) &&
+          !/^(?:\d+\.?\s|Case Context|Case Scenario|Critical Distinction|Critical Comparison)/i.test(cur) &&
+          /^2\.\s+[A-Z][^:\n]{2,88}:\s+/.test(nxt)
+        ) {
+          blocks[i] = '1. ' + cur;
         }
       }
 
@@ -3532,7 +3586,14 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
 
       const out = [];
       let bulletBuf = [];
+      let stepBuf = [];
+      const flushSteps = () => {
+        if (!stepBuf.length) return;
+        out.push(`<ol class="pm-ed-steps">${stepBuf.map(s => `<li><span class="pm-ed-step-num">${esc(s.num)}</span><div class="pm-ed-step-body"><span class="pm-ed-lead">${esc(s.title)}:</span> ${esc(s.body)}</div></li>`).join('')}</ol>`);
+        stepBuf = [];
+      };
       const flushBullets = () => {
+        flushSteps();
         if (!bulletBuf.length) return;
         out.push(`<ul class="pm-ed-bullets">${bulletBuf.map(b => `<li>${b}</li>`).join('')}</ul>`);
         bulletBuf = [];
@@ -3541,24 +3602,150 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       for (let i = 0; i < blocks.length; i++) {
         const blk = blocks[i];
 
-        // Structured Editorial Card converted from PDF table row (100% of text preserved)
+        // Structured Editorial Card run (with automatic recovery for off-by-1 column-shifted PDF table cards)
         if (blk.startsWith('@@CARD||')) {
           flushBullets();
-          const parts = blk.slice(8).split('||');
-          const cardTitle = parts[0] || '';
-          const fields = parts.slice(1).map((f) => {
-            const sep = f.indexOf(':: ');
-            if (sep > 0) {
-              return `<div style="margin-top:0.32rem;font-size:0.93em;line-height:1.58"><span class="pm-ed-lead">${esc(f.slice(0, sep))}:</span> ${esc(f.slice(sep + 3))}</div>`;
-            }
-            return `<div style="margin-top:0.32rem;font-size:0.93em;line-height:1.58">${esc(f)}</div>`;
-          }).join('');
-          out.push(`
+          const parseCard = (raw) => {
+            const parts = raw.slice(8).split('||');
+            const title = (parts[0] || '').trim();
+            const fields = parts.slice(1).map((f) => {
+              const sep = f.indexOf(':: ');
+              return sep > 0 ? [f.slice(0, sep).trim(), f.slice(sep + 3).trim()] : ['', f.trim()];
+            });
+            return { title, fields };
+          };
+          const renderCardHtml = (title, fields) => {
+            const fHtml = fields.map(([k, v]) =>
+              k ? `<div style="margin-top:0.32rem;font-size:0.93em;line-height:1.58"><span class="pm-ed-lead">${esc(k)}:</span> ${esc(v)}</div>`
+                : `<div style="margin-top:0.32rem;font-size:0.93em;line-height:1.58">${esc(v)}</div>`
+            ).join('');
+            return `
             <div class="pm-ed-subblock">
-              <div class="pm-ed-subblock-title">${esc(cardTitle)}</div>
-              ${fields}
-            </div>
-          `);
+              <div class="pm-ed-subblock-title">${esc(title)}</div>
+              ${fHtml}
+            </div>`;
+          };
+
+          const cardRun = [];
+          let k = i;
+          while (k < blocks.length && blocks[k].startsWith('@@CARD||')) {
+            cardRun.push(parseCard(blocks[k]));
+            k++;
+          }
+          i = k - 1;
+
+          const f0 = cardRun[0].fields;
+          const K = f0.length;
+          const endsSentence = (s) => /[.?!]["'”’)\]]?$/.test(String(s || '').trim());
+          const looksBodyLike = (s) => endsSentence(s) || String(s || '').length > 54 || String(s || '').trim().split(/\s+/).length >= 8;
+
+          // Case A: 3-column table squeezed into K=1 (2-slot) @@CARD|| rows:
+          // card[0].title = Col2Header, card[0].fields[0] = [Col1Header, Row1Title], card[1].title = Row1Col1 (sentence), ...
+          const isShiftedK1 = (
+            K === 1 &&
+            cardRun.length >= 2 &&
+            cardRun.every(c => c.fields.length === 1 && c.fields[0][0] === f0[0][0]) &&
+            !endsSentence(cardRun[0].title) &&
+            cardRun[0].title.length <= 72 &&
+            !endsSentence(cardRun[0].fields[0][1]) &&
+            cardRun[0].fields[0][1].length <= 68 &&
+            (endsSentence(cardRun[1].title) || cardRun[1].title.length > 52)
+          );
+          if (isShiftedK1) {
+            const trueHeaders = [f0[0][0], cardRun[0].title];
+            const stream = [cardRun[0].fields[0][1]];
+            for (let r = 1; r < cardRun.length; r++) {
+              stream.push(cardRun[r].title, cardRun[r].fields[0][1]);
+            }
+            const leftover = [];
+            let p = 0;
+            while (p + 3 <= stream.length) {
+              const rowTitle = stream[p];
+              if (/^(?:Critical Comparison|Critical Distinction|Case Context|Case Scenario):/i.test(rowTitle)) {
+                leftover.push(...stream.slice(p));
+                p = stream.length;
+                break;
+              }
+              out.push(renderCardHtml(rowTitle, [[trueHeaders[0], stream[p + 1]], [trueHeaders[1], stream[p + 2]]]));
+              p += 3;
+            }
+            if (p < stream.length) leftover.push(...stream.slice(p));
+            if (leftover.length) blocks.splice(i + 1, 0, ...leftover);
+            continue;
+          }
+
+          const lastHdr = K >= 2 ? f0[K - 1][0] : '';
+          const sameSchema = K >= 2 && cardRun.every(c => c.fields.length === K && c.fields[K - 1][0] === lastHdr);
+          const hasTrailingCallout = cardRun.some(c => c.fields.some(([, v]) => /^(?:Critical Comparison|Critical Distinction|Case Context|Case Scenario):/i.test(v)));
+          const isShiftedTermTable = K === 3 && f0[0][0] === 'Academic Meaning' && f0[1][0] === 'Concrete Example';
+          const isShifted = sameSchema && lastHdr && !endsSentence(lastHdr) && (
+            looksBodyLike(cardRun[0].title) ||
+            cardRun.some(c => endsSentence(c.title)) ||
+            hasTrailingCallout ||
+            isShiftedTermTable
+          );
+
+          if (isShifted) {
+            const baseHeaders = f0.slice(0, K - 1).map(([hdr]) => hdr);
+            const stream = [lastHdr];
+            for (const c of cardRun) {
+              stream.push(c.title);
+              for (const [, v] of c.fields) stream.push(v);
+            }
+            // Strip repeated PDF page-break headers embedded inside the stream (e.g. "Analytical Domain", baseHeaders[0])
+            const cleanStream = (stride) => {
+              const res = [];
+              for (let p = 0; p < stream.length; p++) {
+                if (p + 1 < stream.length && baseHeaders.length > 0 && stream[p + 1] === baseHeaders[0]) {
+                  p += stride - 1;
+                  continue;
+                }
+                res.push(stream[p]);
+              }
+              return res;
+            };
+            const scoreStride = (stride) => {
+              const arr = cleanStream(stride);
+              let bad = 0, rows = 0;
+              for (let p = 0; p + stride <= arr.length; p += stride) {
+                const rt = arr[p];
+                if (/^(?:Critical Comparison|Critical Distinction|Case Context|Case Scenario):/i.test(rt)) break;
+                rows++;
+                if (endsSentence(rt) && !/et al\.$/.test(rt)) bad += 2;
+                else if (rt.length > 68) bad += 1;
+              }
+              return { bad, rows, arr };
+            };
+            const sK = scoreStride(K);
+            const sK1 = scoreStride(K + 1);
+            const useK1 = sK1.rows >= 1 && (sK1.bad < sK.bad);
+            const trueCols = useK1 ? (K + 1) : K;
+            const trueHeaders = useK1 ? ['Key Mechanism', ...baseHeaders] : baseHeaders;
+            const cleaned = useK1 ? sK1.arr : sK.arr;
+
+            const leftover = [];
+            let p = 0;
+            while (p + trueCols <= cleaned.length) {
+              const rowTitle = cleaned[p];
+              // If rowTitle itself is a trailing Callout/Paragraph accidentally swallowed at the end, stop
+              if (/^(?:Critical Comparison|Critical Distinction|Case Context|Case Scenario):/i.test(rowTitle)) {
+                leftover.push(...cleaned.slice(p));
+                p = cleaned.length;
+                break;
+              }
+              const rowFields = trueHeaders.map((hdr, idx) => [hdr, cleaned[p + 1 + idx]]);
+              out.push(renderCardHtml(rowTitle, rowFields));
+              p += trueCols;
+            }
+            if (p < cleaned.length) leftover.push(...cleaned.slice(p));
+            if (leftover.length) {
+              blocks.splice(i + 1, 0, ...leftover);
+            }
+          } else {
+            for (const c of cardRun) {
+              out.push(renderCardHtml(c.title, c.fields));
+            }
+          }
           continue;
         }
 
@@ -3681,14 +3868,18 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         }
 
         // Numbered case step: "1. Step Title: body" or "1 Step Title: body"
-        const stepM = blk.match(/^(\d{1,2})\.?\s+([A-Z][^:.]{2,60}):\s+(.*)$/);
+        const stepM = blk.match(/^(\d{1,2})\.?\s+([A-Z][^:\n]{2,88}):\s+(.*)$/);
         if (stepM) {
-          bulletBuf.push(`<span class="pm-ed-lead">${esc(stepM[1] + '. ' + stepM[2] + ':')}</span> ${esc(stepM[3])}`);
+          if (bulletBuf.length) {
+            out.push(`<ul class="pm-ed-bullets">${bulletBuf.map(b => `<li>${b}</li>`).join('')}</ul>`);
+            bulletBuf = [];
+          }
+          stepBuf.push({ num: stepM[1], title: stepM[2].trim(), body: stepM[3].trim() });
           continue;
         }
 
-        // Critical Distinction / Critical Comparison callout
-        const critM = blk.match(/^(Critical Distinction|Critical Comparison|Case Context):\s*(.*)$/i);
+        // Critical Distinction / Critical Comparison / Case Context / Case Scenario callout
+        const critM = blk.match(/^(Critical Distinction|Critical Comparison|Case Context|Case Scenario):\s*(.*)$/i);
         if (critM) {
           flushBullets();
           out.push(`
