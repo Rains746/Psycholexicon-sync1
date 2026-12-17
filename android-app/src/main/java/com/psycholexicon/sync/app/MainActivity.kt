@@ -35,7 +35,6 @@ import com.psycholexicon.sync.engine.SyncResult
 import com.psycholexicon.sync.worker.PsycholexiconSyncWorker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import retrofit2.Retrofit
@@ -55,11 +54,14 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val KEY_OTA_VERSION = "ota_version"
-        private const val BUNDLED_ASSET_VERSION = "2026.12.17.10"
+        private const val BUNDLED_ASSET_VERSION = "2026.12.17.14"
         private const val OTA_MANIFEST_URL =
             "https://raw.githubusercontent.com/Rains746/Psycholexicon-sync1/main/ota/remote_content.json"
+        private const val KEY_CURRICULUM_VERSION = "ota_curriculum_version"
         private const val OTA_INDEX_URL =
             "https://raw.githubusercontent.com/Rains746/Psycholexicon-sync1/main/ota/index.html"
+        private const val OTA_CURRICULUM_URL =
+            "https://raw.githubusercontent.com/Rains746/Psycholexicon-sync1/main/ota/curriculum-bundle.js"
     }
 
     private lateinit var webView: WebView
@@ -73,6 +75,12 @@ class MainActivity : AppCompatActivity() {
     private var dndModifiedByApp = false
     private var secretTapCount = 0
     private var lastSecretTapMs = 0L
+    @Volatile
+    private var cachedSyncStatusJson: String = "{}"
+    @Volatile
+    private var cachedOfflineLessonsJson: String = "[]"
+    @Volatile
+    private var cachedOfflineQuestionsJson: String = "[]"
 
     private val prefs by lazy {
         getSharedPreferences("psycholexicon_sync_prefs", MODE_PRIVATE)
@@ -81,7 +89,19 @@ class MainActivity : AppCompatActivity() {
     private fun getServerUrl(): String =
         prefs.getString("server_url", "")?.trim().orEmpty()
 
-    private fun getOtaVersion(): String =
+        private fun isVersionOlder(a: String, b: String): Boolean {
+        val pa = a.trim().split(".").mapNotNull { it.toIntOrNull() }
+        val pb = b.trim().split(".").mapNotNull { it.toIntOrNull() }
+        val maxLen = maxOf(pa.size, pb.size)
+        for (i in 0 until maxLen) {
+            val va = pa.getOrElse(i) { 0 }
+            val vb = pb.getOrElse(i) { 0 }
+            if (va != vb) return va < vb
+        }
+        return false
+    }
+
+private fun getOtaVersion(): String =
         prefs.getString(KEY_OTA_VERSION, "bundled")?.trim().orEmpty().ifEmpty { "bundled" }
 
     private fun getDeviceIdSafe(): String = try {
@@ -97,15 +117,41 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun ensureOfflineLucideInOtaDir() {
-        try {
-            val target = File(getOtaDir(), "lucide.min.js")
-            if (target.exists() && target.length() > 10000L) return
-            assets.open("lucide.min.js").use { input ->
-                FileOutputStream(target).use { output ->
-                    input.copyTo(output)
+        val assetFiles = listOf("lucide.min.js", "curriculum-bundle.js", "cbt-quest-data.js")
+        for (name in assetFiles) {
+            try {
+                val target = File(getOtaDir(), name)
+                if (target.exists() && target.length() > 10000L) continue
+                assets.open(name).use { input ->
+                    FileOutputStream(target).use { output ->
+                        input.copyTo(output)
+                    }
                 }
-            }
-        } catch (_: Exception) {}
+            } catch (_: Exception) {}
+        }
+    }
+
+    private fun refreshSyncBridgeCache() {
+        lifecycleScope.launch(Dispatchers.IO) {
+            try {
+                val state = db.syncDao().getState()
+                val lessonItems = db.syncDao().getResourcesByType("lesson").map { it.payloadJson }
+                val questionItems = db.syncDao().getResourcesByType("question").map { it.payloadJson }
+                cachedOfflineLessonsJson = "[${lessonItems.joinToString(",")}]"
+                cachedOfflineQuestionsJson = "[${questionItems.joinToString(",")}]"
+                cachedSyncStatusJson = gson.toJson(
+                    mapOf(
+                        "otaVersion" to getOtaVersion(),
+                        "activeVersion" to state?.activeVersion,
+                        "lastSyncedAt" to (state?.lastSyncedAt ?: 0L),
+                        "lastStatus" to (state?.lastStatus ?: "idle"),
+                        "lessonsCount" to lessonItems.size,
+                        "questionsCount" to questionItems.size,
+                        "serverUrl" to getServerUrl()
+                    )
+                )
+            } catch (_: Exception) {}
+        }
     }
 
     private fun fetchUrlText(urlStr: String): String? {
@@ -162,6 +208,20 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 ensureOfflineLucideInOtaDir()
+        refreshSyncBridgeCache()
+                val remoteCurrVer = json.optString("curriculum_version", "").trim()
+                val localCurrVer = prefs.getString(KEY_CURRICULUM_VERSION, "") ?: ""
+                val currFile = File(getOtaDir(), "curriculum-bundle.js")
+                if (remoteCurrVer.isNotEmpty() && (remoteCurrVer != localCurrVer || !currFile.exists() || currFile.length() < 100000L)) {
+                    val currJs = fetchUrlText("$OTA_CURRICULUM_URL?v=$remoteCurrVer")
+                    if (currJs != null && currJs.length > 100000 && currJs.contains("__PL_CURRICULUM_GZ_B64")) {
+                        val currTmp = File(getOtaDir(), "curriculum-bundle.js.tmp")
+                        currTmp.writeText(currJs, StandardCharsets.UTF_8)
+                        if (currTmp.renameTo(currFile)) {
+                            prefs.edit().putString(KEY_CURRICULUM_VERSION, remoteCurrVer).apply()
+                        }
+                    }
+                }
                 val tmp = File(getOtaDir(), "index.html.tmp")
                 tmp.writeText(html, StandardCharsets.UTF_8)
                 if (tmp.renameTo(otaIndex)) {
@@ -171,7 +231,17 @@ class MainActivity : AppCompatActivity() {
                             Toast.makeText(this@MainActivity, "Updated via OTA to v$remoteVersion", Toast.LENGTH_LONG).show()
                         }
                         if (::webView.isInitialized && !sprintLocked) {
-                            webView.loadUrl("file://${otaIndex.absolutePath}")
+                            if (showToast) {
+                                webView.loadUrl("file://${otaIndex.absolutePath}")
+                            } else {
+                                webView.evaluateJavascript("(function(){return window.__PM_IS_SAFE_FOR_OTA_RELOAD ? window.__PM_IS_SAFE_FOR_OTA_RELOAD() : false;})()") { res ->
+                                    if (res == "true") {
+                                        webView.loadUrl("file://${otaIndex.absolutePath}")
+                                    } else {
+                                        Toast.makeText(this@MainActivity, "Update v$remoteVersion ready — applies on next launch", Toast.LENGTH_SHORT).show()
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -358,33 +428,21 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
-        fun getSyncStatusJson(): String = runBlocking(Dispatchers.IO) {
-            val state = db.syncDao().getState()
-            val lessons = db.syncDao().getResourcesByType("lesson").size
-            val questions = db.syncDao().getResourcesByType("question").size
-            gson.toJson(
-                mapOf(
-                    "otaVersion" to getOtaVersion(),
-                    "activeVersion" to state?.activeVersion,
-                    "lastSyncedAt" to (state?.lastSyncedAt ?: 0L),
-                    "lastStatus" to (state?.lastStatus ?: "idle"),
-                    "lessonsCount" to lessons,
-                    "questionsCount" to questions,
-                    "serverUrl" to getServerUrl()
-                )
-            )
+        fun getSyncStatusJson(): String {
+            refreshSyncBridgeCache()
+            return cachedSyncStatusJson
         }
 
         @JavascriptInterface
-        fun getOfflineLessonsJson(): String = runBlocking(Dispatchers.IO) {
-            val items = db.syncDao().getResourcesByType("lesson").map { it.payloadJson }
-            "[${items.joinToString(",")}]"
+        fun getOfflineLessonsJson(): String {
+            refreshSyncBridgeCache()
+            return cachedOfflineLessonsJson
         }
 
         @JavascriptInterface
-        fun getOfflineQuestionsJson(): String = runBlocking(Dispatchers.IO) {
-            val items = db.syncDao().getResourcesByType("question").map { it.payloadJson }
-            "[${items.joinToString(",")}]"
+        fun getOfflineQuestionsJson(): String {
+            refreshSyncBridgeCache()
+            return cachedOfflineQuestionsJson
         }
 
         @JavascriptInterface
@@ -458,7 +516,7 @@ class MainActivity : AppCompatActivity() {
 
         val otaIndex = File(getOtaDir(), "index.html")
         val savedOtaVer = prefs.getString(KEY_OTA_VERSION, "") ?: ""
-        if (otaIndex.exists() && savedOtaVer < BUNDLED_ASSET_VERSION) {
+        if (otaIndex.exists() && isVersionOlder(savedOtaVer, BUNDLED_ASSET_VERSION)) {
             otaIndex.delete()
             prefs.edit().putString(KEY_OTA_VERSION, BUNDLED_ASSET_VERSION).apply()
         }
