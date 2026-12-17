@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0D0A1B" />
+  <meta name="theme-color" content="#F7F1E3" />
   <script>
-    (function(){try{var t=localStorage.getItem('pl_v2_theme_mode')||'system';var s=t==='sepia';var d=!s&&(t==='dark'||(t==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches));document.documentElement.classList.toggle('dark-theme',d);document.documentElement.classList.toggle('dark',d);document.documentElement.classList.toggle('sepia-theme',s);document.documentElement.style.backgroundColor=s?'#F7F1E3':(d?'#0D0A1B':'#F5F2FC');}catch(_){}})();
+    (function(){try{var t=localStorage.getItem('pl_v2_theme_mode')||'sepia';var s=t==='sepia';var d=!s&&(t==='dark'||(t==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches));document.documentElement.classList.toggle('dark-theme',d);document.documentElement.classList.toggle('dark',d);document.documentElement.classList.toggle('sepia-theme',s);document.documentElement.style.backgroundColor=s?'#F7F1E3':(d?'#0D0A1B':'#F5F2FC');}catch(_){}})();
   </script>
 
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -98,19 +98,19 @@
     html.sepia-theme {
       --pm-bg: #F7F1E3;
       --pm-surface: #EFE7D4;
-      --pm-surface-2: #E6DBC2;
-      --pm-surface-3: #DDD0B2;
-      --pm-border: rgba(74, 52, 26, 0.14);
-      --pm-text: #2D2216;
-      --pm-muted: #6E5840;
-      --pm-accent: #8C4A1C;
-      --pm-accent-2: #6B3611;
-      --pm-neon: #8C4A1C;
-      --pm-gold: #B45309;
+      --pm-surface-2: #E5D9BF;
+      --pm-surface-3: #DACAB0;
+      --pm-border: rgba(92, 45, 20, 0.16);
+      --pm-text: #2C1E12;
+      --pm-muted: #6E543C;
+      --pm-accent: #7A3E1D;
+      --pm-accent-2: #5C2D14;
+      --pm-neon: #7A3E1D;
+      --pm-gold: #9A4E1A;
       --pm-success: #2F6F4E;
-      --pm-danger: #B91C1C;
-      --pm-nav-bg: rgba(239, 231, 212, 0.96);
-      --pm-grad: linear-gradient(135deg, #8C4A1C 0%, #6B3611 100%);
+      --pm-danger: #B42318;
+      --pm-nav-bg: rgba(239, 231, 212, 0.97);
+      --pm-grad: linear-gradient(135deg, #7A3E1D 0%, #5C2D14 100%);
       --pm-shadow: 0 2px 10px rgba(74, 52, 26, 0.08);
       --pm-overlay: rgba(45, 34, 22, 0.56);
       --pm-reader-bg: #F7F1E3;
@@ -203,12 +203,117 @@
       flex: 1; overflow-y: auto; padding: 0.85rem 0.9rem 1.8rem;
       max-width: 720px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 0.75rem;
     }
-    .pl-chip-row { display: flex; gap: 0.4rem; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
-    .pl-chip-row::-webkit-scrollbar { display: none; }
+    .pm-bottom-nav.pl-social-nav { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+    .pm-nav-btn.pl-post-cta .pm-nav-ico {
+      width: 34px; height: 26px; border-radius: 9px; background: var(--pm-grad); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .pm-nav-btn { position: relative; }
+    .pl-nav-badge {
+      position: absolute; top: 3px; right: calc(50% - 19px); min-width: 15px; height: 15px;
+      padding: 0 4px; border-radius: 999px; background: var(--pm-danger); color: #fff;
+      font-size: 9px; font-weight: 800; line-height: 15px; text-align: center;
+    }
+    .pl-chip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.38rem; width: 100%; }
     .pl-chip {
-      padding: 0.42rem 0.78rem; border-radius: 999px; border: 1px solid var(--pm-border);
-      background: var(--pm-surface); color: var(--pm-muted); font-size: 0.76rem; font-weight: 700;
-      display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; flex-shrink: 0;
+      padding: 0.38rem 0.74rem; border-radius: 999px; border: 1px solid var(--pm-border);
+      background: var(--pm-surface); color: var(--pm-muted); font-size: 0.73rem; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.28rem; white-space: nowrap;
+    }
+    .pl-notif-perm-bd {
+      position: fixed; inset: 0; z-index: 1350; background: var(--pm-overlay);
+      display: flex; align-items: center; justify-content: center; padding: 1rem;
+      backdrop-filter: blur(3px);
+    }
+    /* ── v39 Sepia Banners & Brown Icons ── */
+    html.sepia-theme .pm-lux-continue,
+    html.sepia-theme .pm-lux-overview,
+    html.sepia-theme .pm-hero,
+    html.sepia-theme .pl-home-strip {
+      background: linear-gradient(135deg, #EFE7D4 0%, #E6D8BC 100%) !important;
+      border-color: rgba(92, 45, 20, 0.18) !important;
+    }
+    html.sepia-theme .pm-logo-badge {
+      background: linear-gradient(135deg, #7A3E1D 0%, #5C2D14 100%) !important;
+      color: #FDF8EE !important;
+    }
+    html.sepia-theme .pm-ico,
+    html.sepia-theme .pm-ico-lg,
+    html.sepia-theme .pl-home-qa-ico,
+    html.sepia-theme .pl-drawer-ico,
+    html.sepia-theme .pl-drw-ico-clean {
+      color: #7A3E1D;
+    }
+    html.sepia-theme .pm-btn-primary .pm-ico,
+    html.sepia-theme .pm-nav-btn.pl-post-cta .pm-ico,
+    html.sepia-theme .pl-avatar {
+      color: #FDF8EE !important;
+    }
+    html.sepia-theme .pm-nav-btn { color: #7C624A; }
+    html.sepia-theme .pm-nav-btn.active { color: #5C2D14; background: #E5D9BF; }
+    html.sepia-theme .pm-nav-btn.active .pm-ico-lg { color: #5C2D14; }
+    html.sepia-theme .pm-icon-btn,
+    html.sepia-theme .pl-menu-circle-btn {
+      background: #E5D9BF; border-color: rgba(92, 45, 20, 0.18); color: #5C2D14;
+    }
+    html.sepia-theme .pl-auth-hero img,
+    html.sepia-theme .pm-banner-img {
+      filter: sepia(0.55) saturate(0.92) brightness(0.95);
+    }
+
+    /* ── v39 Left-Aligned Bottom Bar (Profile Removed from Bottom Bar) ── */
+    .pm-bottom-nav,
+    .pm-bottom-nav.pl-social-nav {
+      display: flex !important;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 0.4rem;
+      padding: 0.42rem 0.85rem calc(0.5rem + env(safe-area-inset-bottom, 0px)) !important;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .pm-bottom-nav::-webkit-scrollbar { display: none; }
+    .pm-nav-btn {
+      flex-direction: row !important;
+      justify-content: flex-start !important;
+      gap: 0.38rem !important;
+      min-height: 38px !important;
+      padding: 0.45rem 0.78rem !important;
+      border-radius: 12px !important;
+      font-size: 0.78rem !important;
+      font-weight: 800 !important;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .pm-nav-btn.active { background: var(--pm-surface-2); color: var(--pm-accent-2); }
+    .pm-nav-btn.pl-post-cta { background: var(--pm-grad) !important; color: #fff !important; }
+    .pm-nav-btn.pl-post-cta .pm-nav-ico { width: auto !important; height: auto !important; background: none !important; color: #fff !important; }
+    .pl-nav-badge { position: static !important; margin-left: 2px; }
+
+    /* ── v39 Clean Bold Flat Right-Side Drawer (No Pill Boxes) ── */
+    .pl-drawer-scroll { gap: 0.1rem !important; padding: 0.55rem 0.85rem 1.4rem !important; }
+    .pl-drawer-sec {
+      font-size: 0.72rem !important; font-weight: 800 !important; letter-spacing: 0.04em !important;
+      text-transform: none !important; padding: 0.78rem 0.25rem 0.28rem !important;
+      margin-top: 0.2rem; border-top: 1px solid var(--pm-border);
+    }
+    .pl-drawer-row {
+      background: transparent !important; border: none !important; border-radius: 10px !important;
+      padding: 0.66rem 0.35rem !important;
+    }
+    .pl-drawer-row:hover { background: var(--pm-surface-2) !important; }
+    .pl-drawer-ico {
+      width: 24px !important; height: 24px !important; background: transparent !important;
+      border-radius: 0 !important; color: var(--pm-accent) !important;
+    }
+    .pl-drawer-label { font-size: 0.93rem !important; font-weight: 800 !important; letter-spacing: -0.01em; }
+    .pl-drawer-sub { font-size: 0.7rem !important; }
+
+    .pl-notif-perm-card {
+      width: 100%; max-width: 330px; background: var(--pm-surface); color: var(--pm-text);
+      border: 1px solid var(--pm-border); border-radius: 20px; padding: 1.2rem;
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.65rem;
+      box-shadow: 0 18px 48px rgba(0,0,0,0.42);
     }
     .pl-chip.active { background: var(--pm-accent); color: #fff; border-color: var(--pm-accent); }
     .pl-post-card {
@@ -576,7 +681,7 @@
       position: relative; flex-shrink: 0; width: 100%; z-index: 30;
       background: var(--pm-nav-bg); backdrop-filter: blur(12px);
       border-top: 1px solid var(--pm-border);
-      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
       padding: 0.32rem 0.25rem calc(0.38rem + env(safe-area-inset-bottom, 0px));
       pointer-events: auto;
     }
@@ -2358,7 +2463,7 @@
       padding: 10px 12px; font-size: 12.2px; font-weight: 600; color: var(--pl-a-text);
       display: flex; align-items: center; gap: 8px; word-break: break-all;
     }
-    .pl-a-otp-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; width: 100%; }
+    .pl-a-otp-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; width: 100%; }
     .pl-a-otp-box {
       width: 100%; min-width: 0; height: 48px; padding: 0; box-sizing: border-box;
       border-radius: 10px; border: 1.4px solid var(--pl-a-input-bd);
@@ -2642,7 +2747,7 @@
         const m = localStorage.getItem(K.THEME);
         if (m === 'light' || m === 'sepia' || m === 'dark' || m === 'system') return m;
       } catch (_) {}
-      return 'system';
+      return 'sepia';
     }
 
     function resolveIsDark(mode) {
@@ -4802,12 +4907,10 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
             </div>
           </header>
           <main id="pm-body" class="pm-body"></main>
-          <nav class="pm-bottom-nav" aria-label="Main Navigation">
+          <nav id="pm-bottom-nav" class="pm-bottom-nav" aria-label="Main Navigation">
             <button type="button" class="pm-nav-btn active" data-pm-tab="home"><span class="pm-nav-ico"><i data-lucide="home" class="pm-ico-lg"></i></span><span>Home</span></button>
             <button type="button" class="pm-nav-btn" data-pm-tab="read"><span class="pm-nav-ico"><i data-lucide="book-open" class="pm-ico-lg"></i></span><span>Read</span></button>
-            <button type="button" class="pm-nav-btn" data-pm-tab="play"><span class="pm-nav-ico"><i data-lucide="brain-circuit" class="pm-ico-lg"></i></span><span>Play</span></button>
-            <button type="button" class="pm-nav-btn" data-pm-tab="arena"><span class="pm-nav-ico"><i data-lucide="swords" class="pm-ico-lg"></i></span><span>Arena</span></button>
-            <button type="button" class="pm-nav-btn" data-pm-tab="profile"><span class="pm-nav-ico"><i data-lucide="user" class="pm-ico-lg"></i></span><span>Profile</span></button>
+            <button type="button" class="pm-nav-btn" data-pm-tab="social"><span class="pm-nav-ico"><i data-lucide="users" class="pm-ico-lg"></i></span><span>Social</span></button>
           </nav>
         `;
         document.body.appendChild(root);
@@ -4873,9 +4976,13 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       offBtn.innerHTML = ico(isOffline ? 'wifi-off' : 'wifi');
       offBtn.title = isOffline ? 'Offline Mode (Click to Go Online)' : 'Online Mode (Click to Test Offline)';
 
-      document.querySelectorAll('.pm-nav-btn').forEach((b) => {
-        b.classList.toggle('active', b.getAttribute('data-pm-tab') === appState.tab);
-      });
+      if (window.syncPlBottomNav) {
+        window.syncPlBottomNav();
+      } else {
+        document.querySelectorAll('.pm-nav-btn').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-pm-tab') === appState.tab);
+        });
+      }
 
       const body = document.getElementById('pm-body');
       const curReaderKey = (appState.tab === 'read' && appState.subView === 'reader') ? getPartId(appState.catId, appState.unitIdx, appState.partIdx) : null;
@@ -4892,6 +4999,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         else if (appState.subView === 'goals') renderLearningGoals(body);
         else if (appState.tab === 'home') renderHome(body);
         else if (appState.tab === 'read') renderRead(body);
+        else if (appState.tab === 'social') { if (window.renderPlSocialTab) window.renderPlSocialTab(body); }
         else if (appState.tab === 'play') renderPlay(body);
         else if (appState.tab === 'arena') renderArena(body);
         else if (appState.tab === 'profile') renderProfile(body);
@@ -7600,6 +7708,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
               </div>
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end">
                 <span class="pm-xp-pill">${ico("zap")} ${st.xp || 0} XP</span>
+                <button type="button" class="pm-btn pm-btn-secondary" style="padding:5px 10px;font-size:0.72rem" id="pl-edit-social-prof-btn">Edit Profile</button>
                 <button type="button" class="pm-btn pm-btn-outline" style="padding:5px 10px;font-size:0.72rem" id="pl-profile-auth-btn">Account</button>
               </div>
             </div>
@@ -7665,6 +7774,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
           render();
         });
       });
+      document.getElementById('pl-edit-social-prof-btn')?.addEventListener('click', () => { if (window.openPlProfileSetup) window.openPlProfileSetup(); });
       document.getElementById('pm-prof-adm')?.addEventListener('click', () => { openAdminKeyGate(); });
       document.getElementById('pm-prof-pay').addEventListener('click', () => { appState.subView = 'paywall'; render(); });
       document.getElementById('pm-copy-receipt')?.addEventListener('click', () => {
@@ -9056,6 +9166,50 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
               ${iconSvg('chevron-right')}
             </div>
 
+            <div class="pl-drawer-sec">Account</div>
+            <button type="button" class="pl-drawer-row" data-drw-tool="profile">
+              <div class="pl-drawer-row-l">
+                <span class="pl-drawer-ico">${iconSvg('user')}</span>
+                <div style="min-width:0">
+                  <div class="pl-drawer-label">Profile</div>
+                  <div class="pl-drawer-sub">Mastery stats, themes &amp; plan</div>
+                </div>
+              </div>
+              ${iconSvg('chevron-right')}
+            </button>
+            <button type="button" class="pl-drawer-row" data-drw-act="edit_profile">
+              <div class="pl-drawer-row-l">
+                <span class="pl-drawer-ico">${iconSvg('user-pen')}</span>
+                <div style="min-width:0">
+                  <div class="pl-drawer-label">Create / Edit Profile</div>
+                  <div class="pl-drawer-sub">Display name, @handle, bio &amp; avatar</div>
+                </div>
+              </div>
+              ${iconSvg('chevron-right')}
+            </button>
+
+            <div class="pl-drawer-sec">Practice &amp; Gaming</div>
+            <button type="button" class="pl-drawer-row" data-drw-tool="play">
+              <div class="pl-drawer-row-l">
+                <span class="pl-drawer-ico">${iconSvg('brain-circuit')}</span>
+                <div style="min-width:0">
+                  <div class="pl-drawer-label">Play</div>
+                  <div class="pl-drawer-sub">Quizzes, active recall &amp; challenges</div>
+                </div>
+              </div>
+              ${iconSvg('chevron-right')}
+            </button>
+            <button type="button" class="pl-drawer-row" data-drw-tool="arena">
+              <div class="pl-drawer-row-l">
+                <span class="pl-drawer-ico">${iconSvg('swords')}</span>
+                <div style="min-width:0">
+                  <div class="pl-drawer-label">Arena</div>
+                  <div class="pl-drawer-sub">Focus sprints, DND lock &amp; revision</div>
+                </div>
+              </div>
+              ${iconSvg('chevron-right')}
+            </button>
+
             <div class="pl-drawer-sec">Curriculum &amp; Study</div>
             <button type="button" class="pl-drawer-row" data-drw-push="categories">
               <div class="pl-drawer-row-l">
@@ -9290,6 +9444,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
             else if (act === 'inbox') openPlInbox();
             else if (act === 'notifications') openPlNotifications();
             else if (act === 'support') openPlSupport();
+            else if (act === 'edit_profile') openPlProfileSetup();
           });
         });
         panel.querySelectorAll('[data-drw-cat]').forEach((b) => {
@@ -9481,16 +9636,20 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
          3. REAL SOCIAL / COMMUNITY FEED (TEXT, VIDEOS, MCQ POLLS, PROFILES)
          ==================================================================== */
       function openPlCommunity() {
-        let el = document.getElementById('pl-community-overlay');
-        if (!el) {
-          el = document.createElement('div');
-          el.id = 'pl-community-overlay';
-          el.className = 'pl-overlay-screen';
-          document.body.appendChild(el);
+        document.getElementById('pl-community-overlay')?.remove();
+        if (typeof appState !== 'undefined') {
+          appState.tab = 'social';
+          appState.subView = 'main';
+          if (typeof render === 'function') render();
         }
-        renderCommunityOverlay(true);
-        loadCommunityPosts();
       }
+
+      window.renderPlSocialTab = function(body) {
+        if (!body) return;
+        body.innerHTML = '<div id="pl-social-tab-host" class="pm-screen" style="gap:0.75rem;padding-bottom:1.5rem"></div>';
+        renderCommunityInto(document.getElementById('pl-social-tab-host'), true, null, true);
+        loadCommunityPosts();
+      };
 
       async function loadCommunityPosts() {
         try {
@@ -9504,14 +9663,22 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       }
 
       function renderCommunityOverlay(loading, errMsg) {
+        const tabHost = document.getElementById('pl-social-tab-host');
+        if (tabHost) {
+          renderCommunityInto(tabHost, loading, errMsg, true);
+          return;
+        }
         const el = document.getElementById('pl-community-overlay');
+        if (el) renderCommunityInto(el, loading, errMsg, false);
+      }
+
+      function renderCommunityInto(el, loading, errMsg, isInlineTab) {
         if (!el) return;
         const filters = [
-          { id: 'all', label: 'All', ic: 'sparkles' },
-          { id: 'text', label: 'Posts', ic: 'file-text' },
-          { id: 'video', label: 'Videos', ic: 'video' },
-          { id: 'poll', label: 'MCQ Polls', ic: 'bar-chart-2' },
-          { id: 'following', label: 'Following', ic: 'users' },
+          { id: 'all', label: 'All' },
+          { id: 'video', label: 'Videos' },
+          { id: 'poll', label: 'Polls' },
+          { id: 'following', label: 'Following' },
         ];
         const sess = getSession();
 
@@ -9590,19 +9757,19 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
 
           return `
             <article class="pl-post-card">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem">
-                <button type="button" style="display:flex;align-items:center;gap:0.6rem;text-align:left;min-width:0" data-open-prof="${escH(p.authorId)}">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;width:100%;min-width:0">
+                <button type="button" style="display:flex;align-items:center;gap:0.55rem;text-align:left;min-width:0;flex:1" data-open-prof="${escH(p.authorId)}">
                   <span class="pl-avatar">${escH(initials(p.authorName))}</span>
-                  <div style="min-width:0">
-                    <div style="display:flex;align-items:center;gap:0.35rem;flex-wrap:wrap">
-                      <span style="font-weight:800;font-size:0.85rem">${escH(p.authorName)}</span>
-                      ${p.isOfficial ? `<span class="pm-badge is-mastered" style="font-size:0.64rem;padding:1px 6px">${iconSvg('badge-check')} Official</span>` : ''}
+                  <div style="min-width:0;flex:1">
+                    <div style="display:flex;align-items:center;gap:0.3rem;white-space:nowrap;overflow:hidden">
+                      <span style="font-weight:800;font-size:0.83rem;overflow:hidden;text-overflow:ellipsis">${escH(p.authorName)}</span>
+                      ${p.isOfficial ? `<span class="pm-badge is-mastered" style="font-size:0.6rem;padding:1px 5px;flex-shrink:0">${iconSvg('badge-check')} Official</span>` : ''}
                     </div>
-                    <div style="font-size:0.7rem;color:var(--pm-muted)">${escH(relTime(p.createdAt))}${p.topic ? (' · ' + escH(p.topic)) : ''}</div>
+                    <div style="font-size:0.68rem;color:var(--pm-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escH(relTime(p.createdAt))}${p.topic ? (' · ' + escH(p.topic)) : ''}</div>
                   </div>
                 </button>
                 ${!isMe ? `
-                  <button type="button" class="pm-btn ${p.authorFollowed ? 'pm-btn-secondary' : 'pm-btn-primary'} pm-btn-sm" data-follow-id="${escH(p.authorId)}">
+                  <button type="button" class="pm-btn ${p.authorFollowed ? 'pm-btn-secondary' : 'pm-btn-primary'} pm-btn-sm" style="flex-shrink:0;padding:0.35rem 0.62rem;font-size:0.72rem" data-follow-id="${escH(p.authorId)}">
                     ${p.authorFollowed ? 'Following' : 'Follow'}
                   </button>
                 ` : ''}
@@ -9621,7 +9788,18 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
           `;
         }).join('');
 
-        el.innerHTML = `
+        el.innerHTML = (isInlineTab ? `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;padding:0.15rem 0.1rem">
+            <div>
+              <div style="font-weight:800;font-size:1.05rem">Community &amp; Videos</div>
+              <div style="font-size:0.72rem;color:var(--pm-muted)">Posts, study videos &amp; MCQ polls</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.45rem">
+              <button type="button" class="pm-btn pm-btn-secondary pm-btn-sm" id="pl-comm-inbox-btn">${iconSvg('mail')} Inbox${plV34.requestThreads > 0 ? (' (' + plV34.requestThreads + ')') : ''}</button>
+              <button type="button" class="pm-btn pm-btn-primary pm-btn-sm" id="pl-comm-new">${iconSvg('plus')} Post</button>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:0.75rem">` : `
           <div class="pl-overlay-bar">
             <div style="display:flex;align-items:center;gap:0.55rem">
               <button type="button" class="pm-icon-btn" id="pl-comm-close">${iconSvg('arrow-left')}</button>
@@ -9630,11 +9808,14 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
                 <div style="font-size:0.7rem;color:var(--pm-muted)">Real learner posts, videos &amp; MCQ polls</div>
               </div>
             </div>
-            <button type="button" class="pm-btn pm-btn-primary pm-btn-sm" id="pl-comm-new">${iconSvg('plus')} Post</button>
+            <div style="display:flex;align-items:center;gap:0.4rem">
+              <button type="button" class="pm-btn pm-btn-secondary pm-btn-sm" id="pl-comm-inbox-btn">${iconSvg('mail')} Inbox</button>
+              <button type="button" class="pm-btn pm-btn-primary pm-btn-sm" id="pl-comm-new">${iconSvg('plus')} Post</button>
+            </div>
           </div>
-          <div class="pl-overlay-body">
+          <div class="pl-overlay-body">`) + `
             <div class="pl-chip-row">
-              ${filters.map((f) => `<button type="button" class="pl-chip ${plV34.postFilter === f.id ? 'active' : ''}" data-comm-f="${f.id}">${iconSvg(f.ic)} ${f.label}</button>`).join('')}
+              ${filters.map((f) => `<button type="button" class="pl-chip ${plV34.postFilter === f.id ? 'active' : ''}" data-comm-f="${f.id}">${f.label}</button>`).join('')}
             </div>
             ${composerHtml}
             ${errMsg ? `<div class="pl-empty-box"><div style="color:var(--pm-danger);font-weight:700;font-size:0.84rem">${escH(errMsg)}</div></div>` : ''}
@@ -9652,6 +9833,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         paintIcons();
 
         el.querySelector('#pl-comm-close')?.addEventListener('click', () => el.remove());
+        el.querySelector('#pl-comm-inbox-btn')?.addEventListener('click', () => openPlInbox());
         const openComp = () => {
           if (!requireSignIn('create a post')) return;
           plV34.composerOpen = !plV34.composerOpen;
@@ -10194,6 +10376,10 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
 
       /* ── Hardware Back Handler & Public Hooks ── */
       window.handlePlV34Back = function() {
+        const np = document.getElementById('pl-notif-perm-bd');
+        if (np) { np.remove(); return true; }
+        const ps = document.getElementById('pl-prof-setup-overlay');
+        if (ps) { ps.remove(); return true; }
         const pm = document.getElementById('pl-profile-modal');
         if (pm) { pm.remove(); return true; }
         const sup = document.getElementById('pl-support-overlay');
@@ -10230,6 +10416,258 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       window.openPlCommunity = openPlCommunity;
       window.openPlInbox = openPlInbox;
       window.openPlSupport = openPlSupport;
+
+
+      /* ── Dynamic Bottom Navigation Bar (4-tab Study Mode <-> 5-tab Social Mode) ── */
+      plV34.socialSub = 'feed'; // 'feed' | 'videos' | 'compose' | 'inbox'
+      plV34.myProfile = null;
+      plV34.checkedProfileOnce = false;
+
+      window.syncPlBottomNav = function() {
+        const nav = document.getElementById('pm-bottom-nav') || document.querySelector('.pm-bottom-nav');
+        if (!nav) return;
+        const inSocial = typeof appState !== 'undefined' && appState.tab === 'social';
+        nav.classList.toggle('pl-social-nav', inSocial);
+
+        if (!inSocial) {
+          nav.innerHTML = `
+            <button type="button" class="pm-nav-btn ${appState.tab === 'home' ? 'active' : ''}" data-pm-tab="home"><span class="pm-nav-ico">${iconSvg('home', 'pm-ico-lg')}</span><span>Home</span></button>
+            <button type="button" class="pm-nav-btn ${appState.tab === 'read' ? 'active' : ''}" data-pm-tab="read"><span class="pm-nav-ico">${iconSvg('book-open', 'pm-ico-lg')}</span><span>Read</span></button>
+            <button type="button" class="pm-nav-btn" data-pm-tab="social"><span class="pm-nav-ico">${iconSvg('users', 'pm-ico-lg')}</span><span>Social</span></button>
+          `;
+          nav.querySelectorAll('[data-pm-tab]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              if (appState.studyLocked) { promptUnlockStudyLock(); return; }
+              const nextTab = btn.getAttribute('data-pm-tab');
+              appState.tab = nextTab;
+              appState.subView = 'main';
+              if (nextTab === 'social') {
+                plV34.socialSub = 'feed';
+                plV34.postFilter = 'all';
+                plV34.composerOpen = false;
+                maybePromptProfileSetup();
+              }
+              render();
+            });
+          });
+        } else {
+          const reqBadge = plV34.requestThreads > 0 ? `<span class="pl-nav-badge">${plV34.requestThreads}</span>` : '';
+          nav.innerHTML = `
+            <button type="button" class="pm-nav-btn" data-soc-nav="study"><span class="pm-nav-ico">${iconSvg('arrow-left-circle', 'pm-ico-lg')}</span><span>Study</span></button>
+            <button type="button" class="pm-nav-btn ${plV34.socialSub === 'feed' ? 'active' : ''}" data-soc-nav="feed"><span class="pm-nav-ico">${iconSvg('newspaper', 'pm-ico-lg')}</span><span>Feed</span></button>
+            <button type="button" class="pm-nav-btn pl-post-cta ${plV34.socialSub === 'compose' ? 'active' : ''}" data-soc-nav="compose"><span class="pm-nav-ico">${iconSvg('plus', 'pm-ico')}</span><span>Post</span></button>
+            <button type="button" class="pm-nav-btn ${plV34.socialSub === 'videos' ? 'active' : ''}" data-soc-nav="videos"><span class="pm-nav-ico">${iconSvg('clapperboard', 'pm-ico-lg')}</span><span>Videos</span></button>
+            <button type="button" class="pm-nav-btn ${plV34.socialSub === 'inbox' ? 'active' : ''}" data-soc-nav="inbox"><span class="pm-nav-ico">${iconSvg('mail', 'pm-ico-lg')}</span><span>Inbox</span>${reqBadge}</button>
+          `;
+          nav.querySelectorAll('[data-soc-nav]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const s = btn.getAttribute('data-soc-nav');
+              if (s === 'study') {
+                document.getElementById('pl-inbox-overlay')?.remove();
+                appState.tab = 'home';
+                appState.subView = 'main';
+                render();
+                return;
+              }
+              if (s === 'inbox') {
+                plV34.socialSub = 'inbox';
+                window.syncPlBottomNav();
+                openPlInbox();
+                return;
+              }
+              document.getElementById('pl-inbox-overlay')?.remove();
+              if (s === 'compose') {
+                if (!requireSignIn('create a post')) return;
+                plV34.socialSub = 'compose';
+                plV34.composerOpen = true;
+                window.syncPlBottomNav();
+                renderCommunityOverlay(false);
+                return;
+              }
+              plV34.socialSub = s;
+              plV34.composerOpen = false;
+              plV34.postFilter = s === 'videos' ? 'video' : 'all';
+              window.syncPlBottomNav();
+              renderCommunityOverlay(true);
+              loadCommunityPosts();
+            });
+          });
+        }
+        paintIcons();
+      };
+
+      /* ── Real Create / Edit Social Profile (PostgreSQL learner_profiles) ── */
+      async function maybePromptProfileSetup() {
+        if (!getToken() || plV34.checkedProfileOnce) return;
+        plV34.checkedProfileOnce = true;
+        try {
+          if (localStorage.getItem('pl_prof_setup_skipped_v1') === '1') return;
+        } catch (_) {}
+        try {
+          const d = await commFetch('/profile/me');
+          if (d && d.profile) {
+            plV34.myProfile = d.profile;
+          } else {
+            openPlProfileSetup(d?.defaultName || '');
+          }
+        } catch (_) {}
+      }
+
+      async function openPlProfileSetup(defaultNameOpt) {
+        if (!requireSignIn('create or edit your profile')) return;
+        let el = document.getElementById('pl-prof-setup-overlay');
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'pl-prof-setup-overlay';
+          el.className = 'pl-overlay-screen';
+          document.body.appendChild(el);
+        }
+        let prof = plV34.myProfile;
+        if (!prof) {
+          el.innerHTML = `<div class="pl-overlay-body"><div class="pl-empty-box"><div style="font-size:0.84rem;color:var(--pm-muted)">Loading your profile...</div></div></div>`;
+          try {
+            const d = await commFetch('/profile/me');
+            prof = d.profile || null;
+            if (!defaultNameOpt && d.defaultName) defaultNameOpt = d.defaultName;
+          } catch (_) {}
+        }
+        const sess = getSession() || {};
+        const curName = (prof && prof.displayName) || defaultNameOpt || sess.name || '';
+        const suggestedHandle = (prof && prof.handle) || curName.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 18) || 'learner';
+        const swatches = [
+          'linear-gradient(135deg,#6736C9,#4C249E)',
+          'linear-gradient(135deg,#0EA5E9,#2563EB)',
+          'linear-gradient(135deg,#059669,#047857)',
+          'linear-gradient(135deg,#D97706,#B45309)',
+          'linear-gradient(135deg,#DB2777,#9D174D)',
+        ];
+        let selColor = (prof && prof.avatarColor) || swatches[0];
+        const focusOpts = [
+          'General Psychology', 'Clinical Psychology', 'Cognitive Psychology',
+          'Biological Psychology', 'Developmental Psychology', 'Social Psychology',
+          'Research & Statistics', 'UGC NET / Exam Prep',
+        ];
+        const curFocus = (prof && prof.studyFocus) || 'General Psychology';
+
+        function drawSetup() {
+          el.innerHTML = `
+            <div class="pl-overlay-bar">
+              <div style="display:flex;align-items:center;gap:0.55rem">
+                <button type="button" class="pm-icon-btn" id="pl-ps-close">${iconSvg('arrow-left')}</button>
+                <div>
+                  <div style="font-weight:800;font-size:0.95rem">${prof ? 'Edit Your Profile' : 'Create Your Profile'}</div>
+                  <div style="font-size:0.7rem;color:var(--pm-muted)">Shown on posts, videos &amp; DMs · Email stays private</div>
+                </div>
+              </div>
+            </div>
+            <div class="pl-overlay-body">
+              <div class="pl-post-card" style="gap:0.75rem">
+                <div style="display:flex;flex-direction:column;align-items:center;gap:0.55rem;padding:0.25rem 0">
+                  <span id="pl-ps-av" class="pl-avatar" style="width:68px;height:68px;font-size:1.35rem;background:${escH(selColor)}">${escH(initials(curName || 'PS'))}</span>
+                  <div style="display:flex;gap:0.45rem;align-items:center">
+                    ${swatches.map((sw) => `<button type="button" data-ps-col="${escH(sw)}" style="width:26px;height:26px;border-radius:50%;background:${sw};border:2.5px solid ${selColor === sw ? 'var(--pm-text)' : 'transparent'}"></button>`).join('')}
+                  </div>
+                </div>
+                <label style="font-size:0.72rem;font-weight:700;color:var(--pm-muted)">Display Name</label>
+                <input id="pl-ps-name" class="pl-input" value="${escH(curName)}" placeholder="Your display name" maxlength="60" />
+
+                <label style="font-size:0.72rem;font-weight:700;color:var(--pm-muted)">Username (@handle)</label>
+                <input id="pl-ps-handle" class="pl-input" value="${escH(suggestedHandle)}" placeholder="letters, numbers, underscore" maxlength="32" />
+
+                <label style="font-size:0.72rem;font-weight:700;color:var(--pm-muted)">Study Focus</label>
+                <select id="pl-ps-focus" class="pl-input">
+                  ${focusOpts.map((opt) => `<option value="${escH(opt)}" ${curFocus === opt ? 'selected' : ''}>${escH(opt)}</option>`).join('')}
+                </select>
+
+                <label style="font-size:0.72rem;font-weight:700;color:var(--pm-muted)">Short Bio</label>
+                <textarea id="pl-ps-bio" class="pl-input" rows="3" maxlength="240" placeholder="Share what you are studying or preparing for...">${escH((prof && prof.bio) || '')}</textarea>
+
+                <label style="font-size:0.72rem;font-weight:700;color:var(--pm-muted)">Profile Photo URL (optional)</label>
+                <input id="pl-ps-url" class="pl-input" value="${escH((prof && prof.avatarUrl) || '')}" placeholder="https://... (optional)" maxlength="500" />
+
+                <button type="button" class="pm-btn pm-btn-primary" id="pl-ps-save">${iconSvg('check')} Save Profile</button>
+              </div>
+            </div>
+          `;
+          paintIcons();
+          el.querySelector('#pl-ps-close')?.addEventListener('click', () => {
+            try { localStorage.setItem('pl_prof_setup_skipped_v1', '1'); } catch (_) {}
+            el.remove();
+          });
+          el.querySelectorAll('[data-ps-col]').forEach((b) => {
+            b.addEventListener('click', () => {
+              selColor = b.getAttribute('data-ps-col');
+              const av = el.querySelector('#pl-ps-av');
+              if (av) av.style.background = selColor;
+              el.querySelectorAll('[data-ps-col]').forEach((x) => {
+                x.style.borderColor = x.getAttribute('data-ps-col') === selColor ? 'var(--pm-text)' : 'transparent';
+              });
+            });
+          });
+          el.querySelector('#pl-ps-name')?.addEventListener('input', (ev) => {
+            const av = el.querySelector('#pl-ps-av');
+            if (av) av.textContent = initials(ev.target.value || 'PS');
+          });
+          el.querySelector('#pl-ps-save')?.addEventListener('click', async () => {
+            const displayName = (el.querySelector('#pl-ps-name')?.value || '').trim();
+            const handle = (el.querySelector('#pl-ps-handle')?.value || '').trim().replace(/^@+/, '');
+            const studyFocus = (el.querySelector('#pl-ps-focus')?.value || 'General Psychology').trim();
+            const bio = (el.querySelector('#pl-ps-bio')?.value || '').trim();
+            const avatarUrl = (el.querySelector('#pl-ps-url')?.value || '').trim();
+            try {
+              const res = await commFetch('/profile/me', {
+                method: 'POST',
+                body: { displayName, handle, studyFocus, bio, avatarColor: selColor, avatarUrl },
+              });
+              plV34.myProfile = res.profile;
+              try { localStorage.removeItem('pl_prof_setup_skipped_v1'); } catch (_) {}
+              if (typeof showToast === 'function') showToast('Profile saved');
+              el.remove();
+              if (typeof render === 'function') render();
+            } catch (e) {
+              if (typeof showToast === 'function') showToast(e.message || 'Could not save profile');
+            }
+          });
+        }
+        drawSetup();
+      }
+      window.openPlProfileSetup = openPlProfileSetup;
+
+      /* ── Startup Notification Permission Prompt (asks politely once as app opens) ── */
+      function maybeShowStartupNotifPrompt() {
+        try {
+          if (hasPhoneNotifPermission()) return;
+          if (localStorage.getItem('pl_notif_prompt_asked_v1') === '1') return;
+          if (document.getElementById('pl-notif-perm-bd')) return;
+          const bd = document.createElement('div');
+          bd.id = 'pl-notif-perm-bd';
+          bd.className = 'pl-notif-perm-bd';
+          bd.innerHTML = `
+            <div class="pl-notif-perm-card">
+              <span class="pl-drawer-ico" style="width:46px;height:46px;border-radius:14px">${iconSvg('bell-ring')}</span>
+              <div style="font-weight:800;font-size:0.96rem">Allow Psycholexicon Notifications?</div>
+              <div style="font-size:0.76rem;color:var(--pm-muted);line-height:1.45">Get instant phone alerts for replies, follows, direct messages, and new curriculum updates.</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;width:100%;margin-top:0.2rem">
+                <button type="button" class="pm-btn pm-btn-secondary pm-btn-sm" id="pl-np-skip">Not now</button>
+                <button type="button" class="pm-btn pm-btn-primary pm-btn-sm" id="pl-np-allow">Allow</button>
+              </div>
+            </div>
+          `;
+          document.body.appendChild(bd);
+          paintIcons();
+          bd.querySelector('#pl-np-skip')?.addEventListener('click', () => {
+            try { localStorage.setItem('pl_notif_prompt_asked_v1', '1'); } catch (_) {}
+            bd.remove();
+          });
+          bd.querySelector('#pl-np-allow')?.addEventListener('click', () => {
+            try { localStorage.setItem('pl_notif_prompt_asked_v1', '1'); } catch (_) {}
+            bd.remove();
+            requestPhoneNotifPermission();
+          });
+        } catch (_) {}
+      }
+
+      setTimeout(maybeShowStartupNotifPrompt, 1400);
 
       // Start background notification polling (updates badge & dispatches phone alerts for new unread items)
       setTimeout(() => {

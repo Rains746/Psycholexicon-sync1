@@ -62,7 +62,7 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val KEY_OTA_VERSION = "ota_version"
-        private const val BUNDLED_ASSET_VERSION = "2026.12.17.34"
+        private const val BUNDLED_ASSET_VERSION = "2026.12.17.39"
         private const val NOTIF_CHANNEL_ID = "psycholexicon_alerts"
         private const val REQ_POST_NOTIFICATIONS = 4091
         private const val OTA_MANIFEST_URL =
@@ -474,6 +474,13 @@ private fun getOtaVersion(): String =
                         return@runOnUiThread
                     }
                     ensureNotificationChannel()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            !prefs.getBoolean("asked_notif_perm_v1", false) &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            prefs.edit().putBoolean("asked_notif_perm_v1", true).apply()
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_POST_NOTIFICATIONS)
+        }
                     val openIntent = Intent(this@MainActivity, MainActivity::class.java).apply {
                         flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
                     }
@@ -560,11 +567,11 @@ private fun getOtaVersion(): String =
         ).build()
 
         val root = FrameLayout(this).apply {
-            setBackgroundColor(Color.parseColor("#0B0E1D"))
+            setBackgroundColor(Color.parseColor("#F7F1E3"))
         }
 
         webView = WebView(this).apply {
-            setBackgroundColor(Color.parseColor("#0B0E1D"))
+            setBackgroundColor(Color.parseColor("#F7F1E3"))
             setLayerType(View.LAYER_TYPE_HARDWARE, null)
             fitsSystemWindows = true
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT_WATCH) {

@@ -1,13 +1,13 @@
 {
-  "version": "2026.12.17.36",
+  "version": "2026.12.17.39",
   "announcement": "",
   "announcements": [],
   "premiumMcqs": [],
   "pricing": {},
   "articles": {},
   "terms": [],
-  "updated_at": "2026-12-18T01:35:00Z",
+  "updated_at": "2026-12-18T02:05:00Z",
   "curriculum_version": "2026.12.17-114u",
   "updatedAt": "2026-12-18T00:50:00+05:30",
-  "notes": "v36: Fix drawer/community/inbox/notifications/support IIFE scope so all Lucide icons, categories, recent lessons, and account sessions render properly."
+  "notes": "v39: Sepia set as default theme with warm sepia banners & brown icons, left-aligned bottom bar (Home/Read/Social), and clean bold flat Right-Side Drawer with Profile."
 }
