@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0D0A1B" />
   <script>
-    (function(){try{var t=localStorage.getItem('pm_theme_v1')||'system';var d=t==='dark'||(t==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d){document.documentElement.classList.add('dark-theme');document.documentElement.style.backgroundColor='#0D0A1B';}}catch(_){}})();
+    (function(){try{var t=localStorage.getItem('pl_v2_theme_mode')||'system';var d=t==='dark'||(t==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark-theme',d);document.documentElement.classList.toggle('dark',d);document.documentElement.style.backgroundColor=d?'#0D0A1B':'#F5F2FC';}catch(_){}})();
   </script>
 
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -1474,7 +1474,7 @@
     .pm-gsearch-results {
       flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 0.5rem;
     }
-    .pm-screen { animation: pmScreenIn 0.2s ease-out; }
+    .pm-screen { animation: none; }
     @keyframes pmScreenIn { from { opacity: 0.5; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
   
@@ -2894,15 +2894,19 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
           changed = true;
         }
         if (Array.isArray(data.announcements)) {
-          writeJson(K.ANNOUNCEMENTS, data.announcements);
-          changed = true;
+          const prevAnn = JSON.stringify(readJson(K.ANNOUNCEMENTS, []));
+          const nextAnn = JSON.stringify(data.announcements);
+          if (prevAnn !== nextAnn) {
+            writeJson(K.ANNOUNCEMENTS, data.announcements);
+            changed = true;
+          }
         }
         if (typeof data.announcement === 'string') {
           try { localStorage.setItem(K.REMOTE_ANNOUNCEMENT, data.announcement.trim()); } catch (_) {}
         }
         if (newVer) try { localStorage.setItem(K.REMOTE_VERSION, newVer); } catch (_) {}
         if (force) showToast(newVer ? `Content synced (v${newVer})` : 'Content is up to date!');
-        if (changed || force) render();
+        if ((changed || force) && !document.getElementById('pl-auth-overlay')) render();
         return true;
       } catch (err) {
         if (force) showToast(`Update check failed: ${err && err.message ? err.message : 'Offline'}`);
@@ -7535,16 +7539,30 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
     }
 
     window.__PM_IS_SAFE_FOR_OTA_RELOAD = function() {
-      try {
-        if (appState.focusActive || appState.studyLocked) return false;
-        if (appState.subView && appState.subView !== 'main') return false;
-        if (document.getElementById('pm-quest-overlay') || document.getElementById('pm-modal-bd') || document.getElementById('pl-auth-overlay')) return false;
-        return appState.tab === 'home';
-      } catch (_) { return false; }
+      // Never yank/reload the live WebView right after startup; apply silent OTAs cleanly on next launch.
+      return false;
     };
 
+    let __plLastFocusSig = null;
     window.refreshNativeFocusStatus = function() {
-      try { if (typeof render === 'function') render(); } catch (_) {}
+      try {
+        if (document.getElementById('pl-auth-overlay') || document.getElementById('pm-app-intro')) return;
+        const b = window.AndroidFocusBridge;
+        const sig = b ? [
+          typeof b.hasDndPermission === 'function' ? !!b.hasDndPermission() : false,
+          typeof b.hasOverlayPermission === 'function' ? !!b.hasOverlayPermission() : false,
+          typeof b.isSprintLocked === 'function' ? !!b.isSprintLocked() : false
+        ].join('|') : 'none';
+        if (__plLastFocusSig === null) {
+          __plLastFocusSig = sig;
+          return; // Initial onResume / onWindowFocusChanged right after launch: never wipe & re-render!
+        }
+        if (sig === __plLastFocusSig) return;
+        __plLastFocusSig = sig;
+        if ((appState.focusActive || appState.tab === 'profile' || document.getElementById('pm-modal-bd')) && typeof render === 'function') {
+          render();
+        }
+      } catch (_) {}
     };
 
     window.onNativeBackPressed = function() {
@@ -7659,20 +7677,17 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       unlockAudioOnFirstGesture();
       const signedIn = typeof getPlAuthSession === 'function' && !!getPlAuthSession();
       if (!signedIn) {
-        // Show Sign-In immediately with zero intro splash or Home screen flash
         if (typeof openPlAuthModal === 'function') openPlAuthModal('login');
         setTimeout(() => {
           try { render(); } catch (_) {}
           loadDeferredBundles();
-        }, 80);
+        }, 120);
       } else {
         render();
-        showAppIntro(() => {
-          setTimeout(loadDeferredBundles, 40);
-        });
+        setTimeout(loadDeferredBundles, 80);
       }
-      setTimeout(() => { syncRemoteContent(false); }, 600);
-      if (signedIn) setTimeout(syncPlLearnerPlan, 900);
+      setTimeout(() => { syncRemoteContent(false); }, 1200);
+      if (signedIn) setTimeout(syncPlLearnerPlan, 1500);
     }
 
     async function syncPlLearnerPlan() {

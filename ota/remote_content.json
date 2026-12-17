@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.17.29",
+  "version": "2026.12.17.30",
   "announcement": "",
   "announcements": [],
   "premiumMcqs": [],
@@ -7,5 +7,6 @@
   "articles": {},
   "terms": [],
   "updated_at": "2026-12-17T23:18:00+05:30",
-  "curriculum_version": "2026.12.17-114u"
+  "curriculum_version": "2026.12.17-114u",
+  "updatedAt": "2026-12-17T23:30:00+05:30"
 }

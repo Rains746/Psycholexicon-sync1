@@ -692,16 +692,19 @@ private fun getOtaVersion(): String =
         previousInterruptionFilter = null
     }
 
+    private var hasCompletedInitialResume = false
+
     override fun onResume() {
         super.onResume()
-        notifyFocusStatusChanged()
+        if (hasCompletedInitialResume) {
+            notifyFocusStatusChanged()
+        } else {
+            hasCompletedInitialResume = true
+        }
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) {
-            notifyFocusStatusChanged()
-        }
     }
 
     override fun onDestroy() {
