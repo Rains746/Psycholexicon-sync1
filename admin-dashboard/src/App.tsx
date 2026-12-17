@@ -2,14 +2,14 @@ import React, { useEffect, useState } from 'react';
 import {
   Activity, AlertTriangle, BookOpen, CheckCircle2, Database, FileText, Gamepad2,
   GitBranch, HelpCircle, History, Layers, LayoutDashboard, LogOut, RotateCcw,
-  Settings, Shield, UploadCloud, Users
+  Bell, LifeBuoy, Send, Settings, Shield, Trash2, UploadCloud, Users
 } from 'lucide-react';
 import { apiRequest, getStoredToken, setStoredToken } from './api/client';
 
 type NavKey =
   | 'overview' | 'curriculum' | 'categories' | 'stages' | 'units' | 'parts'
   | 'lessons' | 'questions' | 'games' | 'validation' | 'publishing'
-  | 'versions' | 'rollback' | 'sync' | 'keys' | 'learners' | 'users' | 'settings' | 'audit';
+  | 'versions' | 'rollback' | 'sync' | 'keys' | 'learners' | 'community_ops' | 'users' | 'settings' | 'audit';
 
 const NAV_ITEMS: Array<{ key: NavKey; label: string; icon: React.ComponentType<{ className?: string }> }> = [
   { key: 'overview', label: 'Dashboard Overview', icon: LayoutDashboard },
@@ -27,6 +27,7 @@ const NAV_ITEMS: Array<{ key: NavKey; label: string; icon: React.ComponentType<{
   { key: 'rollback', label: 'Rollback', icon: RotateCcw },
   { key: 'sync', label: 'Sync Monitoring', icon: Activity },
   { key: 'learners', label: 'Learners & Access', icon: Users },
+  { key: 'community_ops', label: 'Notifications & Support', icon: Bell },
   { key: 'keys', label: 'App Unlock Keys', icon: Shield },
   { key: 'users', label: 'Users & Admins', icon: Users },
   { key: 'settings', label: 'System Settings', icon: Settings },
@@ -62,6 +63,11 @@ export default function App() {
   const [usersList, setUsersList] = useState<any[]>([]);
   const [learnersList, setLearnersList] = useState<any[]>([]);
   const [learnerSearch, setLearnerSearch] = useState('');
+  const [broadcasts, setBroadcasts] = useState<any[]>([]);
+  const [supportTickets, setSupportTickets] = useState<any[]>([]);
+  const [communityPosts, setCommunityPosts] = useState<any[]>([]);
+  const [bcastTitle, setBcastTitle] = useState('');
+  const [bcastBody, setBcastBody] = useState('');
   const [settings, setSettings] = useState<Record<string, any>>({});
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
 
@@ -151,6 +157,16 @@ export default function App() {
       if (nav === 'versions' || nav === 'rollback' || nav === 'publishing') setVersions((await apiRequest('/versions')).versions || []);
       if (nav === 'sync') setSyncLogs((await apiRequest('/sync/logs')).logs || []);
       if (nav === 'learners') setLearnersList((await apiRequest('/admin/learners')).learners || []);
+      if (nav === 'community_ops') {
+        const [b, t, p] = await Promise.all([
+          apiRequest('/admin/community/notifications/broadcasts'),
+          apiRequest('/admin/community/support'),
+          apiRequest('/admin/community/posts'),
+        ]);
+        setBroadcasts(b.broadcasts || []);
+        setSupportTickets(t.tickets || []);
+        setCommunityPosts(p.posts || []);
+      }
       if (nav === 'users') setUsersList((await apiRequest('/auth/users')).users || []);
       if (nav === 'settings') setSettings((await apiRequest('/settings')).settings || {});
       if (nav === 'audit') setAuditLogs((await apiRequest('/audit-logs')).logs || []);
@@ -800,6 +816,145 @@ export default function App() {
                   No registered learners yet.
                 </div>
               )}
+            </div>
+          </div>
+        )}
+
+        {activeNav === 'community_ops' && (
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-xl font-bold flex items-center gap-2"><Bell className="w-5 h-5 text-violet-400" /> Notifications, Support & Community</h2>
+                <p className="text-xs text-slate-400 mt-1">Broadcast real notifications to all learners, resolve support tickets, and moderate community posts.</p>
+              </div>
+              <button onClick={() => refreshSection('community_ops')} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold">Refresh</button>
+            </div>
+
+            <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+              <h3 className="text-sm font-bold text-white flex items-center gap-2"><Send className="w-4 h-4 text-cyan-400" /> Send Notification to All Learners</h3>
+              <input
+                value={bcastTitle}
+                onChange={(e) => setBcastTitle(e.target.value)}
+                placeholder="Notification title (e.g. New Clinical Psychology Unit Live)"
+                className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-white"
+              />
+              <textarea
+                value={bcastBody}
+                onChange={(e) => setBcastBody(e.target.value)}
+                rows={3}
+                placeholder="Write the notification message..."
+                className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-white"
+              />
+              <button
+                onClick={async () => {
+                  if (!bcastTitle.trim() || !bcastBody.trim()) { notify('Enter both title and message'); return; }
+                  try {
+                    await apiRequest('/admin/community/notifications/broadcast', {
+                      method: 'POST',
+                      body: { title: bcastTitle.trim(), body: bcastBody.trim() },
+                    });
+                    setBcastTitle(''); setBcastBody('');
+                    notify('Notification broadcast sent to all learners');
+                    refreshSection('community_ops');
+                  } catch (e: any) { notify(e.message || 'Broadcast failed'); }
+                }}
+                className="px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-500 text-xs font-semibold text-white"
+              >
+                Send Notification
+              </button>
+              {broadcasts.length > 0 && (
+                <div className="pt-2 space-y-1.5 border-t border-slate-800">
+                  <div className="text-[11px] font-semibold text-slate-400">Recent Broadcasts</div>
+                  {broadcasts.map((b) => (
+                    <div key={b.id} className="bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-xs flex justify-between gap-3">
+                      <div>
+                        <div className="font-semibold text-white">{b.title}</div>
+                        <div className="text-slate-400 mt-0.5">{b.body}</div>
+                      </div>
+                      <span className="text-[11px] text-slate-500 whitespace-nowrap">{new Date(b.created_at).toLocaleString()}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+              <h3 className="text-sm font-bold text-white flex items-center gap-2"><LifeBuoy className="w-4 h-4 text-emerald-400" /> Support Tickets & Lesson Issue Reports ({supportTickets.length})</h3>
+              <div className="space-y-2">
+                {supportTickets.map((t) => (
+                  <div key={t.id} className="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs flex flex-wrap items-start justify-between gap-3">
+                    <div className="space-y-1 max-w-2xl">
+                      <div className="flex items-center gap-2">
+                        <span className="px-2 py-0.5 rounded bg-slate-800 text-cyan-300 text-[10px] font-semibold uppercase">{t.category}</span>
+                        <span className="font-semibold text-white">{t.subject}</span>
+                      </div>
+                      <div className="text-slate-300">{t.message}</div>
+                      <div className="text-[11px] text-slate-500">
+                        From: {t.learner_name || 'Learner'} {t.learner_email ? `(${t.learner_email})` : ''}
+                        {t.lesson_id ? ` • Lesson: ${t.lesson_id}` : ''}
+                        {t.app_version ? ` • v${t.app_version}` : ''}
+                        {' • '}{new Date(t.created_at).toLocaleString()}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${t.status === 'RESOLVED' ? 'bg-emerald-900/60 text-emerald-300' : 'bg-amber-900/60 text-amber-300'}`}>
+                        {t.status}
+                      </span>
+                      <button
+                        onClick={async () => {
+                          const nextStatus = t.status === 'RESOLVED' ? 'OPEN' : 'RESOLVED';
+                          try {
+                            await apiRequest(`/admin/community/support/${t.id}`, { method: 'PATCH', body: { status: nextStatus } });
+                            setSupportTickets((prev) => prev.map((x) => (x.id === t.id ? { ...x, status: nextStatus } : x)));
+                            notify(`Ticket marked ${nextStatus}`);
+                          } catch (e: any) { notify(e.message || 'Update failed'); }
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold"
+                      >
+                        {t.status === 'RESOLVED' ? 'Reopen' : 'Mark Resolved'}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+                {supportTickets.length === 0 && (
+                  <div className="text-center text-xs text-slate-500 py-4">No support tickets submitted yet.</div>
+                )}
+              </div>
+            </div>
+
+            <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+              <h3 className="text-sm font-bold text-white">Community Feed Moderation ({communityPosts.length})</h3>
+              <div className="space-y-2">
+                {communityPosts.map((p) => (
+                  <div key={p.id} className="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs flex items-start justify-between gap-3">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold text-white">{p.author_name}</span>
+                        <span className="px-1.5 py-0.5 rounded bg-slate-800 text-violet-300 text-[10px] uppercase">{p.post_type}</span>
+                        {p.topic && <span className="text-slate-400 text-[11px]">{p.topic}</span>}
+                      </div>
+                      <div className="text-slate-300">{p.body}</div>
+                      {p.video_url && <div className="text-cyan-400 text-[11px] truncate max-w-xl">Video: {p.video_url}</div>}
+                      <div className="text-[11px] text-slate-500">{new Date(p.created_at).toLocaleString()}</div>
+                    </div>
+                    <button
+                      onClick={async () => {
+                        try {
+                          await apiRequest(`/admin/community/posts/${p.id}`, { method: 'DELETE' });
+                          setCommunityPosts((prev) => prev.filter((x) => x.id !== p.id));
+                          notify('Post removed');
+                        } catch (e: any) { notify(e.message || 'Delete failed'); }
+                      }}
+                      className="px-2.5 py-1.5 rounded-lg bg-rose-950 hover:bg-rose-900 text-rose-300 font-semibold flex items-center gap-1"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" /> Delete
+                    </button>
+                  </div>
+                ))}
+                {communityPosts.length === 0 && (
+                  <div className="text-center text-xs text-slate-500 py-4">No community posts yet.</div>
+                )}
+              </div>
             </div>
           </div>
         )}

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0D0A1B" />
   <script>
-    (function(){try{var t=localStorage.getItem('pl_v2_theme_mode')||'system';var d=t==='dark'||(t==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark-theme',d);document.documentElement.classList.toggle('dark',d);document.documentElement.style.backgroundColor=d?'#0D0A1B':'#F5F2FC';}catch(_){}})();
+    (function(){try{var t=localStorage.getItem('pl_v2_theme_mode')||'system';var s=t==='sepia';var d=!s&&(t==='dark'||(t==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches));document.documentElement.classList.toggle('dark-theme',d);document.documentElement.classList.toggle('dark',d);document.documentElement.classList.toggle('sepia-theme',s);document.documentElement.style.backgroundColor=s?'#F7F1E3':(d?'#0D0A1B':'#F5F2FC');}catch(_){}})();
   </script>
 
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -94,6 +94,181 @@
       --pm-q-title: #F8F7FC;
       --pm-q-scrim: linear-gradient(180deg, rgba(13,10,27,0) 0%, rgba(13,10,27,0) 64%, rgba(13,10,27,0.88) 82%, rgba(13,10,27,0.98) 100%);
     }
+
+    html.sepia-theme {
+      --pm-bg: #F7F1E3;
+      --pm-surface: #EFE7D4;
+      --pm-surface-2: #E6DBC2;
+      --pm-surface-3: #DDD0B2;
+      --pm-border: rgba(74, 52, 26, 0.14);
+      --pm-text: #2D2216;
+      --pm-muted: #6E5840;
+      --pm-accent: #8C4A1C;
+      --pm-accent-2: #6B3611;
+      --pm-neon: #8C4A1C;
+      --pm-gold: #B45309;
+      --pm-success: #2F6F4E;
+      --pm-danger: #B91C1C;
+      --pm-nav-bg: rgba(239, 231, 212, 0.96);
+      --pm-grad: linear-gradient(135deg, #8C4A1C 0%, #6B3611 100%);
+      --pm-shadow: 0 2px 10px rgba(74, 52, 26, 0.08);
+      --pm-overlay: rgba(45, 34, 22, 0.56);
+      --pm-reader-bg: #F7F1E3;
+      --pm-reader-text: #2D2216;
+      --pm-q-solid: #F7F1E3;
+      --pm-q-bg: radial-gradient(circle at 50% 20%, #EFE7D4 0%, #F7F1E3 80%);
+      --pm-q-hud: rgba(239, 231, 212, 0.96);
+      --pm-q-hud-border: rgba(140, 74, 28, 0.28);
+      --pm-q-narr: rgba(239, 231, 212, 0.96);
+      --pm-q-text: #2D2216;
+      --pm-q-muted: #6E5840;
+      --pm-q-opt-bg: #F7F1E3;
+      --pm-q-title: #2D2216;
+      --pm-q-scrim: linear-gradient(180deg, rgba(247,241,227,0) 0%, rgba(247,241,227,0) 64%, rgba(247,241,227,0.90) 82%, rgba(247,241,227,0.98) 100%);
+    }
+
+    /* ── v34 Premium Right-Side Drawer, Notification Bell, Community, Inbox & Support ── */
+    .pl-menu-circle-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 1.25px solid var(--pm-border);
+      background: var(--pm-surface-2); color: var(--pm-text);
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0; transition: transform 0.14s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .pl-menu-circle-btn:active { transform: scale(0.93); }
+    .pl-menu-circle-btn:hover { border-color: var(--pm-accent); }
+    .pl-notif-wrap { position: relative; display: inline-flex; }
+    .pl-notif-badge {
+      position: absolute; top: -3px; right: -3px; min-width: 16px; height: 16px;
+      padding: 0 4px; border-radius: 999px; background: var(--pm-danger); color: #fff;
+      font-size: 10px; font-weight: 800; line-height: 16px; text-align: center;
+      border: 1.5px solid var(--pm-surface); pointer-events: none;
+    }
+    .pl-drawer-bd {
+      position: fixed; inset: 0; z-index: 1200; background: var(--pm-overlay);
+      opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
+      backdrop-filter: blur(2px);
+    }
+    .pl-drawer-bd.open { opacity: 1; pointer-events: auto; }
+    .pl-drawer-panel {
+      position: fixed; top: 0; right: 0; bottom: 0; width: min(86vw, 350px);
+      z-index: 1201; background: var(--pm-surface); color: var(--pm-text);
+      border-left: 1px solid var(--pm-border);
+      box-shadow: -12px 0 36px rgba(0,0,0,0.22);
+      transform: translateX(100%); transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex; flex-direction: column;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .pl-drawer-panel.open { transform: translateX(0); }
+    .pl-drawer-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+      padding: 0.85rem 1rem; border-bottom: 1px solid var(--pm-border); flex-shrink: 0;
+    }
+    .pl-drawer-title { font-size: 0.96rem; font-weight: 800; letter-spacing: -0.01em; display: flex; align-items: center; gap: 0.45rem; }
+    .pl-drawer-scroll { flex: 1; overflow-y: auto; padding: 0.65rem 0.75rem 1.25rem; display: flex; flex-direction: column; gap: 0.35rem; }
+    .pl-drawer-row {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+      padding: 0.72rem 0.8rem; border-radius: 12px; background: var(--pm-bg);
+      border: 1px solid var(--pm-border); text-align: left;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .pl-drawer-row:hover { border-color: var(--pm-accent); }
+    .pl-drawer-row-l { display: flex; align-items: center; gap: 0.7rem; min-width: 0; }
+    .pl-drawer-ico {
+      width: 34px; height: 34px; border-radius: 10px; background: var(--pm-surface-2);
+      color: var(--pm-accent); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .pl-drawer-label { font-size: 0.86rem; font-weight: 700; color: var(--pm-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pl-drawer-sub { font-size: 0.72rem; color: var(--pm-muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pl-drawer-pill {
+      font-size: 0.68rem; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+      background: var(--pm-accent); color: #fff; flex-shrink: 0;
+    }
+    .pl-drawer-sec {
+      font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--pm-muted); padding: 0.55rem 0.35rem 0.2rem;
+    }
+    .pl-overlay-screen {
+      position: fixed; inset: 0; z-index: 1250; background: var(--pm-bg); color: var(--pm-text);
+      display: flex; flex-direction: column;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .pl-overlay-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+      padding: 0.72rem 0.9rem; background: var(--pm-surface); border-bottom: 1px solid var(--pm-border); flex-shrink: 0;
+    }
+    .pl-overlay-body {
+      flex: 1; overflow-y: auto; padding: 0.85rem 0.9rem 1.8rem;
+      max-width: 720px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 0.75rem;
+    }
+    .pl-chip-row { display: flex; gap: 0.4rem; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .pl-chip-row::-webkit-scrollbar { display: none; }
+    .pl-chip {
+      padding: 0.42rem 0.78rem; border-radius: 999px; border: 1px solid var(--pm-border);
+      background: var(--pm-surface); color: var(--pm-muted); font-size: 0.76rem; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; flex-shrink: 0;
+    }
+    .pl-chip.active { background: var(--pm-accent); color: #fff; border-color: var(--pm-accent); }
+    .pl-post-card {
+      background: var(--pm-surface); border: 1px solid var(--pm-border); border-radius: 16px;
+      padding: 0.9rem; display: flex; flex-direction: column; gap: 0.6rem; box-shadow: var(--pm-shadow);
+    }
+    .pl-avatar {
+      width: 36px; height: 36px; border-radius: 50%; background: var(--pm-grad); color: #fff;
+      font-weight: 800; font-size: 0.82rem; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .pl-video-wrap {
+      width: 100%; border-radius: 12px; overflow: hidden; background: #000; aspect-ratio: 16 / 9;
+      border: 1px solid var(--pm-border);
+    }
+    .pl-video-wrap video, .pl-video-wrap iframe { width: 100%; height: 100%; border: 0; display: block; object-fit: contain; }
+    .pl-poll-opt {
+      position: relative; width: 100%; text-align: left; padding: 0.6rem 0.78rem; border-radius: 10px;
+      border: 1px solid var(--pm-border); background: var(--pm-bg); overflow: hidden;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 0.82rem; font-weight: 600;
+    }
+    .pl-poll-opt.voted { border-color: var(--pm-accent); }
+    .pl-poll-bar {
+      position: absolute; inset: 0 auto 0 0; background: var(--pm-accent); opacity: 0.14; pointer-events: none; transition: width 0.25s ease;
+    }
+    .pl-action-bar { display: flex; align-items: center; gap: 0.45rem; padding-top: 0.35rem; border-top: 1px solid var(--pm-border); }
+    .pl-act-btn {
+      padding: 0.38rem 0.65rem; border-radius: 9px; font-size: 0.76rem; font-weight: 700;
+      color: var(--pm-muted); background: var(--pm-bg); border: 1px solid var(--pm-border);
+      display: inline-flex; align-items: center; gap: 0.32rem;
+    }
+    .pl-act-btn.active { color: var(--pm-accent); border-color: var(--pm-accent); background: var(--pm-surface-2); }
+    .pl-empty-box {
+      background: var(--pm-surface); border: 1px dashed var(--pm-border); border-radius: 16px;
+      padding: 2rem 1.2rem; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    }
+    .pl-empty-ico {
+      width: 48px; height: 48px; border-radius: 14px; background: var(--pm-surface-2); color: var(--pm-accent);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .pl-input {
+      width: 100%; padding: 0.65rem 0.8rem; border-radius: 11px; border: 1px solid var(--pm-border);
+      background: var(--pm-bg); color: var(--pm-text); font-size: 0.85rem; outline: none;
+    }
+    .pl-input:focus { border-color: var(--pm-accent); }
+    .pl-dm-bubble {
+      max-width: 82%; padding: 0.62rem 0.82rem; border-radius: 14px; font-size: 0.84rem; line-height: 1.45;
+      word-break: break-word;
+    }
+    .pl-dm-bubble.me { align-self: flex-end; background: var(--pm-accent); color: #fff; border-bottom-right-radius: 4px; }
+    .pl-dm-bubble.them { align-self: flex-start; background: var(--pm-surface); border: 1px solid var(--pm-border); color: var(--pm-text); border-bottom-left-radius: 4px; }
+    .pl-modal-sheet {
+      position: fixed; inset: 0; z-index: 1300; background: var(--pm-overlay);
+      display: flex; align-items: flex-end; justify-content: center; padding: 0.75rem;
+    }
+    .pl-modal-card {
+      width: 100%; max-width: 480px; max-height: 86vh; overflow-y: auto;
+      background: var(--pm-surface); color: var(--pm-text); border: 1px solid var(--pm-border);
+      border-radius: 18px; padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem;
+    }
+    .pl-grid-2x2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
 
     html, body {
       height: 100%;
@@ -2431,27 +2606,31 @@
     function getThemeMode() {
       try {
         const m = localStorage.getItem(K.THEME);
-        if (m === 'light' || m === 'dark' || m === 'system') return m;
+        if (m === 'light' || m === 'sepia' || m === 'dark' || m === 'system') return m;
       } catch (_) {}
       return 'system';
     }
 
     function resolveIsDark(mode) {
       if (mode === 'dark') return true;
-      if (mode === 'light') return false;
+      if (mode === 'light' || mode === 'sepia') return false;
       return systemMql ? !!systemMql.matches : false;
     }
 
     function applyThemeMode(mode) {
       try { localStorage.setItem(K.THEME, mode); } catch (_) {}
-      const isDark = resolveIsDark(mode);
+      const isSepia = mode === 'sepia';
+      const isDark = !isSepia && resolveIsDark(mode);
+      document.documentElement.classList.toggle('sepia-theme', isSepia);
       document.documentElement.classList.toggle('dark-theme', isDark);
       document.documentElement.classList.toggle('dark', isDark);
+      document.documentElement.style.backgroundColor = isSepia ? '#F7F1E3' : (isDark ? '#0D0A1B' : '#F5F2FC');
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', isDark ? '#0B0E1D' : '#F8FAFC');
+      if (meta) meta.setAttribute('content', isSepia ? '#F7F1E3' : (isDark ? '#0D0A1B' : '#F5F2FC'));
       const btn = document.getElementById('pm-theme-btn');
       if (btn) {
-        btn.innerHTML = ico(mode === 'system' ? 'monitor' : (isDark ? 'moon' : 'sun')); refreshIcons();
+        btn.innerHTML = ico(isSepia ? 'book-open' : (mode === 'system' ? 'monitor' : (isDark ? 'moon' : 'sun')));
+        refreshIcons();
         btn.title = `Theme: ${mode.toUpperCase()} (Click to cycle)`;
       }
     }
@@ -2811,6 +2990,9 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
     }
 
     function renderAnnouncementsSectionHtml(compact = false) {
+      return '';
+    }
+    function _legacyRenderAnnouncementsSectionHtml(compact = false) {
       const all = getAnnouncementsList();
       const dismissed = getDismissedAnnouncementIds();
       const active = all.filter(a => a && a.id && !dismissed.includes(a.id));
@@ -4575,7 +4757,14 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
               
               <span id="pm-top-xp" class="pm-xp-pill"><i data-lucide="zap" class="pm-ico"></i> 0 XP</span>
               <button id="pm-gsearch-btn" type="button" class="pm-icon-btn" title="Search Lessons & Glossary"><i data-lucide="search" class="pm-ico"></i></button>
+              <span class="pl-notif-wrap">
+                <button id="pm-notif-btn" type="button" class="pm-icon-btn" title="Notifications"><i data-lucide="bell" class="pm-ico"></i></button>
+                <span id="pm-notif-badge" class="pl-notif-badge hidden">0</span>
+              </span>
               <button id="pm-theme-btn" type="button" class="pm-icon-btn" title="Cycle Theme"><i data-lucide="monitor" class="pm-ico"></i></button>
+              <button id="pl-drawer-btn" type="button" class="pl-menu-circle-btn" aria-label="Open Navigation Menu" title="Menu">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="15" y2="15"/></svg>
+              </button>
             </div>
           </header>
           <main id="pm-body" class="pm-body"></main>
@@ -4602,8 +4791,10 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         });
 
         document.getElementById('pm-gsearch-btn')?.addEventListener('click', () => openGlobalSearchModal());
+        document.getElementById('pm-notif-btn')?.addEventListener('click', () => { if (window.openPlNotifications) window.openPlNotifications(); });
+        document.getElementById('pl-drawer-btn')?.addEventListener('click', () => { if (window.openPlRightDrawer) window.openPlRightDrawer(); });
         document.getElementById('pm-theme-btn').addEventListener('click', () => {
-          const order = ['light', 'dark', 'system'];
+          const order = ['light', 'sepia', 'dark', 'system'];
           const cur = getThemeMode();
           const next = order[(order.indexOf(cur) + 1) % order.length];
           applyThemeMode(next);
@@ -7468,10 +7659,10 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
 
           <div class="pm-card">
             <span class="pm-section-title">Theme Appearance (Immediate &amp; Persistent)</span>
-            <div class="pm-grid-3">
-              ${['light', 'dark', 'system'].map((tm) => `
+            <div class="pl-grid-2x2">
+              ${['light', 'sepia', 'dark', 'system'].map((tm) => `
                 <button type="button" class="pm-btn ${mode === tm ? 'pm-btn-primary' : 'pm-btn-secondary'} pm-btn-sm" data-pm-settheme="${tm}">
-                  ${tm === 'light' ? (ico("sun") + ' Light') : tm === 'dark' ? (ico("moon") + ' Dark') : (ico("monitor") + ' System Default')}
+                  ${tm === 'light' ? (ico("sun") + ' Light') : tm === 'sepia' ? (ico("book-open") + ' Sepia') : tm === 'dark' ? (ico("moon") + ' Dark') : (ico("monitor") + ' System')}
                 </button>
               `).join('')}
             </div>
@@ -7787,6 +7978,9 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         }
         if (appState.focusActive || appState.studyLocked) {
           showToast('Focus Lock active — complete or stop your timer first.');
+          return 'handled';
+        }
+        if (window.handlePlV34Back && window.handlePlV34Back()) {
           return 'handled';
         }
         if (document.getElementById('pm-quest-overlay')) {
@@ -8618,6 +8812,1449 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
   })();
   
     
+  </script>
+
+  <script>
+    /* ======================================================================
+       PSYCHOLEXICON v34 — REAL RIGHT-SIDE DRILL-DOWN DRAWER, COMMUNITY FEED,
+       INSTAGRAM/MESSENGER INBOX (PRIMARY & REQUESTS), REAL NOTIFICATIONS +
+       NATIVE ANDROID PHONE NOTIFICATIONS, AND CUSTOMER SUPPORT
+       ====================================================================== */
+    (function() {
+      const COMM_API = 'https://psycholexicon-sync-api.onrender.com/api/v1/community';
+      const NOTIFIED_IDS_KEY = 'pl_notified_ids_v1';
+
+      const plV34 = {
+        drawerOpen: false,
+        drawerStack: ['root'],
+        unreadNotifs: 0,
+        requestThreads: 0,
+        notifications: [],
+        posts: [],
+        postFilter: 'all',
+        composerOpen: false,
+        composerType: 'text',
+        expandedComments: {},
+        inboxTab: 'primary',
+        threads: [],
+        activeThreadId: null,
+        activeThreadData: null,
+        myTickets: [],
+        notifPollTimer: null,
+      };
+
+      function getToken() {
+        try {
+          const s = typeof getPlAuthSession === 'function' ? getPlAuthSession() : null;
+          return (s && s.token) ? s.token : '';
+        } catch (_) { return ''; }
+      }
+
+      function getSession() {
+        try {
+          return typeof getPlAuthSession === 'function' ? getPlAuthSession() : null;
+        } catch (_) { return null; }
+      }
+
+      function requireSignIn(actionLabel) {
+        if (getToken()) return true;
+        if (typeof showToast === 'function') showToast('Please sign in to ' + (actionLabel || 'continue'));
+        if (typeof openPlAuthModal === 'function') openPlAuthModal('login');
+        return false;
+      }
+
+      async function commFetch(path, opts) {
+        const options = opts || {};
+        const headers = { 'Content-Type': 'application/json' };
+        const tok = getToken();
+        if (tok) headers['Authorization'] = 'Bearer ' + tok;
+        const res = await fetch(COMM_API + path, {
+          method: options.method || (options.body ? 'POST' : 'GET'),
+          headers,
+          body: options.body ? JSON.stringify(options.body) : undefined,
+        });
+        let data = {};
+        try { data = await res.json(); } catch (_) {}
+        if (!res.ok) {
+          throw new Error(data.error || ('Request failed (' + res.status + ')'));
+        }
+        return data;
+      }
+
+      function escH(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function initials(name) {
+        const parts = String(name || 'L').trim().split(/\s+/).filter(Boolean);
+        return ((parts[0]?.[0] || 'L') + (parts[1]?.[0] || '')).toUpperCase();
+      }
+
+      function relTime(iso) {
+        if (!iso) return '';
+        const diff = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+        if (diff < 60) return 'Just now';
+        if (diff < 3600) return Math.floor(diff / 60) + 'm ago';
+        if (diff < 86400) return Math.floor(diff / 3600) + 'h ago';
+        return Math.floor(diff / 86400) + 'd ago';
+      }
+
+      function iconSvg(name, cls) {
+        return typeof ico === 'function' ? ico(name, cls) : '';
+      }
+
+      function paintIcons() {
+        if (typeof refreshIcons === 'function') refreshIcons();
+      }
+
+      /* ── Phone Notification Permission & Dispatch (Android Native + Web Fallback) ── */
+      function hasPhoneNotifPermission() {
+        try {
+          if (window.AndroidFocusBridge && typeof window.AndroidFocusBridge.hasNotificationPermission === 'function') {
+            return !!window.AndroidFocusBridge.hasNotificationPermission();
+          }
+        } catch (_) {}
+        try {
+          if (typeof Notification !== 'undefined') return Notification.permission === 'granted';
+        } catch (_) {}
+        return false;
+      }
+
+      function requestPhoneNotifPermission() {
+        try {
+          if (window.AndroidFocusBridge && typeof window.AndroidFocusBridge.requestNotificationPermission === 'function') {
+            window.AndroidFocusBridge.requestNotificationPermission();
+            return;
+          }
+        } catch (_) {}
+        try {
+          if (typeof Notification !== 'undefined' && typeof Notification.requestPermission === 'function') {
+            Notification.requestPermission().then((perm) => {
+              window.onNotificationPermissionChanged(perm === 'granted');
+            });
+            return;
+          }
+        } catch (_) {}
+        if (typeof showToast === 'function') showToast('Phone notifications require Android app or supported browser.');
+      }
+
+      function sendPhoneNotification(idKey, title, body) {
+        if (!hasPhoneNotifPermission()) return;
+        let numId = 1001;
+        const str = String(idKey || Date.now());
+        for (let i = 0; i < str.length; i++) numId = ((numId * 31) + str.charCodeAt(i)) & 0x7fffffff;
+        try {
+          if (window.AndroidFocusBridge && typeof window.AndroidFocusBridge.showLocalNotification === 'function') {
+            window.AndroidFocusBridge.showLocalNotification(numId, String(title || 'Psycholexicon'), String(body || ''));
+            return;
+          }
+        } catch (_) {}
+        try {
+          if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+            new Notification(String(title || 'Psycholexicon'), { body: String(body || '') });
+          }
+        } catch (_) {}
+      }
+
+      window.onNotificationPermissionChanged = function(granted) {
+        if (typeof showToast === 'function') {
+          showToast(granted ? 'Phone notifications enabled' : 'Phone notifications not allowed');
+        }
+        if (granted) {
+          sendPhoneNotification('welcome_' + Date.now(), 'Psycholexicon Notifications Active', 'You will receive alerts for replies, messages, and curriculum updates.');
+        }
+        if (document.getElementById('pl-notif-overlay')) renderNotificationsOverlay();
+        if (plV34.drawerOpen && plV34.drawerStack[plV34.drawerStack.length - 1] === 'settings') renderRightDrawer();
+      };
+
+      function getSeenNotifIds() {
+        try { return JSON.parse(localStorage.getItem(NOTIFIED_IDS_KEY) || '[]'); } catch (_) { return []; }
+      }
+      function markSeenNotifIds(ids) {
+        try { localStorage.setItem(NOTIFIED_IDS_KEY, JSON.stringify(ids.slice(-150))); } catch (_) {}
+      }
+
+      function updateNotifBadgeUi() {
+        const badge = document.getElementById('pm-notif-badge');
+        if (!badge) return;
+        if (plV34.unreadNotifs > 0) {
+          badge.textContent = plV34.unreadNotifs > 99 ? '99+' : String(plV34.unreadNotifs);
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+
+      async function pollNotifications(dispatchPhoneAlerts) {
+        try {
+          const data = await commFetch('/notifications');
+          const list = Array.isArray(data.notifications) ? data.notifications : [];
+          plV34.notifications = list;
+          plV34.unreadNotifs = list.filter((n) => !n.isRead).length;
+          updateNotifBadgeUi();
+
+          if (dispatchPhoneAlerts && hasPhoneNotifPermission() && list.length) {
+            const seen = getSeenNotifIds();
+            const seenSet = new Set(seen);
+            let changed = false;
+            // Only alert for unread notifications not previously dispatched to phone
+            list.filter((n) => !n.isRead && !seenSet.has(n.id)).slice(0, 3).forEach((n) => {
+              sendPhoneNotification(n.id, n.title || 'Psycholexicon', n.body || '');
+              seen.push(n.id);
+              seenSet.add(n.id);
+              changed = true;
+            });
+            if (changed) markSeenNotifIds(seen);
+          } else if (list.length && getSeenNotifIds().length === 0) {
+            // Seed existing IDs on first run so old broadcasts don't spam immediately
+            markSeenNotifIds(list.map((n) => n.id));
+          }
+        } catch (_) {}
+      }
+
+      /* ── Video Embed Helper (Real MP4 / WebM / YouTube) ── */
+      function renderVideoEmbedHtml(rawUrl) {
+        const url = String(rawUrl || '').trim();
+        if (!url) return '';
+        const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+        if (ytMatch) {
+          return `<div class="pl-video-wrap"><iframe src="https://www.youtube-nocookie.com/embed/${ytMatch[1]}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`;
+        }
+        if (/^https?:\/\//i.test(url)) {
+          return `<div class="pl-video-wrap"><video controls playsinline preload="metadata" src="${escH(url)}"></video></div>`;
+        }
+        return '';
+      }
+
+      /* ====================================================================
+         1. RIGHT-SIDE DRILL-DOWN DRAWER
+         ==================================================================== */
+      function ensureDrawerDom() {
+        if (document.getElementById('pl-drawer-bd')) return;
+        const bd = document.createElement('div');
+        bd.id = 'pl-drawer-bd';
+        bd.className = 'pl-drawer-bd';
+        bd.addEventListener('click', closePlRightDrawer);
+
+        const panel = document.createElement('aside');
+        panel.id = 'pl-right-drawer';
+        panel.className = 'pl-drawer-panel';
+        panel.setAttribute('aria-label', 'Navigation Drawer');
+
+        document.body.appendChild(bd);
+        document.body.appendChild(panel);
+      }
+
+      function openPlRightDrawer() {
+        ensureDrawerDom();
+        plV34.drawerOpen = true;
+        plV34.drawerStack = ['root'];
+        renderRightDrawer();
+        requestAnimationFrame(() => {
+          document.getElementById('pl-drawer-bd')?.classList.add('open');
+          document.getElementById('pl-right-drawer')?.classList.add('open');
+        });
+        pollNotifications(false);
+      }
+
+      function closePlRightDrawer() {
+        plV34.drawerOpen = false;
+        document.getElementById('pl-drawer-bd')?.classList.remove('open');
+        document.getElementById('pl-right-drawer')?.classList.remove('open');
+      }
+
+      function renderRightDrawer() {
+        const panel = document.getElementById('pl-right-drawer');
+        if (!panel) return;
+        const view = plV34.drawerStack[plV34.drawerStack.length - 1] || 'root';
+        const isRoot = plV34.drawerStack.length <= 1;
+        const titles = {
+          root: 'Menu',
+          categories: 'All Categories',
+          recent: 'Recent Lessons',
+          tools: 'Study Tools',
+          settings: 'Quick Settings',
+        };
+        const sess = getSession();
+
+        let contentHtml = '';
+        if (view === 'root') {
+          const hist = typeof readJson === 'function' ? readJson(K.HISTORY, []) : [];
+          contentHtml = `
+            <div class="pl-drawer-row" style="background:var(--pm-surface-2);margin-bottom:0.2rem" data-drw-act="account">
+              <div class="pl-drawer-row-l">
+                <span class="pl-avatar">${escH(initials(sess?.name || 'Guest'))}</span>
+                <div style="min-width:0">
+                  <div class="pl-drawer-label">${escH(sess?.name || 'Sign In / Create Account')}</div>
+                  <div class="pl-drawer-sub">${sess ? (sess.plan === 'premium' ? 'Premium Plan' : 'Free Trial Account') : 'Sync progress, community & messages'}</div>
+                </div>
+              </div>
+              ${iconSvg('chevron-right')}
+            </div>
+
+            <div class="pl-drawer-sec">Curriculum &amp; Study</div>
+            <button type="button" class="pl-drawer-row" data-drw-push="categories">
+              <div class="pl-drawer-row-l">
+                <span class="pl-drawer-ico">${iconSvg('layers')}</span>
+                <div style="min-width:0">
+                  <div class="pl-drawer-label">Categories</div>
+                  <div class="pl-drawer-sub">${(typeof CATEGORIES !== 'undefined' ? CATEGORIES.length : 20)} psychology domains</div>
+                </div>
+              </div>
+              ${iconSvg('chevron-right')}
+            </button>
+            <button type="button" class="pl-drawer-row" data-drw-push="recent">
+              <div class="pl-drawer-row-l">
+                <span class="pl-drawer-ico">${iconSvg('clock')}</span>
+                <div style="min-width:0">
+                  <div class="pl-drawer-label">Recent Lessons</div>
+                  <div class="pl-drawer-sub">${hist.length ? (hist.length + ' recently opened') : 'Jump back into reading'}</div>
+                </div>
+              </div>
+              ${iconSvg('chevron-right')}
+            </button>
+            <button type="button" class="pl-drawer-row" data-drw-push="tools">
+              <div class="pl-drawer-row-l">
+                <span class="pl-drawer-ico">${iconSvg('compass')}</span>
+                <div style="min-width:0">
+                  <div class="pl-drawer-label">Study Tools</div>
+                  <div class="pl-drawer-sub">Search, Play, Focus Arena &amp; Stats</div>
+                </div>
+              </div>
+              ${iconSvg('chevron-right')}
+            </button>
+
+            <div class="pl-drawer-sec">Community &amp; Messaging</div>
+            <button type="button" class="pl-drawer-row" data-drw-act="community">
+              <div class="pl-drawer-row-l">
+                <span class="pl-drawer-ico">${iconSvg('clapperboard')}</span>
+                <div style="min-width:0">
+                  <div class="pl-drawer-label">Community &amp; Videos</div>
+                  <div class="pl-drawer-sub">Posts, study videos, MCQ polls</div>
+                </div>
+              </div>
+              ${iconSvg('chevron-right')}
+            </button>
+            <button type="button" class="pl-drawer-row" data-drw-act="inbox">
+              <div class="pl-drawer-row-l">
+                <span class="pl-drawer-ico">${iconSvg('mail')}</span>
+                <div style="min-width:0">
+                  <div class="pl-drawer-label">Inbox &amp; Requests</div>
+                  <div class="pl-drawer-sub">Primary chats &amp; message requests</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px">
+                ${plV34.requestThreads > 0 ? `<span class="pl-drawer-pill">${plV34.requestThreads}</span>` : ''}
+                ${iconSvg('chevron-right')}
+              </div>
+            </button>
+            <button type="button" class="pl-drawer-row" data-drw-act="notifications">
+              <div class="pl-drawer-row-l">
+                <span class="pl-drawer-ico">${iconSvg('bell')}</span>
+                <div style="min-width:0">
+                  <div class="pl-drawer-label">Notifications</div>
+                  <div class="pl-drawer-sub">Activity alerts &amp; phone updates</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px">
+                ${plV34.unreadNotifs > 0 ? `<span class="pl-drawer-pill">${plV34.unreadNotifs}</span>` : ''}
+                ${iconSvg('chevron-right')}
+              </div>
+            </button>
+
+            <div class="pl-drawer-sec">App &amp; Support</div>
+            <button type="button" class="pl-drawer-row" data-drw-push="settings">
+              <div class="pl-drawer-row-l">
+                <span class="pl-drawer-ico">${iconSvg('sliders-horizontal')}</span>
+                <div style="min-width:0">
+                  <div class="pl-drawer-label">Quick Settings</div>
+                  <div class="pl-drawer-sub">Light, Sepia, Dark &amp; phone alerts</div>
+                </div>
+              </div>
+              ${iconSvg('chevron-right')}
+            </button>
+            <button type="button" class="pl-drawer-row" data-drw-act="support">
+              <div class="pl-drawer-row-l">
+                <span class="pl-drawer-ico">${iconSvg('life-buoy')}</span>
+                <div style="min-width:0">
+                  <div class="pl-drawer-label">Help &amp; Support</div>
+                  <div class="pl-drawer-sub">Report lesson issue, tickets &amp; FAQ</div>
+                </div>
+              </div>
+              ${iconSvg('chevron-right')}
+            </button>
+          `;
+        } else if (view === 'categories') {
+          const cats = typeof CATEGORIES !== 'undefined' ? CATEGORIES : [];
+          contentHtml = cats.map((c) => `
+            <button type="button" class="pl-drawer-row" data-drw-cat="${escH(c.id)}">
+              <div class="pl-drawer-row-l">
+                <span class="pl-drawer-ico">${iconSvg(c.icon || 'book-open')}</span>
+                <div style="min-width:0">
+                  <div class="pl-drawer-label">${escH(c.title)}</div>
+                  <div class="pl-drawer-sub">${(c.units || []).length} units</div>
+                </div>
+              </div>
+              ${iconSvg('chevron-right')}
+            </button>
+          `).join('');
+        } else if (view === 'recent') {
+          const hist = typeof readJson === 'function' ? readJson(K.HISTORY, []) : [];
+          if (!hist.length) {
+            contentHtml = `
+              <div class="pl-empty-box">
+                <span class="pl-empty-ico">${iconSvg('book-open')}</span>
+                <div style="font-weight:700;font-size:0.88rem">No recent lessons yet</div>
+                <div style="font-size:0.76rem;color:var(--pm-muted)">Open any category in Read to start tracking your recent lessons.</div>
+              </div>
+            `;
+          } else {
+            contentHtml = hist.slice(0, 15).map((h, idx) => `
+              <button type="button" class="pl-drawer-row" data-drw-hist="${idx}">
+                <div class="pl-drawer-row-l">
+                  <span class="pl-drawer-ico">${iconSvg('file-text')}</span>
+                  <div style="min-width:0">
+                    <div class="pl-drawer-label">${escH(h.partTitle || h.title || ('Lesson ' + (idx + 1)))}</div>
+                    <div class="pl-drawer-sub">${escH(h.catTitle || '')}${h.unitTitle ? (' · ' + escH(h.unitTitle)) : ''}</div>
+                  </div>
+                </div>
+                ${iconSvg('chevron-right')}
+              </button>
+            `).join('');
+          }
+        } else if (view === 'tools') {
+          contentHtml = `
+            <button type="button" class="pl-drawer-row" data-drw-tool="search">
+              <div class="pl-drawer-row-l"><span class="pl-drawer-ico">${iconSvg('search')}</span><div><div class="pl-drawer-label">Global Search</div><div class="pl-drawer-sub">Search lessons &amp; glossary</div></div></div>
+              ${iconSvg('chevron-right')}
+            </button>
+            <button type="button" class="pl-drawer-row" data-drw-tool="play">
+              <div class="pl-drawer-row-l"><span class="pl-drawer-ico">${iconSvg('brain-circuit')}</span><div><div class="pl-drawer-label">Practice &amp; Play</div><div class="pl-drawer-sub">Quizzes, recall &amp; challenges</div></div></div>
+              ${iconSvg('chevron-right')}
+            </button>
+            <button type="button" class="pl-drawer-row" data-drw-tool="arena">
+              <div class="pl-drawer-row-l"><span class="pl-drawer-ico">${iconSvg('swords')}</span><div><div class="pl-drawer-label">Focus Arena</div><div class="pl-drawer-sub">Timed sprints &amp; DND lock</div></div></div>
+              ${iconSvg('chevron-right')}
+            </button>
+            <button type="button" class="pl-drawer-row" data-drw-tool="profile">
+              <div class="pl-drawer-row-l"><span class="pl-drawer-ico">${iconSvg('bar-chart-3')}</span><div><div class="pl-drawer-label">Knowledge Dashboard</div><div class="pl-drawer-sub">Mastery stats &amp; achievements</div></div></div>
+              ${iconSvg('chevron-right')}
+            </button>
+          `;
+        } else if (view === 'settings') {
+          const mode = typeof getThemeMode === 'function' ? getThemeMode() : 'system';
+          const phonePerm = hasPhoneNotifPermission();
+          contentHtml = `
+            <div class="pl-drawer-sec">App Theme</div>
+            <div class="pl-grid-2x2" style="padding:0 0.15rem 0.5rem">
+              ${['light', 'sepia', 'dark', 'system'].map((tm) => `
+                <button type="button" class="pm-btn ${mode === tm ? 'pm-btn-primary' : 'pm-btn-secondary'} pm-btn-sm" data-drw-theme="${tm}">
+                  ${tm === 'light' ? (iconSvg('sun') + ' Light') : tm === 'sepia' ? (iconSvg('book-open') + ' Sepia') : tm === 'dark' ? (iconSvg('moon') + ' Dark') : (iconSvg('monitor') + ' System')}
+                </button>
+              `).join('')}
+            </div>
+            <div class="pl-drawer-sec">Phone Notifications</div>
+            <button type="button" class="pl-drawer-row" data-drw-set="notif_perm">
+              <div class="pl-drawer-row-l">
+                <span class="pl-drawer-ico">${iconSvg(phonePerm ? 'bell-ring' : 'bell-off')}</span>
+                <div>
+                  <div class="pl-drawer-label">${phonePerm ? 'Phone Alerts Enabled' : 'Allow Phone Notifications'}</div>
+                  <div class="pl-drawer-sub">${phonePerm ? 'Tap to send a test alert' : 'Receive real Android system notifications'}</div>
+                </div>
+              </div>
+              ${iconSvg('chevron-right')}
+            </button>
+            <div class="pl-drawer-sec">Sync &amp; Updates</div>
+            <button type="button" class="pl-drawer-row" data-drw-set="ota">
+              <div class="pl-drawer-row-l">
+                <span class="pl-drawer-ico">${iconSvg('refresh-cw')}</span>
+                <div>
+                  <div class="pl-drawer-label">Check for App Updates</div>
+                  <div class="pl-drawer-sub">Synced: ${escH(localStorage.getItem(K.REMOTE_VERSION) || 'Built-in')}</div>
+                </div>
+              </div>
+              ${iconSvg('chevron-right')}
+            </button>
+          `;
+        }
+
+        panel.innerHTML = `
+          <div class="pl-drawer-head">
+            <div class="pl-drawer-title">
+              ${!isRoot ? `<button type="button" class="pm-icon-btn" id="pl-drw-back" aria-label="Back">${iconSvg('arrow-left')}</button>` : ''}
+              <span>${escH(titles[view] || 'Menu')}</span>
+            </div>
+            <button type="button" class="pm-icon-btn" id="pl-drw-close" aria-label="Close">${iconSvg('x')}</button>
+          </div>
+          <div class="pl-drawer-scroll">${contentHtml}</div>
+        `;
+        paintIcons();
+
+        panel.querySelector('#pl-drw-close')?.addEventListener('click', closePlRightDrawer);
+        panel.querySelector('#pl-drw-back')?.addEventListener('click', () => {
+          if (plV34.drawerStack.length > 1) plV34.drawerStack.pop();
+          renderRightDrawer();
+        });
+        panel.querySelectorAll('[data-drw-push]').forEach((b) => {
+          b.addEventListener('click', () => {
+            plV34.drawerStack.push(b.getAttribute('data-drw-push'));
+            renderRightDrawer();
+          });
+        });
+        panel.querySelectorAll('[data-drw-act]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const act = b.getAttribute('data-drw-act');
+            closePlRightDrawer();
+            if (act === 'account') { if (typeof openPlAuthModal === 'function') openPlAuthModal(getSession() ? 'account' : 'login'); }
+            else if (act === 'community') openPlCommunity();
+            else if (act === 'inbox') openPlInbox();
+            else if (act === 'notifications') openPlNotifications();
+            else if (act === 'support') openPlSupport();
+          });
+        });
+        panel.querySelectorAll('[data-drw-cat]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const cid = b.getAttribute('data-drw-cat');
+            closePlRightDrawer();
+            if (typeof appState !== 'undefined') {
+              appState.tab = 'read';
+              appState.subView = 'category';
+              appState.selectedCatId = cid;
+              if (typeof render === 'function') render();
+            }
+          });
+        });
+        panel.querySelectorAll('[data-drw-hist]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const idx = Number(b.getAttribute('data-drw-hist'));
+            const hist = typeof readJson === 'function' ? readJson(K.HISTORY, []) : [];
+            const item = hist[idx];
+            closePlRightDrawer();
+            if (item && typeof appState !== 'undefined') {
+              appState.tab = 'read';
+              appState.selectedCatId = item.catId || appState.selectedCatId;
+              appState.selectedUnitIdx = item.unitIdx != null ? item.unitIdx : 0;
+              appState.selectedPartIdx = item.partIdx != null ? item.partIdx : 0;
+              appState.subView = 'reader';
+              if (typeof render === 'function') render();
+            }
+          });
+        });
+        panel.querySelectorAll('[data-drw-tool]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const t = b.getAttribute('data-drw-tool');
+            closePlRightDrawer();
+            if (t === 'search') { if (typeof openGlobalSearchModal === 'function') openGlobalSearchModal(); }
+            else if (typeof appState !== 'undefined') {
+              appState.tab = t;
+              appState.subView = 'main';
+              if (typeof render === 'function') render();
+            }
+          });
+        });
+        panel.querySelectorAll('[data-drw-theme]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const tm = b.getAttribute('data-drw-theme');
+            if (typeof applyThemeMode === 'function') applyThemeMode(tm);
+            if (typeof render === 'function') render();
+            renderRightDrawer();
+          });
+        });
+        panel.querySelectorAll('[data-drw-set]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const s = b.getAttribute('data-drw-set');
+            if (s === 'notif_perm') {
+              if (hasPhoneNotifPermission()) {
+                sendPhoneNotification('test_' + Date.now(), 'Psycholexicon Alert', 'Phone notifications are working properly.');
+                if (typeof showToast === 'function') showToast('Test phone notification sent');
+              } else {
+                requestPhoneNotifPermission();
+              }
+            } else if (s === 'ota') {
+              closePlRightDrawer();
+              if (typeof syncRemoteContent === 'function') syncRemoteContent(true);
+            }
+          });
+        });
+      }
+
+      /* ====================================================================
+         2. REAL NOTIFICATIONS PANEL + PHONE NOTIFICATIONS
+         ==================================================================== */
+      function openPlNotifications() {
+        let el = document.getElementById('pl-notif-overlay');
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'pl-notif-overlay';
+          el.className = 'pl-overlay-screen';
+          document.body.appendChild(el);
+        }
+        renderNotificationsOverlay(true);
+        pollNotifications(false).then(() => renderNotificationsOverlay(false));
+      }
+
+      function notifIconFor(type) {
+        if (type === 'like') return 'heart';
+        if (type === 'comment') return 'message-circle';
+        if (type === 'follow') return 'user-plus';
+        if (type === 'dm') return 'mail';
+        if (type === 'dm_request') return 'inbox';
+        return 'megaphone';
+      }
+
+      function renderNotificationsOverlay(loading) {
+        const el = document.getElementById('pl-notif-overlay');
+        if (!el) return;
+        const phonePerm = hasPhoneNotifPermission();
+        const list = plV34.notifications || [];
+        el.innerHTML = `
+          <div class="pl-overlay-bar">
+            <div style="display:flex;align-items:center;gap:0.55rem">
+              <button type="button" class="pm-icon-btn" id="pl-nt-close">${iconSvg('arrow-left')}</button>
+              <div>
+                <div style="font-weight:800;font-size:0.95rem">Notifications</div>
+                <div style="font-size:0.7rem;color:var(--pm-muted)">Real activity &amp; official updates</div>
+              </div>
+            </div>
+            ${getToken() && plV34.unreadNotifs > 0 ? `<button type="button" class="pm-btn pm-btn-secondary pm-btn-sm" id="pl-nt-readall">${iconSvg('check-check')} Mark read</button>` : ''}
+          </div>
+          <div class="pl-overlay-body">
+            <div class="pl-post-card" style="flex-direction:row;align-items:center;justify-content:space-between;gap:0.75rem">
+              <div style="display:flex;align-items:center;gap:0.65rem;min-width:0">
+                <span class="pl-drawer-ico">${iconSvg(phonePerm ? 'bell-ring' : 'bell')}</span>
+                <div style="min-width:0">
+                  <div style="font-weight:800;font-size:0.84rem">${phonePerm ? 'Phone Notifications Allowed' : 'Enable Phone Notifications'}</div>
+                  <div style="font-size:0.72rem;color:var(--pm-muted)">${phonePerm ? 'You will receive alerts on your phone when new updates arrive.' : 'Allow notifications so alerts appear in your phone status bar.'}</div>
+                </div>
+              </div>
+              <button type="button" class="pm-btn ${phonePerm ? 'pm-btn-secondary' : 'pm-btn-primary'} pm-btn-sm" id="pl-nt-perm-btn" style="flex-shrink:0">
+                ${phonePerm ? 'Test' : 'Allow'}
+              </button>
+            </div>
+
+            ${loading && !list.length ? `<div class="pl-empty-box"><div style="font-size:0.82rem;color:var(--pm-muted)">Loading notifications...</div></div>` : ''}
+            ${!loading && !list.length ? `
+              <div class="pl-empty-box">
+                <span class="pl-empty-ico">${iconSvg('bell')}</span>
+                <div style="font-weight:800;font-size:0.9rem">No notifications yet</div>
+                <div style="font-size:0.76rem;color:var(--pm-muted);max-width:290px">When someone likes or comments on your post, follows you, sends a message, or when an official update is published, it will appear here.</div>
+              </div>
+            ` : list.map((n) => `
+              <button type="button" class="pl-post-card" style="text-align:left;${!n.isRead ? 'border-color:var(--pm-accent);' : ''}" data-nt-type="${escH(n.type || '')}">
+                <div style="display:flex;align-items:flex-start;gap:0.7rem">
+                  <span class="pl-drawer-ico">${iconSvg(notifIconFor(n.type))}</span>
+                  <div style="flex:1;min-width:0">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem">
+                      <span style="font-weight:800;font-size:0.84rem">${escH(n.title)}</span>
+                      <span style="font-size:0.68rem;color:var(--pm-muted);white-space:nowrap">${escH(relTime(n.createdAt))}</span>
+                    </div>
+                    <div style="font-size:0.78rem;color:var(--pm-muted);margin-top:3px;line-height:1.45">${escH(n.body)}</div>
+                  </div>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+        `;
+        paintIcons();
+        el.querySelector('#pl-nt-close')?.addEventListener('click', () => el.remove());
+        el.querySelector('#pl-nt-perm-btn')?.addEventListener('click', () => {
+          if (hasPhoneNotifPermission()) {
+            sendPhoneNotification('test_' + Date.now(), 'Psycholexicon', 'Phone notifications are active on this device.');
+            if (typeof showToast === 'function') showToast('Test phone notification sent');
+          } else {
+            requestPhoneNotifPermission();
+          }
+        });
+        el.querySelector('#pl-nt-readall')?.addEventListener('click', async () => {
+          try {
+            await commFetch('/notifications/read', { method: 'POST', body: {} });
+            plV34.notifications.forEach((n) => { n.isRead = true; });
+            plV34.unreadNotifs = 0;
+            updateNotifBadgeUi();
+            renderNotificationsOverlay(false);
+          } catch (e) { if (typeof showToast === 'function') showToast(e.message); }
+        });
+        el.querySelectorAll('[data-nt-type]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const t = b.getAttribute('data-nt-type');
+            if (t === 'dm' || t === 'dm_request') {
+              el.remove();
+              plV34.inboxTab = t === 'dm_request' ? 'requests' : 'primary';
+              openPlInbox();
+            } else if (t === 'like' || t === 'comment' || t === 'follow') {
+              el.remove();
+              openPlCommunity();
+            }
+          });
+        });
+      }
+
+      /* ====================================================================
+         3. REAL SOCIAL / COMMUNITY FEED (TEXT, VIDEOS, MCQ POLLS, PROFILES)
+         ==================================================================== */
+      function openPlCommunity() {
+        let el = document.getElementById('pl-community-overlay');
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'pl-community-overlay';
+          el.className = 'pl-overlay-screen';
+          document.body.appendChild(el);
+        }
+        renderCommunityOverlay(true);
+        loadCommunityPosts();
+      }
+
+      async function loadCommunityPosts() {
+        try {
+          const q = plV34.postFilter && plV34.postFilter !== 'all' ? ('?filter=' + encodeURIComponent(plV34.postFilter)) : '';
+          const data = await commFetch('/posts' + q);
+          plV34.posts = Array.isArray(data.posts) ? data.posts : [];
+          renderCommunityOverlay(false);
+        } catch (e) {
+          renderCommunityOverlay(false, e.message);
+        }
+      }
+
+      function renderCommunityOverlay(loading, errMsg) {
+        const el = document.getElementById('pl-community-overlay');
+        if (!el) return;
+        const filters = [
+          { id: 'all', label: 'All', ic: 'sparkles' },
+          { id: 'text', label: 'Posts', ic: 'file-text' },
+          { id: 'video', label: 'Videos', ic: 'video' },
+          { id: 'poll', label: 'MCQ Polls', ic: 'bar-chart-2' },
+          { id: 'following', label: 'Following', ic: 'users' },
+        ];
+        const sess = getSession();
+
+        const composerHtml = plV34.composerOpen ? `
+          <div class="pl-post-card" style="border-color:var(--pm-accent)">
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <strong style="font-size:0.88rem">Create New Post</strong>
+              <button type="button" class="pm-icon-btn" id="pl-comp-close">${iconSvg('x')}</button>
+            </div>
+            <div class="pl-chip-row">
+              ${[
+                { id: 'text', label: 'Text Post', ic: 'file-text' },
+                { id: 'video', label: 'Video Post', ic: 'video' },
+                { id: 'poll', label: 'MCQ Poll', ic: 'bar-chart-2' },
+              ].map((ct) => `
+                <button type="button" class="pl-chip ${plV34.composerType === ct.id ? 'active' : ''}" data-comp-type="${ct.id}">${iconSvg(ct.ic)} ${ct.label}</button>
+              `).join('')}
+            </div>
+            <input id="pl-comp-topic" class="pl-input" placeholder="Topic (e.g. Cognitive Psychology, CBT, Research Methods)" maxlength="60" />
+            <textarea id="pl-comp-body" class="pl-input" rows="3" placeholder="${plV34.composerType === 'poll' ? 'Ask your psychology question...' : 'Share a study insight, clinical takeaway, or discussion...'}"></textarea>
+            ${plV34.composerType === 'video' ? `<input id="pl-comp-video" class="pl-input" placeholder="Video URL (YouTube link or direct .mp4 / .webm URL)" />` : ''}
+            ${plV34.composerType === 'poll' ? `
+              <div style="display:grid;gap:0.4rem">
+                <input class="pl-input pl-poll-in" placeholder="Option A" />
+                <input class="pl-input pl-poll-in" placeholder="Option B" />
+                <input class="pl-input pl-poll-in" placeholder="Option C (optional)" />
+                <input class="pl-input pl-poll-in" placeholder="Option D (optional)" />
+                <input id="pl-comp-exp" class="pl-input" placeholder="Explanation shown after voting (optional)" />
+              </div>
+            ` : ''}
+            <button type="button" class="pm-btn pm-btn-primary" id="pl-comp-submit">${iconSvg('send')} Publish Now</button>
+          </div>
+        ` : '';
+
+        const postsHtml = (plV34.posts || []).map((p) => {
+          const isMe = sess && sess.id && String(sess.id) === String(p.authorId);
+          const pollHtml = (p.postType === 'poll' && Array.isArray(p.pollOptions) && p.pollOptions.length) ? (() => {
+            const totalVotes = (p.pollCounts || []).reduce((a, b) => a + Number(b || 0), 0);
+            const hasVoted = p.myVote !== null && p.myVote !== undefined;
+            return `
+              <div style="display:flex;flex-direction:column;gap:0.4rem">
+                ${p.pollOptions.map((opt, idx) => {
+                  const cnt = Number((p.pollCounts || [])[idx] || 0);
+                  const pct = totalVotes ? Math.round((cnt / totalVotes) * 100) : 0;
+                  const mine = hasVoted && Number(p.myVote) === idx;
+                  return `
+                    <button type="button" class="pl-poll-opt ${mine ? 'voted' : ''}" data-vote-post="${escH(p.id)}" data-vote-idx="${idx}">
+                      ${hasVoted ? `<span class="pl-poll-bar" style="width:${pct}%"></span>` : ''}
+                      <span style="position:relative;z-index:1">${escH(opt)}</span>
+                      ${hasVoted ? `<span style="position:relative;z-index:1;font-size:0.74rem;color:var(--pm-muted)">${pct}% (${cnt})</span>` : ''}
+                    </button>
+                  `;
+                }).join('')}
+                ${hasVoted && p.pollExplanation ? `<div style="font-size:0.76rem;color:var(--pm-muted);background:var(--pm-bg);padding:0.55rem 0.7rem;border-radius:10px;border:1px solid var(--pm-border)">${escH(p.pollExplanation)}</div>` : ''}
+              </div>
+            `;
+          })() : '';
+
+          const commentsBox = plV34.expandedComments[p.id] ? `
+            <div style="border-top:1px solid var(--pm-border);padding-top:0.55rem;display:flex;flex-direction:column;gap:0.45rem">
+              ${(plV34.expandedComments[p.id].items || []).map((c) => `
+                <div style="background:var(--pm-bg);padding:0.5rem 0.65rem;border-radius:10px;font-size:0.78rem">
+                  <div style="display:flex;justify-content:space-between;gap:0.4rem">
+                    <strong>${escH(c.authorName)}</strong>
+                    <span style="color:var(--pm-muted);font-size:0.68rem">${escH(relTime(c.createdAt))}</span>
+                  </div>
+                  <div style="margin-top:2px;color:var(--pm-text)">${escH(c.body)}</div>
+                </div>
+              `).join('') || `<div style="font-size:0.75rem;color:var(--pm-muted)">No comments yet. Start the discussion.</div>`}
+              <div style="display:flex;gap:0.4rem">
+                <input class="pl-input" id="pl-cm-in-${escH(p.id)}" placeholder="Write a comment..." />
+                <button type="button" class="pm-btn pm-btn-primary pm-btn-sm" data-cm-send="${escH(p.id)}">${iconSvg('send')}</button>
+              </div>
+            </div>
+          ` : '';
+
+          return `
+            <article class="pl-post-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem">
+                <button type="button" style="display:flex;align-items:center;gap:0.6rem;text-align:left;min-width:0" data-open-prof="${escH(p.authorId)}">
+                  <span class="pl-avatar">${escH(initials(p.authorName))}</span>
+                  <div style="min-width:0">
+                    <div style="display:flex;align-items:center;gap:0.35rem;flex-wrap:wrap">
+                      <span style="font-weight:800;font-size:0.85rem">${escH(p.authorName)}</span>
+                      ${p.isOfficial ? `<span class="pm-badge is-mastered" style="font-size:0.64rem;padding:1px 6px">${iconSvg('badge-check')} Official</span>` : ''}
+                    </div>
+                    <div style="font-size:0.7rem;color:var(--pm-muted)">${escH(relTime(p.createdAt))}${p.topic ? (' · ' + escH(p.topic)) : ''}</div>
+                  </div>
+                </button>
+                ${!isMe ? `
+                  <button type="button" class="pm-btn ${p.authorFollowed ? 'pm-btn-secondary' : 'pm-btn-primary'} pm-btn-sm" data-follow-id="${escH(p.authorId)}">
+                    ${p.authorFollowed ? 'Following' : 'Follow'}
+                  </button>
+                ` : ''}
+              </div>
+              <div style="font-size:0.87rem;line-height:1.55;white-space:pre-wrap">${escH(p.body)}</div>
+              ${p.postType === 'video' && p.videoUrl ? renderVideoEmbedHtml(p.videoUrl) : ''}
+              ${pollHtml}
+              <div class="pl-action-bar">
+                <button type="button" class="pl-act-btn ${p.likedByMe ? 'active' : ''}" data-like-post="${escH(p.id)}">${iconSvg('heart')} ${p.likes || 0}</button>
+                <button type="button" class="pl-act-btn" data-cm-toggle="${escH(p.id)}">${iconSvg('message-circle')} ${p.commentsCount || 0}</button>
+                ${!isMe ? `<button type="button" class="pl-act-btn" data-dm-author="${escH(p.authorId)}">${iconSvg('mail')} Message</button>` : ''}
+                <button type="button" class="pl-act-btn" style="margin-left:auto" data-rep-post="${escH(p.id)}" title="Report Post">${iconSvg('flag')}</button>
+              </div>
+              ${commentsBox}
+            </article>
+          `;
+        }).join('');
+
+        el.innerHTML = `
+          <div class="pl-overlay-bar">
+            <div style="display:flex;align-items:center;gap:0.55rem">
+              <button type="button" class="pm-icon-btn" id="pl-comm-close">${iconSvg('arrow-left')}</button>
+              <div>
+                <div style="font-weight:800;font-size:0.95rem">Community &amp; Videos</div>
+                <div style="font-size:0.7rem;color:var(--pm-muted)">Real learner posts, videos &amp; MCQ polls</div>
+              </div>
+            </div>
+            <button type="button" class="pm-btn pm-btn-primary pm-btn-sm" id="pl-comm-new">${iconSvg('plus')} Post</button>
+          </div>
+          <div class="pl-overlay-body">
+            <div class="pl-chip-row">
+              ${filters.map((f) => `<button type="button" class="pl-chip ${plV34.postFilter === f.id ? 'active' : ''}" data-comm-f="${f.id}">${iconSvg(f.ic)} ${f.label}</button>`).join('')}
+            </div>
+            ${composerHtml}
+            ${errMsg ? `<div class="pl-empty-box"><div style="color:var(--pm-danger);font-weight:700;font-size:0.84rem">${escH(errMsg)}</div></div>` : ''}
+            ${loading && !plV34.posts.length ? `<div class="pl-empty-box"><div style="font-size:0.82rem;color:var(--pm-muted)">Loading community feed...</div></div>` : ''}
+            ${!loading && !errMsg && !plV34.posts.length ? `
+              <div class="pl-empty-box">
+                <span class="pl-empty-ico">${iconSvg('clapperboard')}</span>
+                <div style="font-weight:800;font-size:0.92rem">No posts here yet</div>
+                <div style="font-size:0.76rem;color:var(--pm-muted);max-width:290px">Share the first psychology insight, study video, or MCQ poll with the community.</div>
+                <button type="button" class="pm-btn pm-btn-primary pm-btn-sm" id="pl-comm-first-btn" style="margin-top:0.35rem">${iconSvg('plus')} Create First Post</button>
+              </div>
+            ` : postsHtml}
+          </div>
+        `;
+        paintIcons();
+
+        el.querySelector('#pl-comm-close')?.addEventListener('click', () => el.remove());
+        const openComp = () => {
+          if (!requireSignIn('create a post')) return;
+          plV34.composerOpen = !plV34.composerOpen;
+          renderCommunityOverlay(false);
+        };
+        el.querySelector('#pl-comm-new')?.addEventListener('click', openComp);
+        el.querySelector('#pl-comm-first-btn')?.addEventListener('click', openComp);
+        el.querySelector('#pl-comp-close')?.addEventListener('click', () => { plV34.composerOpen = false; renderCommunityOverlay(false); });
+        el.querySelectorAll('[data-comp-type]').forEach((b) => {
+          b.addEventListener('click', () => {
+            plV34.composerType = b.getAttribute('data-comp-type');
+            renderCommunityOverlay(false);
+          });
+        });
+        el.querySelector('#pl-comp-submit')?.addEventListener('click', async () => {
+          const body = (el.querySelector('#pl-comp-body')?.value || '').trim();
+          const topic = (el.querySelector('#pl-comp-topic')?.value || '').trim();
+          const payload = { postType: plV34.composerType, body, topic };
+          if (plV34.composerType === 'video') {
+            payload.videoUrl = (el.querySelector('#pl-comp-video')?.value || '').trim();
+          } else if (plV34.composerType === 'poll') {
+            payload.pollOptions = Array.from(el.querySelectorAll('.pl-poll-in')).map((i) => i.value.trim()).filter(Boolean);
+            payload.pollExplanation = (el.querySelector('#pl-comp-exp')?.value || '').trim();
+          }
+          try {
+            await commFetch('/posts', { method: 'POST', body: payload });
+            plV34.composerOpen = false;
+            if (typeof showToast === 'function') showToast('Published to Community');
+            loadCommunityPosts();
+          } catch (e) { if (typeof showToast === 'function') showToast(e.message); }
+        });
+        el.querySelectorAll('[data-comm-f]').forEach((b) => {
+          b.addEventListener('click', () => {
+            plV34.postFilter = b.getAttribute('data-comm-f');
+            renderCommunityOverlay(true);
+            loadCommunityPosts();
+          });
+        });
+        el.querySelectorAll('[data-like-post]').forEach((b) => {
+          b.addEventListener('click', async () => {
+            if (!requireSignIn('like posts')) return;
+            const pid = b.getAttribute('data-like-post');
+            try {
+              const res = await commFetch('/posts/' + encodeURIComponent(pid) + '/like', { method: 'POST', body: {} });
+              const p = plV34.posts.find((x) => x.id === pid);
+              if (p) { p.likedByMe = res.liked; p.likes = res.likes; renderCommunityOverlay(false); }
+            } catch (e) { if (typeof showToast === 'function') showToast(e.message); }
+          });
+        });
+        el.querySelectorAll('[data-vote-post]').forEach((b) => {
+          b.addEventListener('click', async () => {
+            if (!requireSignIn('vote on polls')) return;
+            const pid = b.getAttribute('data-vote-post');
+            const idx = Number(b.getAttribute('data-vote-idx'));
+            try {
+              await commFetch('/posts/' + encodeURIComponent(pid) + '/vote', { method: 'POST', body: { optionIdx: idx } });
+              loadCommunityPosts();
+            } catch (e) { if (typeof showToast === 'function') showToast(e.message); }
+          });
+        });
+        el.querySelectorAll('[data-cm-toggle]').forEach((b) => {
+          b.addEventListener('click', async () => {
+            const pid = b.getAttribute('data-cm-toggle');
+            if (plV34.expandedComments[pid]) {
+              delete plV34.expandedComments[pid];
+              renderCommunityOverlay(false);
+              return;
+            }
+            try {
+              const res = await commFetch('/posts/' + encodeURIComponent(pid) + '/comments');
+              plV34.expandedComments[pid] = { items: res.comments || [] };
+              renderCommunityOverlay(false);
+            } catch (e) { if (typeof showToast === 'function') showToast(e.message); }
+          });
+        });
+        el.querySelectorAll('[data-cm-send]').forEach((b) => {
+          b.addEventListener('click', async () => {
+            if (!requireSignIn('comment')) return;
+            const pid = b.getAttribute('data-cm-send');
+            const inp = el.querySelector('#pl-cm-in-' + CSS.escape(pid));
+            const text = (inp?.value || '').trim();
+            if (!text) return;
+            try {
+              const res = await commFetch('/posts/' + encodeURIComponent(pid) + '/comments', { method: 'POST', body: { body: text } });
+              if (!plV34.expandedComments[pid]) plV34.expandedComments[pid] = { items: [] };
+              plV34.expandedComments[pid].items.push(res.comment);
+              const p = plV34.posts.find((x) => x.id === pid);
+              if (p) p.commentsCount = (p.commentsCount || 0) + 1;
+              renderCommunityOverlay(false);
+            } catch (e) { if (typeof showToast === 'function') showToast(e.message); }
+          });
+        });
+        el.querySelectorAll('[data-follow-id]').forEach((b) => {
+          b.addEventListener('click', async () => {
+            if (!requireSignIn('follow learners')) return;
+            const lid = b.getAttribute('data-follow-id');
+            try {
+              const res = await commFetch('/follow/' + encodeURIComponent(lid), { method: 'POST', body: {} });
+              plV34.posts.forEach((p) => { if (p.authorId === lid) p.authorFollowed = res.following; });
+              renderCommunityOverlay(false);
+            } catch (e) { if (typeof showToast === 'function') showToast(e.message); }
+          });
+        });
+        el.querySelectorAll('[data-open-prof]').forEach((b) => {
+          b.addEventListener('click', () => openPublicProfileModal(b.getAttribute('data-open-prof')));
+        });
+        el.querySelectorAll('[data-dm-author]').forEach((b) => {
+          b.addEventListener('click', () => startDmWithLearner(b.getAttribute('data-dm-author')));
+        });
+        el.querySelectorAll('[data-rep-post]').forEach((b) => {
+          b.addEventListener('click', async () => {
+            if (!requireSignIn('report posts')) return;
+            const pid = b.getAttribute('data-rep-post');
+            try {
+              await commFetch('/posts/' + encodeURIComponent(pid) + '/report', { method: 'POST', body: { reason: 'Reported by learner' } });
+              if (typeof showToast === 'function') showToast('Post reported for moderation review');
+            } catch (e) { if (typeof showToast === 'function') showToast(e.message); }
+          });
+        });
+      }
+
+      async function openPublicProfileModal(learnerId) {
+        if (!learnerId) return;
+        let sheet = document.getElementById('pl-profile-modal');
+        if (!sheet) {
+          sheet = document.createElement('div');
+          sheet.id = 'pl-profile-modal';
+          sheet.className = 'pl-modal-sheet';
+          sheet.addEventListener('click', (ev) => { if (ev.target === sheet) sheet.remove(); });
+          document.body.appendChild(sheet);
+        }
+        sheet.innerHTML = `<div class="pl-modal-card"><div style="font-size:0.84rem;color:var(--pm-muted)">Loading profile...</div></div>`;
+        try {
+          const data = await commFetch('/profile/' + encodeURIComponent(learnerId));
+          const pr = data.profile || data;
+          const sess = getSession();
+          const isMe = sess && String(sess.id) === String(pr.id);
+          sheet.innerHTML = `
+            <div class="pl-modal-card">
+              <div style="display:flex;align-items:center;justify-content:space-between">
+                <div style="display:flex;align-items:center;gap:0.7rem">
+                  <span class="pl-avatar" style="width:46px;height:46px;font-size:1rem">${escH(initials(pr.name))}</span>
+                  <div>
+                    <div style="font-weight:800;font-size:1rem">${escH(pr.name)}</div>
+                    <div style="font-size:0.74rem;color:var(--pm-muted)">${pr.followsMe ? 'Follows you' : 'Psycholexicon Learner'}</div>
+                  </div>
+                </div>
+                <button type="button" class="pm-icon-btn" id="pl-prof-m-close">${iconSvg('x')}</button>
+              </div>
+              <div class="pm-grid-3">
+                <div class="pm-card" style="background:var(--pm-bg);padding:0.6rem;text-align:center"><div style="font-weight:800">${pr.postsCount || 0}</div><div style="font-size:0.7rem;color:var(--pm-muted)">Posts</div></div>
+                <div class="pm-card" style="background:var(--pm-bg);padding:0.6rem;text-align:center"><div style="font-weight:800">${pr.followersCount || 0}</div><div style="font-size:0.7rem;color:var(--pm-muted)">Followers</div></div>
+                <div class="pm-card" style="background:var(--pm-bg);padding:0.6rem;text-align:center"><div style="font-weight:800">${pr.followingCount || 0}</div><div style="font-size:0.7rem;color:var(--pm-muted)">Following</div></div>
+              </div>
+              ${!isMe ? `
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem">
+                  <button type="button" class="pm-btn ${pr.isFollowing ? 'pm-btn-secondary' : 'pm-btn-primary'}" id="pl-prof-m-follow">${iconSvg(pr.isFollowing ? 'user-check' : 'user-plus')} ${pr.isFollowing ? 'Following' : 'Follow'}</button>
+                  <button type="button" class="pm-btn pm-btn-secondary" id="pl-prof-m-dm">${iconSvg('mail')} Message</button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+          paintIcons();
+          sheet.querySelector('#pl-prof-m-close')?.addEventListener('click', () => sheet.remove());
+          sheet.querySelector('#pl-prof-m-follow')?.addEventListener('click', async () => {
+            if (!requireSignIn('follow learners')) return;
+            try {
+              await commFetch('/follow/' + encodeURIComponent(pr.id), { method: 'POST', body: {} });
+              openPublicProfileModal(pr.id);
+              loadCommunityPosts();
+            } catch (e) { if (typeof showToast === 'function') showToast(e.message); }
+          });
+          sheet.querySelector('#pl-prof-m-dm')?.addEventListener('click', () => {
+            sheet.remove();
+            startDmWithLearner(pr.id);
+          });
+        } catch (e) {
+          sheet.innerHTML = `<div class="pl-modal-card"><div style="color:var(--pm-danger);font-size:0.84rem">${escH(e.message)}</div></div>`;
+        }
+      }
+
+      /* ====================================================================
+         4. REAL INSTAGRAM / MESSENGER-STYLE INBOX (PRIMARY & REQUESTS)
+         ==================================================================== */
+      async function startDmWithLearner(learnerId) {
+        if (!requireSignIn('message learners')) return;
+        try {
+          const res = await commFetch('/inbox/start', { method: 'POST', body: { targetLearnerId: learnerId } });
+          plV34.inboxTab = res.folder === 'requests' ? 'requests' : 'primary';
+          plV34.activeThreadId = res.threadId;
+          openPlInbox();
+        } catch (e) { if (typeof showToast === 'function') showToast(e.message); }
+      }
+
+      function openPlInbox() {
+        if (!requireSignIn('open your inbox')) return;
+        let el = document.getElementById('pl-inbox-overlay');
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'pl-inbox-overlay';
+          el.className = 'pl-overlay-screen';
+          document.body.appendChild(el);
+        }
+        renderInboxOverlay(true);
+        loadInboxData();
+      }
+
+      async function loadInboxData() {
+        try {
+          const data = await commFetch('/inbox');
+          plV34.threads = Array.isArray(data.threads) ? data.threads : [];
+          plV34.requestThreads = plV34.threads.filter((t) => t.folder === 'requests').length;
+          if (plV34.activeThreadId) {
+            const th = await commFetch('/inbox/' + encodeURIComponent(plV34.activeThreadId));
+            plV34.activeThreadData = th;
+          }
+          renderInboxOverlay(false);
+        } catch (e) {
+          renderInboxOverlay(false, e.message);
+        }
+      }
+
+      function followLabelFor(t) {
+        if (t.iFollowOther && t.otherFollowsMe) return 'Mutual';
+        if (t.iFollowOther) return 'Following';
+        if (t.otherFollowsMe) return 'Follows you';
+        return 'Not following';
+      }
+
+      function renderInboxOverlay(loading, errMsg) {
+        const el = document.getElementById('pl-inbox-overlay');
+        if (!el) return;
+
+        // Active Thread Chat View
+        if (plV34.activeThreadId) {
+          const thMeta = plV34.threads.find((x) => x.id === plV34.activeThreadId) || {};
+          const msgs = (plV34.activeThreadData && plV34.activeThreadData.messages) || [];
+          const isRequest = thMeta.folder === 'requests';
+          el.innerHTML = `
+            <div class="pl-overlay-bar">
+              <div style="display:flex;align-items:center;gap:0.55rem;min-width:0">
+                <button type="button" class="pm-icon-btn" id="pl-dm-back">${iconSvg('arrow-left')}</button>
+                <span class="pl-avatar">${escH(initials(thMeta.otherName || 'L'))}</span>
+                <div style="min-width:0">
+                  <div style="font-weight:800;font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escH(thMeta.otherName || 'Conversation')}</div>
+                  <div style="font-size:0.7rem;color:var(--pm-muted)">${escH(followLabelFor(thMeta))}</div>
+                </div>
+              </div>
+              ${thMeta.otherId ? `<button type="button" class="pm-btn pm-btn-secondary pm-btn-sm" id="pl-dm-prof">${iconSvg('user')} Profile</button>` : ''}
+            </div>
+            <div class="pl-overlay-body" id="pl-dm-scroll" style="gap:0.5rem">
+              ${isRequest ? `
+                <div class="pl-post-card" style="border-color:var(--pm-accent);background:var(--pm-surface-2)">
+                  <div style="font-weight:800;font-size:0.84rem">Message Request</div>
+                  <div style="font-size:0.76rem;color:var(--pm-muted);line-height:1.45">${escH(thMeta.otherName || 'This learner')} wants to message you. They won't know you've seen this until you accept.</div>
+                  <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.2rem">
+                    <button type="button" class="pm-btn pm-btn-primary pm-btn-sm" data-dm-act="accept">${iconSvg('check')} Accept</button>
+                    <button type="button" class="pm-btn pm-btn-secondary pm-btn-sm" data-dm-act="accept_follow">${iconSvg('user-plus')} Accept &amp; Follow Back</button>
+                    <button type="button" class="pm-btn pm-btn-secondary pm-btn-sm" data-dm-act="delete">${iconSvg('trash-2')} Delete</button>
+                    <button type="button" class="pm-btn pm-btn-secondary pm-btn-sm" style="color:var(--pm-danger)" data-dm-act="block">${iconSvg('ban')} Block</button>
+                  </div>
+                </div>
+              ` : ''}
+              ${msgs.length ? msgs.map((m) => `
+                <div class="pl-dm-bubble ${m.fromMe ? 'me' : 'them'}">
+                  <div>${escH(m.body)}</div>
+                  <div style="font-size:0.65rem;opacity:0.72;margin-top:3px;text-align:right">${escH(relTime(m.createdAt))}</div>
+                </div>
+              `).join('') : `<div class="pl-empty-box"><div style="font-size:0.8rem;color:var(--pm-muted)">No messages yet. Say hello!</div></div>`}
+            </div>
+            ${!isRequest ? `
+              <div style="display:flex;gap:0.45rem;padding:0.65rem 0.85rem;background:var(--pm-surface);border-top:1px solid var(--pm-border);flex-shrink:0">
+                <input id="pl-dm-input" class="pl-input" placeholder="Write a message..." />
+                <button type="button" class="pm-btn pm-btn-primary pm-btn-sm" id="pl-dm-send">${iconSvg('send')}</button>
+              </div>
+            ` : ''}
+          `;
+          paintIcons();
+          const sc = el.querySelector('#pl-dm-scroll');
+          if (sc) sc.scrollTop = sc.scrollHeight;
+          el.querySelector('#pl-dm-back')?.addEventListener('click', () => {
+            plV34.activeThreadId = null;
+            plV34.activeThreadData = null;
+            renderInboxOverlay(false);
+          });
+          el.querySelector('#pl-dm-prof')?.addEventListener('click', () => openPublicProfileModal(thMeta.otherId));
+          el.querySelectorAll('[data-dm-act]').forEach((b) => {
+            b.addEventListener('click', async () => {
+              const act = b.getAttribute('data-dm-act');
+              try {
+                if (act === 'accept_follow') {
+                  await commFetch('/inbox/' + encodeURIComponent(plV34.activeThreadId) + '/action', { method: 'POST', body: { action: 'accept' } });
+                  if (thMeta.otherId) await commFetch('/follow/' + encodeURIComponent(thMeta.otherId), { method: 'POST', body: {} });
+                  if (typeof showToast === 'function') showToast('Accepted & followed back');
+                  plV34.inboxTab = 'primary';
+                } else {
+                  await commFetch('/inbox/' + encodeURIComponent(plV34.activeThreadId) + '/action', { method: 'POST', body: { action: act } });
+                  if (act === 'delete' || act === 'block') {
+                    plV34.activeThreadId = null;
+                    plV34.activeThreadData = null;
+                  } else {
+                    plV34.inboxTab = 'primary';
+                  }
+                }
+                loadInboxData();
+              } catch (e) { if (typeof showToast === 'function') showToast(e.message); }
+            });
+          });
+          const sendFn = async () => {
+            const inp = el.querySelector('#pl-dm-input');
+            const body = (inp?.value || '').trim();
+            if (!body) return;
+            inp.value = '';
+            try {
+              await commFetch('/inbox/' + encodeURIComponent(plV34.activeThreadId) + '/messages', { method: 'POST', body: { body } });
+              loadInboxData();
+            } catch (e) { if (typeof showToast === 'function') showToast(e.message); }
+          };
+          el.querySelector('#pl-dm-send')?.addEventListener('click', sendFn);
+          el.querySelector('#pl-dm-input')?.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') sendFn(); });
+          return;
+        }
+
+        // Thread List View (Primary vs Requests)
+        const primaryThreads = plV34.threads.filter((t) => t.folder !== 'requests');
+        const reqThreads = plV34.threads.filter((t) => t.folder === 'requests');
+        const visible = plV34.inboxTab === 'requests' ? reqThreads : primaryThreads;
+
+        el.innerHTML = `
+          <div class="pl-overlay-bar">
+            <div style="display:flex;align-items:center;gap:0.55rem">
+              <button type="button" class="pm-icon-btn" id="pl-inb-close">${iconSvg('arrow-left')}</button>
+              <div>
+                <div style="font-weight:800;font-size:0.95rem">Inbox &amp; Requests</div>
+                <div style="font-size:0.7rem;color:var(--pm-muted)">Direct messages with learners</div>
+              </div>
+            </div>
+            <button type="button" class="pm-icon-btn" id="pl-inb-refresh" title="Refresh">${iconSvg('refresh-cw')}</button>
+          </div>
+          <div class="pl-overlay-body">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.45rem">
+              <button type="button" class="pm-btn ${plV34.inboxTab === 'primary' ? 'pm-btn-primary' : 'pm-btn-secondary'} pm-btn-sm" data-inb-tab="primary">
+                ${iconSvg('message-square')} Primary (${primaryThreads.length})
+              </button>
+              <button type="button" class="pm-btn ${plV34.inboxTab === 'requests' ? 'pm-btn-primary' : 'pm-btn-secondary'} pm-btn-sm" data-inb-tab="requests">
+                ${iconSvg('inbox')} Requests (${reqThreads.length})
+              </button>
+            </div>
+            ${errMsg ? `<div class="pl-empty-box"><div style="color:var(--pm-danger);font-size:0.82rem">${escH(errMsg)}</div></div>` : ''}
+            ${loading && !plV34.threads.length ? `<div class="pl-empty-box"><div style="font-size:0.82rem;color:var(--pm-muted)">Loading conversations...</div></div>` : ''}
+            ${!loading && !errMsg && !visible.length ? `
+              <div class="pl-empty-box">
+                <span class="pl-empty-ico">${iconSvg(plV34.inboxTab === 'requests' ? 'inbox' : 'mail')}</span>
+                <div style="font-weight:800;font-size:0.9rem">${plV34.inboxTab === 'requests' ? 'No message requests' : 'No primary conversations yet'}</div>
+                <div style="font-size:0.76rem;color:var(--pm-muted);max-width:290px">${plV34.inboxTab === 'requests' ? 'Messages from learners you do not follow yet will land here for your approval.' : 'Tap any learner in Community & Videos to follow or send them a message.'}</div>
+              </div>
+            ` : visible.map((t) => `
+              <button type="button" class="pl-drawer-row" data-open-th="${escH(t.id)}">
+                <div class="pl-drawer-row-l" style="flex:1">
+                  <span class="pl-avatar">${escH(initials(t.otherName))}</span>
+                  <div style="min-width:0;flex:1">
+                    <div style="display:flex;align-items:center;gap:0.4rem">
+                      <span class="pl-drawer-label">${escH(t.otherName)}</span>
+                      <span class="pm-badge" style="font-size:0.62rem;padding:1px 6px">${escH(followLabelFor(t))}</span>
+                    </div>
+                    <div class="pl-drawer-sub">${escH(t.lastMessage || 'Tap to open chat')}</div>
+                  </div>
+                </div>
+                <span style="font-size:0.68rem;color:var(--pm-muted);white-space:nowrap">${escH(relTime(t.updatedAt))}</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+        paintIcons();
+        el.querySelector('#pl-inb-close')?.addEventListener('click', () => el.remove());
+        el.querySelector('#pl-inb-refresh')?.addEventListener('click', () => loadInboxData());
+        el.querySelectorAll('[data-inb-tab]').forEach((b) => {
+          b.addEventListener('click', () => {
+            plV34.inboxTab = b.getAttribute('data-inb-tab');
+            renderInboxOverlay(false);
+          });
+        });
+        el.querySelectorAll('[data-open-th]').forEach((b) => {
+          b.addEventListener('click', () => {
+            plV34.activeThreadId = b.getAttribute('data-open-th');
+            loadInboxData();
+          });
+        });
+      }
+
+      /* ====================================================================
+         5. REAL HELP & SUPPORT (LESSON ISSUE REPORT, TICKETS, FAQ, DIAGNOSTICS)
+         ==================================================================== */
+      function openPlSupport() {
+        let el = document.getElementById('pl-support-overlay');
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'pl-support-overlay';
+          el.className = 'pl-overlay-screen';
+          document.body.appendChild(el);
+        }
+        renderSupportOverlay();
+        if (getToken()) {
+          commFetch('/support/mine').then((d) => {
+            plV34.myTickets = Array.isArray(d.tickets) ? d.tickets : [];
+            renderSupportOverlay();
+          }).catch(() => {});
+        }
+      }
+
+      function getCurrentLessonContext() {
+        try {
+          if (typeof appState !== 'undefined' && appState.tab === 'read' && appState.subView === 'reader') {
+            const cat = (CATEGORIES || []).find((c) => c.id === appState.selectedCatId);
+            const unit = cat?.units?.[appState.selectedUnitIdx || 0];
+            const part = unit?.parts?.[appState.selectedPartIdx || 0];
+            if (cat && unit && part) {
+              return {
+                id: `${cat.id}:u${appState.selectedUnitIdx || 0}:p${appState.selectedPartIdx || 0}`,
+                label: `${cat.title} › ${unit.title} › ${part}`,
+              };
+            }
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      function renderSupportOverlay() {
+        const el = document.getElementById('pl-support-overlay');
+        if (!el) return;
+        const lessonCtx = getCurrentLessonContext();
+        const sess = getSession();
+        const otaVer = localStorage.getItem(K.REMOTE_VERSION) || '2026.12.17.34';
+        const diagText = [
+          'App: Psycholexicon Sync',
+          'OTA Version: ' + otaVer,
+          'Theme: ' + (typeof getThemeMode === 'function' ? getThemeMode() : 'system'),
+          'Account: ' + (sess ? (sess.plan || 'free_trial') : 'guest'),
+          'Phone Notifications: ' + (hasPhoneNotifPermission() ? 'allowed' : 'not_allowed'),
+          'Online: ' + (navigator.onLine ? 'yes' : 'no'),
+        ].join(' | ');
+
+        const faqs = [
+          { q: 'How do I unlock Intermediate & Advanced units?', a: 'Open Profile → View Paid Tiers / Status or sign in with your verified account to sync your plan.' },
+          { q: 'How do I enable Sepia mode across the entire app?', a: 'Open the right-side Menu → Quick Settings (or Profile → Theme Appearance) and tap Sepia.' },
+          { q: 'How do Message Requests work in Inbox?', a: 'Messages from learners you do not follow land in Requests. They cannot see that you read them until you tap Accept.' },
+          { q: 'Why did I not get a phone notification?', a: 'Tap the Bell icon in the top bar and press Allow under Enable Phone Notifications.' },
+        ];
+
+        el.innerHTML = `
+          <div class="pl-overlay-bar">
+            <div style="display:flex;align-items:center;gap:0.55rem">
+              <button type="button" class="pm-icon-btn" id="pl-sup-close">${iconSvg('arrow-left')}</button>
+              <div>
+                <div style="font-weight:800;font-size:0.95rem">Help &amp; Support</div>
+                <div style="font-size:0.7rem;color:var(--pm-muted)">Report lesson issues, submit tickets &amp; FAQ</div>
+              </div>
+            </div>
+          </div>
+          <div class="pl-overlay-body">
+            <div class="pl-post-card">
+              <div style="font-weight:800;font-size:0.9rem;display:flex;align-items:center;gap:0.45rem">${iconSvg('life-buoy')} Submit Support Request</div>
+              ${lessonCtx ? `<div style="font-size:0.74rem;color:var(--pm-accent);background:var(--pm-surface-2);padding:0.45rem 0.65rem;border-radius:9px">Auto-tagged lesson: ${escH(lessonCtx.label)}</div>` : ''}
+              <select id="pl-sup-cat" class="pl-input">
+                <option value="lesson_issue" ${lessonCtx ? 'selected' : ''}>Report Lesson Content Issue</option>
+                <option value="bug">App Bug / Technical Issue</option>
+                <option value="account">Account &amp; Plan Access</option>
+                <option value="feature">Feature Request</option>
+                <option value="general">General Support</option>
+              </select>
+              <input id="pl-sup-subj" class="pl-input" placeholder="Short subject" maxlength="120" value="${lessonCtx ? ('Lesson issue: ' + escH(lessonCtx.label.slice(0, 80))) : ''}" />
+              <textarea id="pl-sup-msg" class="pl-input" rows="3" placeholder="Describe what happened or what needs fixing..."></textarea>
+              <button type="button" class="pm-btn pm-btn-primary" id="pl-sup-send">${iconSvg('send')} Send Support Ticket</button>
+            </div>
+
+            ${plV34.myTickets.length ? `
+              <div class="pl-post-card">
+                <div style="font-weight:800;font-size:0.88rem">My Submitted Tickets (${plV34.myTickets.length})</div>
+                ${plV34.myTickets.map((t) => `
+                  <div style="background:var(--pm-bg);border:1px solid var(--pm-border);border-radius:11px;padding:0.65rem;display:flex;justify-content:space-between;gap:0.5rem">
+                    <div style="min-width:0">
+                      <div style="font-weight:700;font-size:0.82rem">${escH(t.subject)}</div>
+                      <div style="font-size:0.73rem;color:var(--pm-muted);margin-top:2px">${escH(t.message)}</div>
+                      <div style="font-size:0.68rem;color:var(--pm-muted);margin-top:3px">${escH(relTime(t.createdAt))}</div>
+                    </div>
+                    <span class="pm-badge ${t.status === 'RESOLVED' ? 'is-mastered' : 'is-progress'}" style="height:fit-content">${escH(t.status)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            <div class="pl-post-card">
+              <div style="font-weight:800;font-size:0.88rem;display:flex;align-items:center;gap:0.45rem">${iconSvg('help-circle')} Frequently Asked Questions</div>
+              ${faqs.map((f) => `
+                <details style="background:var(--pm-bg);border:1px solid var(--pm-border);border-radius:10px;padding:0.55rem 0.7rem">
+                  <summary style="font-weight:700;font-size:0.8rem;cursor:pointer">${escH(f.q)}</summary>
+                  <div style="font-size:0.76rem;color:var(--pm-muted);margin-top:0.35rem;line-height:1.45">${escH(f.a)}</div>
+                </details>
+              `).join('')}
+            </div>
+
+            <div class="pl-post-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem">
+                <div style="font-weight:800;font-size:0.86rem;display:flex;align-items:center;gap:0.4rem">${iconSvg('cpu')} App Diagnostics</div>
+                <button type="button" class="pm-btn pm-btn-secondary pm-btn-sm" id="pl-sup-copy">${iconSvg('copy')} Copy</button>
+              </div>
+              <div style="font-size:0.72rem;color:var(--pm-muted);line-height:1.5;word-break:break-word">${escH(diagText)}</div>
+            </div>
+          </div>
+        `;
+        paintIcons();
+        el.querySelector('#pl-sup-close')?.addEventListener('click', () => el.remove());
+        el.querySelector('#pl-sup-copy')?.addEventListener('click', () => {
+          try { navigator.clipboard.writeText(diagText); } catch (_) {}
+          if (typeof showToast === 'function') showToast('Diagnostics copied');
+        });
+        el.querySelector('#pl-sup-send')?.addEventListener('click', async () => {
+          if (!requireSignIn('submit a support ticket')) return;
+          const category = el.querySelector('#pl-sup-cat')?.value || 'general';
+          const subject = (el.querySelector('#pl-sup-subj')?.value || '').trim();
+          const message = (el.querySelector('#pl-sup-msg')?.value || '').trim();
+          if (!subject || !message) {
+            if (typeof showToast === 'function') showToast('Please enter both subject and message');
+            return;
+          }
+          try {
+            await commFetch('/support', {
+              method: 'POST',
+              body: { category, subject, message, lessonId: lessonCtx?.id || undefined, appVersion: otaVer },
+            });
+            if (typeof showToast === 'function') showToast('Support ticket submitted');
+            el.querySelector('#pl-sup-subj').value = '';
+            el.querySelector('#pl-sup-msg').value = '';
+            const d = await commFetch('/support/mine');
+            plV34.myTickets = Array.isArray(d.tickets) ? d.tickets : [];
+            renderSupportOverlay();
+          } catch (e) { if (typeof showToast === 'function') showToast(e.message); }
+        });
+      }
+
+      /* ── Hardware Back Handler & Public Hooks ── */
+      window.handlePlV34Back = function() {
+        const pm = document.getElementById('pl-profile-modal');
+        if (pm) { pm.remove(); return true; }
+        const sup = document.getElementById('pl-support-overlay');
+        if (sup) { sup.remove(); return true; }
+        const nt = document.getElementById('pl-notif-overlay');
+        if (nt) { nt.remove(); return true; }
+        const inb = document.getElementById('pl-inbox-overlay');
+        if (inb) {
+          if (plV34.activeThreadId) {
+            plV34.activeThreadId = null;
+            plV34.activeThreadData = null;
+            renderInboxOverlay(false);
+          } else {
+            inb.remove();
+          }
+          return true;
+        }
+        const comm = document.getElementById('pl-community-overlay');
+        if (comm) { comm.remove(); return true; }
+        if (plV34.drawerOpen) {
+          if (plV34.drawerStack.length > 1) {
+            plV34.drawerStack.pop();
+            renderRightDrawer();
+          } else {
+            closePlRightDrawer();
+          }
+          return true;
+        }
+        return false;
+      };
+
+      window.openPlRightDrawer = openPlRightDrawer;
+      window.openPlNotifications = openPlNotifications;
+      window.openPlCommunity = openPlCommunity;
+      window.openPlInbox = openPlInbox;
+      window.openPlSupport = openPlSupport;
+
+      // Start background notification polling (updates badge & dispatches phone alerts for new unread items)
+      setTimeout(() => {
+        pollNotifications(true);
+        if (!plV34.notifPollTimer) {
+          plV34.notifPollTimer = setInterval(() => {
+            if (navigator.onLine) pollNotifications(true);
+          }, 60000);
+        }
+      }, 2500);
+    })();
   </script>
 </body>
 </html>

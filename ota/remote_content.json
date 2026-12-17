@@ -1,12 +1,13 @@
 {
-  "version": "2026.12.17.33",
+  "version": "2026.12.17.34",
   "announcement": "",
   "announcements": [],
   "premiumMcqs": [],
   "pricing": {},
   "articles": {},
   "terms": [],
-  "updated_at": "2026-12-17T23:18:00+05:30",
+  "updated_at": "2026-12-17T20:00:00Z",
   "curriculum_version": "2026.12.17-114u",
-  "updatedAt": "2026-12-18T00:50:00+05:30"
+  "updatedAt": "2026-12-18T00:50:00+05:30",
+  "notes": "v34: App-wide Sepia theme, Right-side drill-down drawer, Real PostgreSQL Community (Posts/Videos/Polls), Instagram/Messenger-style Primary & Requests Inbox, Real Notifications + Native Android Phone Notifications, and Customer Support."
 }

@@ -2,8 +2,16 @@ package com.psycholexicon.sync.app
 
 import android.annotation.SuppressLint
 import android.app.ActivityManager
+import android.Manifest
 import android.app.AlertDialog
+import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.pm.PackageManager
+import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
@@ -54,7 +62,9 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val KEY_OTA_VERSION = "ota_version"
-        private const val BUNDLED_ASSET_VERSION = "2026.12.17.14"
+        private const val BUNDLED_ASSET_VERSION = "2026.12.17.34"
+        private const val NOTIF_CHANNEL_ID = "psycholexicon_alerts"
+        private const val REQ_POST_NOTIFICATIONS = 4091
         private const val OTA_MANIFEST_URL =
             "https://raw.githubusercontent.com/Rains746/Psycholexicon-sync1/main/ota/remote_content.json"
         private const val KEY_CURRICULUM_VERSION = "ota_curriculum_version"
@@ -406,6 +416,88 @@ private fun getOtaVersion(): String =
                 }
             } catch (_: Exception) {}
         }
+
+        @JavascriptInterface
+        fun hasNotificationPermission(): Boolean {
+            return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                ContextCompat.checkSelfPermission(
+                    this@MainActivity,
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) == PackageManager.PERMISSION_GRANTED
+            } else {
+                NotificationManagerCompat.from(this@MainActivity).areNotificationsEnabled()
+            }
+        }
+
+        @JavascriptInterface
+        fun requestNotificationPermission() {
+            runOnUiThread {
+                try {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        if (ContextCompat.checkSelfPermission(
+                                this@MainActivity,
+                                Manifest.permission.POST_NOTIFICATIONS
+                            ) == PackageManager.PERMISSION_GRANTED
+                        ) {
+                            notifyNotificationPermissionChanged(true)
+                        } else {
+                            ActivityCompat.requestPermissions(
+                                this@MainActivity,
+                                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                                REQ_POST_NOTIFICATIONS
+                            )
+                        }
+                    } else {
+                        val enabled = NotificationManagerCompat.from(this@MainActivity).areNotificationsEnabled()
+                        if (!enabled) {
+                            val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                                putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                            }
+                            startActivity(intent)
+                        }
+                        notifyNotificationPermissionChanged(enabled)
+                    }
+                } catch (_: Exception) {}
+            }
+        }
+
+        @JavascriptInterface
+        fun showLocalNotification(id: Int, title: String, body: String) {
+            runOnUiThread {
+                try {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                        ContextCompat.checkSelfPermission(
+                            this@MainActivity,
+                            Manifest.permission.POST_NOTIFICATIONS
+                        ) != PackageManager.PERMISSION_GRANTED
+                    ) {
+                        return@runOnUiThread
+                    }
+                    ensureNotificationChannel()
+                    val openIntent = Intent(this@MainActivity, MainActivity::class.java).apply {
+                        flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    }
+                    val piFlags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                    } else {
+                        PendingIntent.FLAG_UPDATE_CURRENT
+                    }
+                    val pendingIntent = PendingIntent.getActivity(this@MainActivity, id, openIntent, piFlags)
+                    val safeTitle = title.trim().ifEmpty { "Psycholexicon" }
+                    val safeBody = body.trim()
+                    val notif = NotificationCompat.Builder(this@MainActivity, NOTIF_CHANNEL_ID)
+                        .setSmallIcon(R.mipmap.ic_launcher)
+                        .setContentTitle(safeTitle)
+                        .setContentText(safeBody)
+                        .setStyle(NotificationCompat.BigTextStyle().bigText(safeBody))
+                        .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                        .setAutoCancel(true)
+                        .setContentIntent(pendingIntent)
+                        .build()
+                    NotificationManagerCompat.from(this@MainActivity).notify(id, notif)
+                } catch (_: Exception) {}
+            }
+        }
     }
 
     inner class SyncBridge {
@@ -459,6 +551,7 @@ private fun getOtaVersion(): String =
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ensureNotificationChannel()
 
         db = Room.databaseBuilder(
             applicationContext,
@@ -666,6 +759,45 @@ private fun getOtaVersion(): String =
             }
         }
         return super.onKeyDown(keyCode, event)
+    }
+
+    private fun ensureNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            try {
+                val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
+                val channel = NotificationChannel(
+                    NOTIF_CHANNEL_ID,
+                    "Psycholexicon Notifications",
+                    NotificationManager.IMPORTANCE_DEFAULT
+                ).apply {
+                    description = "Community replies, follows, direct messages, and curriculum announcements"
+                }
+                nm.createNotificationChannel(channel)
+            } catch (_: Exception) {}
+        }
+    }
+
+    private fun notifyNotificationPermissionChanged(granted: Boolean) {
+        if (::webView.isInitialized) {
+            webView.post {
+                webView.evaluateJavascript(
+                    "if(window.onNotificationPermissionChanged)window.onNotificationPermissionChanged($granted);",
+                    null
+                )
+            }
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_POST_NOTIFICATIONS) {
+            val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
+            notifyNotificationPermissionChanged(granted)
+        }
     }
 
     private fun notifyFocusStatusChanged() {

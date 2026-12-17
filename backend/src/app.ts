@@ -8,6 +8,8 @@ import { errorHandler, structuredLogger } from './middleware/auth';
 import { createAuthRouter } from './routes/auth';
 import { createLearnerAuthRouter } from './routes/learnerAuth';
 import { createAdminLearnersRouter } from './routes/adminLearners';
+import { createCommunityRouter } from './routes/community';
+import { createAdminCommunityRouter } from './routes/adminCommunity';
 import { createCurriculumRouter } from './routes/curriculum';
 import { createContentRouter } from './routes/content';
 import { createSyncAndPublishRouter } from './routes/syncAndPublish';
@@ -20,16 +22,18 @@ export function createApp(db: DatabaseAdapter): express.Express {
   const learnerCors = cors({
     origin: '*',
     credentials: false,
-    methods: ['GET', 'POST', 'OPTIONS'],
+    methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
   });
   const adminCors = cors({ origin: env.corsOrigins, credentials: true });
 
-  // Public learner auth endpoints use Bearer JWTs (no cookies) and must accept Android WebView origins (null, file://, appassets).
+  // Public learner & community endpoints use Bearer JWTs (no cookies) and must accept Android WebView origins (null, file://, appassets).
   app.options('/api/v1/learner/*', learnerCors);
   app.use('/api/v1/learner', learnerCors);
+  app.options('/api/v1/community/*', learnerCors);
+  app.use('/api/v1/community', learnerCors);
   app.use((req, res, next) => {
-    if (req.path.startsWith('/api/v1/learner')) return next();
+    if (req.path.startsWith('/api/v1/learner') || req.path.startsWith('/api/v1/community')) return next();
     return adminCors(req, res, next);
   });
 
@@ -39,6 +43,7 @@ export function createApp(db: DatabaseAdapter): express.Express {
   if (env.nodeEnv !== 'test') {
     app.use('/api/v1/sync', rateLimit({ windowMs: env.rateLimitWindowMs, max: env.rateLimitMaxPublic, standardHeaders: true, legacyHeaders: false }));
     app.use('/api/v1/learner', rateLimit({ windowMs: env.rateLimitWindowMs, max: 60, standardHeaders: true, legacyHeaders: false }));
+    app.use('/api/v1/community', rateLimit({ windowMs: env.rateLimitWindowMs, max: 180, standardHeaders: true, legacyHeaders: false }));
     app.use('/api/v1', rateLimit({ windowMs: env.rateLimitWindowMs, max: env.rateLimitMaxAdmin, standardHeaders: true, legacyHeaders: false }));
   }
 
@@ -48,7 +53,9 @@ export function createApp(db: DatabaseAdapter): express.Express {
 
   app.use('/api/v1/auth', createAuthRouter(db));
   app.use('/api/v1/learner', createLearnerAuthRouter(db));
+  app.use('/api/v1/community', createCommunityRouter(db));
   app.use('/api/v1/admin/learners', createAdminLearnersRouter(db));
+  app.use('/api/v1/admin/community', createAdminCommunityRouter(db));
   app.use('/api/v1', createSyncAndPublishRouter(db));
   app.use('/api/v1', createCurriculumRouter(db));
   app.use('/api/v1', createContentRouter(db));
