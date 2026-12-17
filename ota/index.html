@@ -8775,12 +8775,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
     initCurriculumBundle();
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootApp);
     else bootApp();
-  })();
-  
-    
-  </script>
 
-  <script>
     /* ======================================================================
        PSYCHOLEXICON v34 — REAL RIGHT-SIDE DRILL-DOWN DRAWER, COMMUNITY FEED,
        INSTAGRAM/MESSENGER INBOX (PRIMARY & REQUESTS), REAL NOTIFICATIONS +
@@ -8873,6 +8868,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
 
       function paintIcons() {
         if (typeof refreshIcons === 'function') refreshIcons();
+        else if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
       }
 
       /* ── Phone Notification Permission & Dispatch (Android Native + Web Fallback) ── */
@@ -9303,7 +9299,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
             if (typeof appState !== 'undefined') {
               appState.tab = 'read';
               appState.subView = 'category';
-              appState.selectedCatId = cid;
+              appState.catId = cid;
               if (typeof render === 'function') render();
             }
           });
@@ -9316,9 +9312,9 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
             closePlRightDrawer();
             if (item && typeof appState !== 'undefined') {
               appState.tab = 'read';
-              appState.selectedCatId = item.catId || appState.selectedCatId;
-              appState.selectedUnitIdx = item.unitIdx != null ? item.unitIdx : 0;
-              appState.selectedPartIdx = item.partIdx != null ? item.partIdx : 0;
+              appState.catId = item.catId || appState.catId;
+              appState.unitIdx = item.unitIdx != null ? item.unitIdx : 0;
+              appState.partIdx = item.partIdx != null ? item.partIdx : 0;
               appState.subView = 'reader';
               if (typeof render === 'function') render();
             }
@@ -10069,12 +10065,12 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       function getCurrentLessonContext() {
         try {
           if (typeof appState !== 'undefined' && appState.tab === 'read' && appState.subView === 'reader') {
-            const cat = (CATEGORIES || []).find((c) => c.id === appState.selectedCatId);
-            const unit = cat?.units?.[appState.selectedUnitIdx || 0];
-            const part = unit?.parts?.[appState.selectedPartIdx || 0];
+            const cat = (CATEGORIES || []).find((c) => c.id === appState.catId);
+            const unit = cat?.units?.[appState.unitIdx || 0];
+            const part = unit?.parts?.[appState.partIdx || 0];
             if (cat && unit && part) {
               return {
-                id: `${cat.id}:u${appState.selectedUnitIdx || 0}:p${appState.selectedPartIdx || 0}`,
+                id: `${cat.id}:u${appState.unitIdx || 0}:p${appState.partIdx || 0}`,
                 label: `${cat.title} › ${unit.title} › ${part}`,
               };
             }
@@ -10245,6 +10241,11 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         }
       }, 2500);
     })();
+  
+  })();
+  
+    
   </script>
+
 </body>
 </html>
