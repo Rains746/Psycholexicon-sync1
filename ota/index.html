@@ -223,6 +223,13 @@
     html.dark-theme .pm-hero .pm-badge.is-mastered {
       background: rgba(6, 95, 70, 0.92); color: #ECFDF5; border-color: #34D399;
     }
+    .pm-hero .pm-badge.is-progress { background: #EFF6FF; color: #1D4ED8; border-color: rgba(191, 219, 254, 0.95); }
+    .pm-hero .pm-badge.is-revision { background: #FFFBEB; color: #B45309; border-color: rgba(253, 230, 138, 0.95); }
+    .pm-hero .pm-badge.is-danger { background: #FEF2F2; color: #B91C1C; border-color: rgba(254, 202, 202, 0.95); }
+    html.dark-theme .pm-hero .pm-badge.is-progress { background: rgba(30, 58, 138, 0.92); color: #EFF6FF; border-color: #60A5FA; }
+    html.dark-theme .pm-hero .pm-badge.is-revision { background: rgba(120, 53, 15, 0.92); color: #FEF3C7; border-color: #FBBF24; }
+    html.dark-theme .pm-hero .pm-badge.is-danger { background: rgba(127, 29, 29, 0.92); color: #FEE2E2; border-color: #F87171; }
+    .pm-hero .pm-btn-secondary { background: rgba(255, 255, 255, 0.16); color: #FFFFFF; border-color: rgba(255, 255, 255, 0.34); }
     .pm-btn-success { background: rgba(5, 150, 105, 0.16); color: var(--pm-success); border-color: rgba(5, 150, 105, 0.4); }
     .pm-btn-danger { background: rgba(220, 38, 38, 0.15); color: var(--pm-danger); border-color: rgba(220, 38, 38, 0.4); }
     .pm-btn-gold { background: rgba(217, 119, 6, 0.16); color: var(--pm-gold); border-color: rgba(217, 119, 6, 0.42); }
@@ -356,7 +363,7 @@
       position: relative; flex-shrink: 0; width: 100%; z-index: 30;
       background: var(--pm-nav-bg); backdrop-filter: blur(12px);
       border-top: 1px solid var(--pm-border);
-      display: grid; grid-template-columns: repeat(5, 1fr);
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
       padding: 0.32rem 0.25rem calc(0.38rem + env(safe-area-inset-bottom, 0px));
       pointer-events: auto;
     }
@@ -1604,7 +1611,7 @@
     }
     .pm-weekly-chart {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: 0.45rem;
       align-items: end;
       height: 58px;
@@ -1692,7 +1699,7 @@
     /* Priority 4: 4 Compact Learning Statistics Cards */
     .pm-lux-stats-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 0.65rem;
     }
     .pm-lux-stat-card {
@@ -1833,7 +1840,7 @@
   
     /* === Academic Luxury Milestones & Exam Analytics === */
     .pm-milestones-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.55rem; margin-top: 0.45rem;
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; margin-top: 0.45rem;
     }
     .pm-milestone-chip {
       padding: 0.65rem 0.75rem; border-radius: 13px;
@@ -3363,9 +3370,10 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       const text = String(rawBody || '').trim();
       if (!text) return '';
 
-      // Section 11: Closing Thought / Structured Revision block
+      // Section 11: Closing Thought / Structured Revision block (split inline • bullets across all 1,026 lessons)
       if (cleanTitle.includes('revision') || cleanTitle.includes('closing')) {
-        const lines = text.split(/\n+/).map(l => l.trim()).filter(l => l.length > 12);
+        const splitText = text.replace(/\s*[\u2022\u25AA\u25E6\u2023]\s*/g, '\n');
+        const lines = splitText.split(/\n+/).map(l => l.replace(/^[\-\*•·]\s*/, '').trim()).filter(l => l.length > 8);
         const items = [];
         for (const ln of lines) {
           if (items.length && /^[a-z(]/.test(ln)) items[items.length - 1] += ' ' + ln;
@@ -3375,7 +3383,10 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
           <div class="pm-ed-closing">
             <div class="pm-ed-closing-kicker">Closing Synthesis &amp; Revision Takeaways</div>
             <ul class="pm-ed-bullets" style="margin:0;background:transparent;border:none;padding:0">
-              ${items.map(it => `<li>${esc(it)}</li>`).join('')}
+              ${items.map(it => {
+                const m = it.match(/^([A-Z][A-Za-z0-9\s\/\-–&'()]{2,50}):\s+(.+)$/);
+                return m ? `<li><span class="pm-ed-lead">${esc(m[1])}:</span> ${esc(m[2])}</li>` : `<li>${esc(it)}</li>`;
+              }).join('')}
             </ul>
           </div>
         `;
@@ -3393,14 +3404,21 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         return `<ul class="pm-ed-bullets">${objs.map(o => `<li>${esc(o)}</li>`).join('')}</ul>`;
       }
 
-      // Pre-pass: split raw paragraphs, merge orphaned step numbers ("3" + "Evaluate...") onto next block
+      // Pre-pass: split raw paragraphs, merge orphaned step numbers ("3" + "Evaluate...") & bare letters ("C)")
       const rawBlocks = text.split(/\n{2,}/).map(b => b.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean);
       const blocks = [];
       for (let i = 0; i < rawBlocks.length; i++) {
         const cur = rawBlocks[i];
-        if (/^\d{1,2}\.?$/.test(cur) && i + 1 < rawBlocks.length) {
-          blocks.push(cur.replace(/\.$/, '') + '. ' + rawBlocks[i + 1]);
-          i++;
+        if (/^\d{1,2}\.?$/.test(cur)) {
+          if (i + 1 < rawBlocks.length) {
+            blocks.push(cur.replace(/\.$/, '') + '. ' + rawBlocks[i + 1]);
+            i++;
+          }
+        } else if (/^[A-Da-d][\.\)]$/.test(cur)) {
+          if (i + 1 < rawBlocks.length) {
+            blocks.push(cur + ' ' + rawBlocks[i + 1]);
+            i++;
+          }
         } else {
           blocks.push(cur);
         }
@@ -3411,8 +3429,8 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         const words = blk.split(/\s+/);
         return (
           blk.length >= 3 &&
-          blk.length <= 72 &&
-          words.length <= 9 &&
+          blk.length <= 78 &&
+          words.length <= 10 &&
           /^[A-Z0-9]/.test(blk) &&
           !/[.?!;,:]$/.test(blk) &&
           !/^[\u2022\u25AA\u25E6\u2023\-*]/.test(blk) &&
@@ -3420,9 +3438,24 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         );
       };
 
+      // Split glued heading + first column header (e.g. "Foundational Terminology Term" or "B. Scope Across Domains Domain")
+      const splitGluedTableHeader = (blk) => {
+        const knownCols = ['Term', 'School', 'Domain', 'Perspective', 'Approach', 'Stage', 'Concept', 'Theory', 'Method', 'Design', 'Level', 'Type', 'Factor', 'Phase', 'Component', 'Mechanism', 'Principle', 'Disorder', 'Technique', 'Variable', 'System', 'Brain Region', 'Structure', 'Neurotransmitter', 'Bias', 'Heuristic', 'Test', 'Scale', 'Era', 'Year', 'Breakthrough', 'Challenge', 'Dimension', 'Criterion', 'Construct', 'Model'];
+        const m1 = blk.match(/^Foundational Terminology\s+(.+)$/i);
+        if (m1) return { prefix: 'Foundational Terminology', col: m1[1].trim(), isKicker: true };
+        for (const col of knownCols) {
+          const rx = new RegExp('^(.{6,95})\\s+(' + col.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')$');
+          const m = blk.match(rx);
+          if (m && (/^[A-D]\.\s+/.test(m[1]) || /^\d+\.\d+\s+/.test(m[1]) || m[1].split(/\s+/).length >= 3)) {
+            return { prefix: m[1].trim(), col: m[2].trim(), isKicker: false };
+          }
+        }
+        return null;
+      };
+
       const formatLeadItem = (itemStr) => {
         const cleaned = itemStr.replace(/^[\u2022\u25AA\u25E6\u2023\-\*·]\s*/, '').trim();
-        const m = cleaned.match(/^((?:[A-Z]\.\s+)?[A-Z][A-Za-z0-9\s\/\-–&'()]{2,56}):\s+(.+)$/);
+        const m = cleaned.match(/^((?:[A-Z]\.\s+)?[A-Z][A-Za-z0-9\s\/\-–&'()]{2,58}):\s+(.+)$/);
         if (m) return `<span class="pm-ed-lead">${esc(m[1])}:</span> ${esc(m[2])}`;
         return esc(cleaned);
       };
@@ -3459,46 +3492,85 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
           continue;
         }
 
-        // Detect flattened 2-column PDF tables: 2 consecutive short headers followed by 2+ (label, body) pairs
-        if (
-          i + 5 < blocks.length &&
-          isStandaloneShortTitle(blocks[i]) &&
-          isStandaloneShortTitle(blocks[i + 1]) &&
-          isStandaloneShortTitle(blocks[i + 2]) &&
-          !isStandaloneShortTitle(blocks[i + 3]) &&
-          isStandaloneShortTitle(blocks[i + 4]) &&
-          !isStandaloneShortTitle(blocks[i + 5])
-        ) {
-          flushBullets();
-          const h1 = blocks[i];
-          const h2 = blocks[i + 1];
-          const rows = [];
-          let j = i + 2;
-          while (j + 1 < blocks.length && isStandaloneShortTitle(blocks[j]) && !isStandaloneShortTitle(blocks[j + 1])) {
-            rows.push([blocks[j], blocks[j + 1]]);
-            j += 2;
+        // Detect flattened 2-, 3-, or 4-column PDF tables across all lessons (including glued heading+column headers)
+        const glued = splitGluedTableHeader(blk);
+        const firstIsHeaderLike = !!glued || isStandaloneShortTitle(blk) || (blk.length <= 130 && !/[.?!;,:]$/.test(blk) && !/^[•▪◦‣\-*]/.test(blk));
+        let matchedTableCols = 0;
+        let matchedRows = [];
+        let matchedHeaders = [];
+        if (firstIsHeaderLike) {
+          for (const cols of [4, 3, 2]) {
+            if (i + cols * 2 > blocks.length) continue; // need header + at least 1 row
+            const hdrs = [glued ? glued.col : blocks[i]];
+            let hdrOk = true;
+            for (let c = 1; c < cols; c++) {
+              if (!isStandaloneShortTitle(blocks[i + c])) { hdrOk = false; break; }
+              hdrs.push(blocks[i + c]);
+            }
+            if (!hdrOk) continue;
+            // Verify repeating rows of `cols` where col 0 is short title and at least one other cell is descriptive (not all headers)
+            const rows = [];
+            let j = i + cols;
+            while (j + cols <= blocks.length) {
+              const row = blocks.slice(j, j + cols);
+              if (!(row[0].length >= 2 && row[0].length <= 90 && !/[.?!]$/.test(row[0]) && !/^[•▪◦‣]/.test(row[0]))) break;
+              // Stop if next row starts a new lettered/numbered section or has all-short cells that look like a new table header
+              if (/^[A-D]\.\s+/.test(row[0]) && row[0].length > 26) break;
+              const hasBodyCell = row.slice(1).some(cell => !isStandaloneShortTitle(cell) || cell.length > 24);
+              if (!hasBodyCell) break;
+              rows.push(row);
+              j += cols;
+            }
+            const nextIsCard = j < blocks.length && blocks[j].startsWith('@@CARD||');
+            if (rows.length >= 2 || (rows.length === 1 && (nextIsCard || !!glued))) {
+              matchedTableCols = cols;
+              matchedHeaders = hdrs;
+              matchedRows = rows;
+              break;
+            }
           }
-          out.push(`
-            <div style="overflow-x:auto;margin:0.85rem 0;border-radius:12px;border:1px solid var(--ed-border, var(--pm-border));">
-              <table class="pm-table" style="width:100%;border-collapse:collapse;font-size:0.88em;">
-                <thead>
-                  <tr style="background:var(--ed-surface, var(--pm-surface-2));">
-                    <th style="text-align:left;padding:0.6rem 0.75rem;border-bottom:1px solid var(--ed-border, var(--pm-border));color:var(--ed-strong, var(--pm-text));font-weight:800;width:36%;">${esc(h1)}</th>
-                    <th style="text-align:left;padding:0.6rem 0.75rem;border-bottom:1px solid var(--ed-border, var(--pm-border));color:var(--ed-strong, var(--pm-text));font-weight:800;">${esc(h2)}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${rows.map(([c1, c2]) => `
-                    <tr>
-                      <td style="padding:0.6rem 0.75rem;vertical-align:top;border-bottom:1px solid var(--ed-border, var(--pm-border));font-weight:700;color:var(--ed-strong, var(--pm-text));">${esc(c1)}</td>
-                      <td style="padding:0.6rem 0.75rem;vertical-align:top;border-bottom:1px solid var(--ed-border, var(--pm-border));color:var(--ed-text, var(--pm-reader-text));line-height:1.55;">${esc(c2)}</td>
+        }
+
+        if (matchedTableCols >= 2) {
+          flushBullets();
+          if (glued) {
+            if (glued.isKicker) {
+              out.push(`<div class="pm-ed-closing-kicker" style="margin-top:0.85rem">${esc(glued.prefix)}</div>`);
+            } else {
+              out.push(`<div class="pm-ed-titlebox">${esc(glued.prefix)}</div>`);
+            }
+          }
+          if (matchedTableCols === 2) {
+            out.push(`
+              <div style="overflow-x:auto;margin:0.85rem 0;border-radius:12px;border:1px solid var(--ed-border, var(--pm-border));">
+                <table class="pm-table" style="width:100%;border-collapse:collapse;font-size:0.88em;">
+                  <thead>
+                    <tr style="background:var(--ed-surface, var(--pm-surface-2));">
+                      <th style="text-align:left;padding:0.6rem 0.75rem;border-bottom:1px solid var(--ed-border, var(--pm-border));color:var(--ed-strong, var(--pm-text));font-weight:800;width:36%;">${esc(matchedHeaders[0])}</th>
+                      <th style="text-align:left;padding:0.6rem 0.75rem;border-bottom:1px solid var(--ed-border, var(--pm-border));color:var(--ed-strong, var(--pm-text));font-weight:800;">${esc(matchedHeaders[1])}</th>
                     </tr>
-                  `).join('')}
-                </tbody>
-              </table>
-            </div>
-          `);
-          i = j - 1;
+                  </thead>
+                  <tbody>
+                    ${matchedRows.map(([c1, c2]) => `
+                      <tr>
+                        <td style="padding:0.6rem 0.75rem;vertical-align:top;border-bottom:1px solid var(--ed-border, var(--pm-border));font-weight:700;color:var(--ed-strong, var(--pm-text));">${esc(c1)}</td>
+                        <td style="padding:0.6rem 0.75rem;vertical-align:top;border-bottom:1px solid var(--ed-border, var(--pm-border));color:var(--ed-text, var(--pm-reader-text));line-height:1.55;">${esc(c2)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `);
+          } else {
+            // 3- and 4-column tables render as clean mobile-friendly Editorial Cards
+            out.push(matchedRows.map(row => `
+              <div class="pm-ed-subblock">
+                <div class="pm-ed-subblock-title">${esc(row[0])}</div>
+                ${row.slice(1).map((cell, idx) => `<div style="margin-top:0.32rem;font-size:0.93em;line-height:1.58"><span class="pm-ed-lead">${esc(matchedHeaders[idx + 1])}:</span> ${esc(cell)}</div>`).join('')}
+              </div>
+            `).join('\n'));
+          }
+          i += matchedTableCols + matchedRows.length * matchedTableCols - 1;
           continue;
         }
 
