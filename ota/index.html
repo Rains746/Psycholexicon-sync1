@@ -1339,6 +1339,117 @@
     }
     .pm-recall-item.is-open .pm-recall-a { display: block; }
 
+  
+    /* === Read Tab Premium Monochrome UI & Global Search === */
+    .pm-read-progress-strip {
+      display: flex; flex-direction: column; gap: 0.6rem;
+      padding: 0.85rem 0.95rem; border-radius: 16px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.045), rgba(255,255,255,0.015));
+      border: 1px solid var(--pm-border);
+    }
+    .pm-read-metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem;
+    }
+    .pm-read-metric {
+      display: flex; align-items: center; gap: 0.45rem;
+      padding: 0.45rem 0.55rem; border-radius: 11px;
+      background: rgba(148, 163, 184, 0.06);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .pm-read-metric-ico {
+      width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(148, 163, 184, 0.10); color: var(--pm-text);
+      opacity: 0.88;
+    }
+    .pm-read-metric-val { font-size: 0.86rem; font-weight: 800; color: var(--pm-text); line-height: 1.15; }
+    .pm-read-metric-lbl { font-size: 0.62rem; font-weight: 700; color: var(--pm-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .pm-read-overall-row {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.72rem; color: var(--pm-muted); font-weight: 700;
+    }
+    .pm-read-overall-bar {
+      width: 100%; height: 4px; border-radius: 999px;
+      background: rgba(148, 163, 184, 0.18); overflow: hidden;
+    }
+    .pm-read-overall-fill {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #94A3B8, #E2E8F0);
+      transition: width 0.35s ease;
+    }
+    .pm-read-search-wrap {
+      display: flex; align-items: center; gap: 0.55rem;
+      padding: 0.58rem 0.85rem; border-radius: 13px;
+      background: var(--pm-surface, rgba(255,255,255,0.03));
+      border: 1px solid var(--pm-border);
+    }
+    .pm-read-search-wrap input {
+      flex: 1; min-width: 0; border: none; outline: none; background: transparent;
+      color: var(--pm-text); font-size: 0.84rem; font-weight: 500;
+    }
+    .pm-read-search-wrap input::placeholder { color: var(--pm-muted); }
+    .pm-read-search-clear {
+      border: none; background: transparent; color: var(--pm-muted);
+      cursor: pointer; padding: 2px 5px; font-size: 0.78rem; font-weight: 700;
+    }
+    .pm-read-filters {
+      display: flex; gap: 0.42rem; overflow-x: auto; padding-bottom: 2px;
+    }
+    .pm-read-filter-pill {
+      cursor: pointer; padding: 0.34rem 0.78rem; border-radius: 999px;
+      border: 1px solid var(--pm-border); background: transparent;
+      color: var(--pm-muted); font-size: 0.74rem; font-weight: 700;
+      white-space: nowrap; transition: all 0.15s ease;
+    }
+    .pm-read-filter-pill.is-active {
+      background: var(--pm-text); color: var(--pm-bg, #090D1C);
+      border-color: var(--pm-text);
+    }
+    .pm-read-hits {
+      display: flex; flex-direction: column; gap: 0.45rem;
+    }
+    .pm-read-hit {
+      cursor: pointer; width: 100%; text-align: left;
+      padding: 0.68rem 0.85rem; border-radius: 13px;
+      background: rgba(148, 163, 184, 0.05);
+      border: 1px solid var(--pm-border);
+      color: var(--pm-text); display: flex; flex-direction: column; gap: 2px;
+    }
+    .pm-read-hit:active { transform: scale(0.99); }
+    .pm-read-hit-kicker {
+      font-size: 0.62rem; font-weight: 800; letter-spacing: 0.07em;
+      text-transform: uppercase; color: var(--pm-muted);
+    }
+    .pm-read-hit-title { font-size: 0.84rem; font-weight: 700; color: var(--pm-text); }
+    .pm-read-hit-sub { font-size: 0.73rem; color: var(--pm-muted); line-height: 1.38; }
+
+    /* Global Search Modal */
+    #pm-global-search-modal {
+      position: fixed; inset: 0; z-index: 88;
+      background: rgba(6, 9, 23, 0.94); backdrop-filter: blur(14px);
+      display: flex; flex-direction: column; gap: 0.75rem;
+      padding: max(0.9rem, env(safe-area-inset-top, 0px)) 0.9rem 1rem;
+      color: #F8FAFC;
+    }
+    .pm-gsearch-bar {
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .pm-gsearch-input {
+      flex: 1; padding: 0.65rem 0.9rem; border-radius: 12px;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(148,163,184,0.28);
+      color: #F8FAFC; font-size: 0.88rem; outline: none;
+    }
+    .pm-gsearch-close {
+      cursor: pointer; padding: 0.6rem 0.85rem; border-radius: 12px;
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(148,163,184,0.22);
+      color: #CBD5E1; font-size: 0.78rem; font-weight: 700;
+    }
+    .pm-gsearch-results {
+      flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 0.5rem;
+    }
+    .pm-screen { animation: pmScreenIn 0.2s ease-out; }
+    @keyframes pmScreenIn { from { opacity: 0.5; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
   </style>
 </head>
 <body>
@@ -7079,6 +7190,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
               <button id="pm-offline-pill" type="button" class="pm-icon-btn pm-hide-mobile" title="Toggle Offline Simulation"><i data-lucide="wifi" class="pm-ico"></i></button>
               
               <span id="pm-top-xp" class="pm-xp-pill"><i data-lucide="zap" class="pm-ico"></i> 0 XP</span>
+              <button id="pm-gsearch-btn" type="button" class="pm-icon-btn" title="Search Lessons & Glossary"><i data-lucide="search" class="pm-ico"></i></button>
               <button id="pm-theme-btn" type="button" class="pm-icon-btn" title="Cycle Theme"><i data-lucide="monitor" class="pm-ico"></i></button>
             </div>
           </header>
@@ -7105,6 +7217,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
           });
         });
 
+        document.getElementById('pm-gsearch-btn')?.addEventListener('click', () => openGlobalSearchModal());
         document.getElementById('pm-theme-btn').addEventListener('click', () => {
           const order = ['light', 'dark', 'system'];
           const cur = getThemeMode();
@@ -7509,6 +7622,111 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       });
     }
 
+    function runCurriculumSearch(query) {
+      const q = String(query || '').trim().toLowerCase();
+      if (q.length < 2) return { lessons: [], terms: [] };
+      const lessons = [];
+      for (const cat of CATEGORIES) {
+        const units = getCategoryUnits(cat);
+        for (let u = 0; u < units.length; u++) {
+          const unit = units[u];
+          for (let p = 0; p < unit.parts.length; p++) {
+            const part = unit.parts[p];
+            const hay = `${part.title || ''} ${unit.title || ''} ${cat.title || ''}`.toLowerCase();
+            if (hay.includes(q)) {
+              lessons.push({ cat, unitIdx: u, partIdx: p, unitTitle: unit.title, partTitle: part.title });
+              if (lessons.length >= 10) break;
+            }
+          }
+          if (lessons.length >= 10) break;
+        }
+        if (lessons.length >= 10) break;
+      }
+      if (!window.__PL_GLOSSARY_MAP && typeof buildGlossaryIndex === 'function') buildGlossaryIndex();
+      const terms = [];
+      if (window.__PL_GLOSSARY_MAP) {
+        for (const [k, entry] of window.__PL_GLOSSARY_MAP.entries()) {
+          if (k.includes(q) || String(entry.meaning || '').toLowerCase().includes(q)) {
+            terms.push(entry);
+            if (terms.length >= 10) break;
+          }
+        }
+      }
+      return { lessons, terms };
+    }
+
+    function openGlobalSearchModal() {
+      const existing = document.getElementById('pm-global-search-modal');
+      if (existing) existing.remove();
+      const modal = document.createElement('div');
+      modal.id = 'pm-global-search-modal';
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-label', 'Search Lessons and Glossary');
+      modal.innerHTML = `
+        <div class="pm-gsearch-bar">
+          <input id="pm-gsearch-input" class="pm-gsearch-input" type="search" placeholder="Search 1,026 lessons &amp; 3,032 glossary terms..." autocomplete="off" />
+          <button id="pm-gsearch-close" type="button" class="pm-gsearch-close">Done</button>
+        </div>
+        <div id="pm-gsearch-results" class="pm-gsearch-results">
+          <div style="font-size:0.78rem;color:#94A3B8;padding:0.75rem 0.25rem">Type at least 2 characters to search across all categories, lessons, and glossary definitions.</div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      const inp = document.getElementById('pm-gsearch-input');
+      const resBox = document.getElementById('pm-gsearch-results');
+      document.getElementById('pm-gsearch-close').addEventListener('click', () => modal.remove());
+
+      const renderHits = (val) => {
+        const q = String(val || '').trim();
+        if (q.length < 2) {
+          resBox.innerHTML = `<div style="font-size:0.78rem;color:#94A3B8;padding:0.75rem 0.25rem">Type at least 2 characters to search across all categories, lessons, and glossary definitions.</div>`;
+          return;
+        }
+        const { lessons, terms } = runCurriculumSearch(q);
+        if (!lessons.length && !terms.length) {
+          resBox.innerHTML = `<div style="font-size:0.82rem;color:#94A3B8;padding:1rem;text-align:center">No matching lessons or glossary terms for "${esc(q)}".</div>`;
+          return;
+        }
+        let out = '';
+        if (terms.length) {
+          out += `<div style="font-size:0.68rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#94A3B8;margin-top:0.2rem">Glossary Terms (${terms.length})</div>`;
+          terms.forEach((t, i) => {
+            out += `<button type="button" class="pm-read-hit" data-gs-term="${esc(t.term)}"><span class="pm-read-hit-kicker">${esc(t.cat || 'Glossary')}</span><span class="pm-read-hit-title">${esc(t.term)}</span><span class="pm-read-hit-sub">${esc(String(t.meaning || '').slice(0, 115))}${String(t.meaning || '').length > 115 ? '…' : ''}</span></button>`;
+          });
+        }
+        if (lessons.length) {
+          out += `<div style="font-size:0.68rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#94A3B8;margin-top:0.35rem">Lessons (${lessons.length})</div>`;
+          lessons.forEach((l, i) => {
+            out += `<button type="button" class="pm-read-hit" data-gs-lesson="${i}"><span class="pm-read-hit-kicker">${esc(l.cat.title)} · ${esc(l.unitTitle)}</span><span class="pm-read-hit-title">${esc(l.partTitle)}</span></button>`;
+          });
+        }
+        resBox.innerHTML = out;
+        resBox.querySelectorAll('[data-gs-term]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const term = btn.getAttribute('data-gs-term');
+            modal.remove();
+            if (typeof openTermMeaningSheet === 'function') openTermMeaningSheet(term, null, null);
+          });
+        });
+        resBox.querySelectorAll('[data-gs-lesson]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const item = lessons[Number(btn.getAttribute('data-gs-lesson'))];
+            if (!item) return;
+            modal.remove();
+            appState.tab = 'read';
+            appState.catId = item.cat.id;
+            appState.unitIdx = item.unitIdx;
+            appState.partIdx = item.partIdx;
+            appState.subView = 'unit';
+            render();
+          });
+        });
+      };
+
+      inp.addEventListener('input', (e) => renderHits(e.target.value));
+      setTimeout(() => inp.focus(), 50);
+    }
+
     function renderRead(body) {
       if (appState.subView === 'category') return renderCategoryUnits(body);
       if (appState.subView === 'unit') return renderUnitParts(body);
@@ -7516,45 +7734,179 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       if (appState.subView === 'reader') return renderReader(body);
       if (appState.subView === 'assessment') return renderAssessment(body);
 
+      if (!appState.readFilter) appState.readFilter = 'all';
+      if (typeof appState.readQuery !== 'string') appState.readQuery = '';
+
+      const st = getStats();
+      const avgAcc = st.recentAccuracy?.length
+        ? Math.round(st.recentAccuracy.reduce((a, b) => a + b, 0) / st.recentAccuracy.length)
+        : 0;
+
+      let totalLessons = 0;
+      let totalDone = 0;
+      const catMetaList = CATEGORIES.map((cat, idx) => {
+        const units = getCategoryUnits(cat);
+        let done = 0, total = 0;
+        units.forEach((u) => u.parts.forEach((p) => {
+          total++;
+          const recState = getPartRecord(p.partId).state;
+          if (recState === 'reading_completed' || recState === 'mastered') done++;
+        }));
+        totalLessons += total;
+        totalDone += done;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        const status = done === 0 ? 'new' : (done >= total ? 'done' : 'progress');
+        return { cat, idx, done, total, pct, status };
+      });
+
+      const overallPct = totalLessons ? Math.round((totalDone / totalLessons) * 100) : 0;
+      const q = appState.readQuery.trim().toLowerCase();
+      const filteredCats = catMetaList.filter((m) => {
+        if (appState.readFilter === 'progress' && m.status !== 'progress') return false;
+        if (appState.readFilter === 'done' && m.status !== 'done') return false;
+        if (q && !m.cat.title.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const inProgCount = catMetaList.filter((m) => m.status === 'progress').length;
+      const doneCatCount = catMetaList.filter((m) => m.status === 'done').length;
+      const liveHits = q.length >= 2 ? runCurriculumSearch(q) : { lessons: [], terms: [] };
+
       body.innerHTML = `
         <div class="pm-screen">
           ${renderAnnouncementsSectionHtml(true)}
+
+          <div class="pm-read-progress-strip">
+            <div class="pm-read-metrics">
+              <div class="pm-read-metric">
+                <span class="pm-read-metric-ico">${ico('flame')}</span>
+                <div>
+                  <div class="pm-read-metric-val">${st.streak || 1}d</div>
+                  <div class="pm-read-metric-lbl">Streak</div>
+                </div>
+              </div>
+              <div class="pm-read-metric">
+                <span class="pm-read-metric-ico">${ico('book-open-check')}</span>
+                <div>
+                  <div class="pm-read-metric-val">${totalDone}</div>
+                  <div class="pm-read-metric-lbl">Lessons</div>
+                </div>
+              </div>
+              <div class="pm-read-metric">
+                <span class="pm-read-metric-ico">${ico('award')}</span>
+                <div>
+                  <div class="pm-read-metric-val">${avgAcc}%</div>
+                  <div class="pm-read-metric-lbl">Accuracy</div>
+                </div>
+              </div>
+            </div>
+            <div class="pm-read-overall-row">
+              <span>Curriculum Mastery</span>
+              <span>${totalDone} / ${totalLessons} Lessons · ${overallPct}%</span>
+            </div>
+            <div class="pm-read-overall-bar">
+              <div class="pm-read-overall-fill" style="width:${overallPct}%"></div>
+            </div>
+          </div>
+
+          <div class="pm-read-search-wrap">
+            <span style="color:var(--pm-muted);display:flex">${ico('search')}</span>
+            <input id="pm-read-search" type="search" value="${esc(appState.readQuery)}" placeholder="Search categories, lessons, or 3,032 terms..." autocomplete="off" />
+            ${appState.readQuery ? `<button id="pm-read-search-clear" type="button" class="pm-read-search-clear">✕</button>` : ''}
+          </div>
+
+          <div class="pm-read-filters">
+            <button type="button" class="pm-read-filter-pill ${appState.readFilter === 'all' ? 'is-active' : ''}" data-rf="all">All (${CATEGORIES.length})</button>
+            <button type="button" class="pm-read-filter-pill ${appState.readFilter === 'progress' ? 'is-active' : ''}" data-rf="progress">In Progress (${inProgCount})</button>
+            <button type="button" class="pm-read-filter-pill ${appState.readFilter === 'done' ? 'is-active' : ''}" data-rf="done">Completed (${doneCatCount})</button>
+          </div>
+
+          ${(liveHits.terms.length || liveHits.lessons.length) ? `
+            <div class="pm-read-hits">
+              ${liveHits.terms.slice(0, 4).map((t) => `
+                <button type="button" class="pm-read-hit" data-rh-term="${esc(t.term)}">
+                  <span class="pm-read-hit-kicker">Glossary · ${esc(t.cat || 'Psychology')}</span>
+                  <span class="pm-read-hit-title">${esc(t.term)}</span>
+                  <span class="pm-read-hit-sub">${esc(String(t.meaning || '').slice(0, 100))}${String(t.meaning || '').length > 100 ? '…' : ''}</span>
+                </button>
+              `).join('')}
+              ${liveHits.lessons.slice(0, 4).map((l, idx) => `
+                <button type="button" class="pm-read-hit" data-rh-lesson="${idx}">
+                  <span class="pm-read-hit-kicker">Lesson · ${esc(l.cat.title)}</span>
+                  <span class="pm-read-hit-title">${esc(l.partTitle)}</span>
+                </button>
+              `).join('')}
+            </div>
+          ` : ''}
+
           <div class="pm-card-row">
             <div>
-              <div class="pm-section-title">20 Psychology Categories</div>
-              <div style="font-size:0.78rem;color:var(--pm-muted)">Beginner units are permanently free • Intermediate &amp; Advanced require monthly access</div>
+              <div class="pm-section-title">Psychology Curriculum</div>
+              <div style="font-size:0.76rem;color:var(--pm-muted)">${filteredCats.length} of ${CATEGORIES.length} categories · Academic Edition</div>
             </div>
-            <span class="pm-badge">20 Categories</span>
           </div>
+
           <div class="pm-cat-grid">
-            ${CATEGORIES.map((cat, idx) => {
-              const units = getCategoryUnits(cat);
-              let done = 0, total = 0;
-              units.forEach((u) => u.parts.forEach((p) => {
-                total++;
-                const st = getPartRecord(p.partId).state;
-                if (st === 'reading_completed' || st === 'mastered') done++;
-              }));
-              const pct = total ? Math.round((done / total) * 100) : 0;
-              return `
-                <button type="button" class="pm-cat-card" data-pm-cat="${cat.id}">
-                  <div class="pm-card-row" style="width:100%">
-                    <span class="pm-cat-badge-ico">${ico(cat.icon, "pm-ico-lg")}</span>
-                    <span class="pm-badge">${String(idx + 1).padStart(2, '0')}</span>
-                  </div>
-                  <div class="pm-cat-title">${esc(cat.title)}</div>
-                  <div style="width:100%">
-                    <div class="pm-cat-meta"><span>${done}/${total} Parts</span><span>${pct}%</span></div>
-                    <div class="pm-progress-track" style="margin-top:0.25rem"><div class="pm-progress-fill" style="width:${pct}%"></div></div>
-                  </div>
-                </button>
-              `;
-            }).join('')}
+            ${filteredCats.length ? filteredCats.map(({ cat, idx, done, total, pct }) => `
+              <button type="button" class="pm-cat-card" data-pm-cat="${cat.id}">
+                <div class="pm-card-row" style="width:100%">
+                  <span class="pm-cat-badge-ico">${ico(cat.icon, "pm-ico-lg")}</span>
+                  <span class="pm-badge">${String(idx + 1).padStart(2, '0')}</span>
+                </div>
+                <div class="pm-cat-title">${esc(cat.title)}</div>
+                <div style="width:100%">
+                  <div class="pm-cat-meta"><span>${done}/${total} Lessons</span><span>${pct}%</span></div>
+                  <div class="pm-progress-track" style="margin-top:0.25rem"><div class="pm-progress-fill" style="width:${pct}%"></div></div>
+                </div>
+              </button>
+            `).join('') : `<div class="pm-card" style="grid-column:1/-1;text-align:center;font-size:0.82rem;color:var(--pm-muted)">No categories match this filter.</div>`}
           </div>
         </div>
       `;
 
       bindAnnouncementHandlers(body);
+      const searchInp = document.getElementById('pm-read-search');
+      if (searchInp) {
+        searchInp.addEventListener('input', (e) => {
+          appState.readQuery = e.target.value;
+          renderRead(body);
+          refreshIcons();
+          const nextInp = document.getElementById('pm-read-search');
+          if (nextInp) {
+            nextInp.focus();
+            const len = appState.readQuery.length;
+            try { nextInp.setSelectionRange(len, len); } catch (_) {}
+          }
+        });
+      }
+      document.getElementById('pm-read-search-clear')?.addEventListener('click', () => {
+        appState.readQuery = '';
+        renderRead(body);
+        refreshIcons();
+      });
+      body.querySelectorAll('[data-rf]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          appState.readFilter = btn.getAttribute('data-rf');
+          renderRead(body);
+          refreshIcons();
+        });
+      });
+      body.querySelectorAll('[data-rh-term]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const term = btn.getAttribute('data-rh-term');
+          if (typeof openTermMeaningSheet === 'function') openTermMeaningSheet(term, null, null);
+        });
+      });
+      body.querySelectorAll('[data-rh-lesson]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = liveHits.lessons[Number(btn.getAttribute('data-rh-lesson'))];
+          if (!item) return;
+          appState.catId = item.cat.id;
+          appState.unitIdx = item.unitIdx;
+          appState.partIdx = item.partIdx;
+          appState.subView = 'unit';
+          render();
+        });
+      });
       body.querySelectorAll('[data-pm-cat]').forEach((btn) => {
         btn.addEventListener('click', () => {
           appState.catId = btn.getAttribute('data-pm-cat');
@@ -9949,6 +10301,11 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         }
         if (document.getElementById('pm-quest-overlay')) {
           closeQuestOverlay();
+          return 'handled';
+        }
+        const gSearch = document.getElementById('pm-global-search-modal');
+        if (gSearch) {
+          gSearch.remove();
           return 'handled';
         }
         if (document.getElementById('pm-modal-bd')) {

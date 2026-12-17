@@ -55,7 +55,7 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val KEY_OTA_VERSION = "ota_version"
-        private const val BUNDLED_ASSET_VERSION = "2026.12.17.8"
+        private const val BUNDLED_ASSET_VERSION = "2026.12.17.9"
         private const val OTA_MANIFEST_URL =
             "https://raw.githubusercontent.com/Rains746/Psycholexicon-sync1/main/ota/remote_content.json"
         private const val OTA_INDEX_URL =
