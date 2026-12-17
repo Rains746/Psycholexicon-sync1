@@ -1450,6 +1450,354 @@
     .pm-screen { animation: pmScreenIn 0.2s ease-out; }
     @keyframes pmScreenIn { from { opacity: 0.5; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
+  
+    /* ======================================================================
+       MODERN ACADEMIC LUXURY DESIGN SYSTEM (Light + Dark Modes)
+       Primary: #17132B | Accent: #6736C9 | Light Bg: #F5F2FC | Surface: #FFFFFF
+       ====================================================================== */
+    :root {
+      --pm-bg: #F5F2FC;
+      --pm-surface: #FFFFFF;
+      --pm-surface-2: #EFEAF9;
+      --pm-surface-3: #E6DDF7;
+      --pm-border: rgba(23, 19, 43, 0.10);
+      --pm-text: #17132B;
+      --pm-muted: #5B5578;
+      --pm-accent: #6736C9;
+      --pm-accent-2: #4C249E;
+      --pm-neon: #6736C9;
+      --pm-gold: #D97706;
+      --pm-success: #059669;
+      --pm-danger: #DC2626;
+      --pm-nav-bg: rgba(255, 255, 255, 0.94);
+      --pm-grad: linear-gradient(135deg, #6736C9 0%, #4C249E 100%);
+      --pm-shadow: 0 2px 10px rgba(23, 19, 43, 0.04);
+      --pm-font-sans: 'Inter', 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    html.dark-theme {
+      --pm-bg: #0D0A1B;
+      --pm-surface: #17132B;
+      --pm-surface-2: #211B3D;
+      --pm-surface-3: #2B2350;
+      --pm-border: rgba(167, 139, 250, 0.16);
+      --pm-text: #F8F7FC;
+      --pm-muted: #A9A2C7;
+      --pm-accent: #7C4DFF;
+      --pm-accent-2: #A78BFA;
+      --pm-neon: #7C4DFF;
+      --pm-gold: #F59E0B;
+      --pm-success: #10B981;
+      --pm-danger: #F87171;
+      --pm-nav-bg: rgba(17, 13, 34, 0.94);
+      --pm-grad: linear-gradient(135deg, #6736C9 0%, #4C249E 100%);
+      --pm-shadow: 0 2px 12px rgba(0, 0, 0, 0.22);
+    }
+
+    body {
+      font-family: var(--pm-font-sans);
+      background: var(--pm-bg);
+      color: var(--pm-text);
+    }
+
+    /* Minimal Premium Header */
+    .pm-topbar {
+      background: var(--pm-nav-bg) !important;
+      border-bottom: 1px solid var(--pm-border) !important;
+      padding: 0.65rem 1rem !important;
+      backdrop-filter: blur(14px);
+    }
+    .pm-logo-badge {
+      background: #17132B !important;
+      color: #F8F7FC !important;
+      border: 1px solid rgba(103, 54, 201, 0.45);
+      border-radius: 11px !important;
+      box-shadow: none !important;
+    }
+    html.dark-theme .pm-logo-badge {
+      background: #6736C9 !important;
+      border-color: rgba(167, 139, 250, 0.4);
+    }
+    .pm-brand-title {
+      font-weight: 800 !important;
+      letter-spacing: 0.08em !important;
+      color: var(--pm-text) !important;
+      font-size: 0.92rem !important;
+    }
+    .pm-brand-sub { display: none !important; }
+    .pm-xp-pill {
+      background: var(--pm-surface-2) !important;
+      color: var(--pm-accent) !important;
+      border: 1px solid var(--pm-border) !important;
+      font-weight: 700 !important;
+    }
+
+    /* Consistent 16px horizontal padding & 16-20px cards */
+    .pm-screen {
+      padding: 1rem 1rem 1.5rem !important;
+      gap: 0.95rem !important;
+    }
+    .pm-card {
+      background: var(--pm-surface) !important;
+      border: 1px solid var(--pm-border) !important;
+      border-radius: 18px !important;
+      box-shadow: var(--pm-shadow) !important;
+      padding: 1.05rem !important;
+    }
+    .pm-btn {
+      border-radius: 13px !important;
+      font-weight: 700 !important;
+      box-shadow: none !important;
+    }
+    .pm-btn-primary {
+      background: var(--pm-accent) !important;
+      color: #FFFFFF !important;
+      border: 1px solid transparent !important;
+    }
+    .pm-btn-primary:active { transform: scale(0.98); }
+    .pm-btn-secondary {
+      background: var(--pm-surface-2) !important;
+      color: var(--pm-text) !important;
+      border: 1px solid var(--pm-border) !important;
+    }
+    .pm-btn-gold {
+      background: rgba(217, 119, 6, 0.12) !important;
+      color: var(--pm-gold) !important;
+      border: 1px solid rgba(217, 119, 6, 0.38) !important;
+    }
+    .pm-btn-success {
+      background: rgba(5, 150, 105, 0.12) !important;
+      color: var(--pm-success) !important;
+      border: 1px solid rgba(5, 150, 105, 0.35) !important;
+    }
+    .pm-section-title {
+      font-size: 0.96rem !important;
+      font-weight: 800 !important;
+      letter-spacing: -0.01em !important;
+      color: var(--pm-text) !important;
+    }
+
+    /* Upgraded Bottom Navigation — Clean Title-Case, Royal Violet Active */
+    .pm-bottom-nav {
+      background: var(--pm-nav-bg) !important;
+      border-top: 1px solid var(--pm-border) !important;
+      backdrop-filter: blur(14px);
+    }
+    .pm-nav-btn {
+      color: var(--pm-muted) !important;
+      font-size: 0.68rem !important;
+      font-weight: 700 !important;
+      text-transform: capitalize !important;
+      letter-spacing: 0.01em !important;
+      border-radius: 12px !important;
+    }
+    .pm-nav-btn.active {
+      color: var(--pm-accent) !important;
+      background: var(--pm-surface-2) !important;
+    }
+
+    /* Priority 2: Learning Overview Dashboard */
+    .pm-lux-overview {
+      background: var(--pm-surface);
+      border: 1px solid var(--pm-border);
+      border-radius: 20px;
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      box-shadow: var(--pm-shadow);
+    }
+    .pm-lux-kicker {
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--pm-accent);
+    }
+    .pm-lux-heading {
+      font-size: 1.25rem;
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      color: var(--pm-text);
+      margin-top: 0.15rem;
+    }
+    .pm-lux-sub {
+      font-size: 0.8rem;
+      color: var(--pm-muted);
+      line-height: 1.45;
+    }
+    .pm-weekly-chart {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0.45rem;
+      align-items: end;
+      height: 58px;
+      padding-top: 0.35rem;
+    }
+    .pm-wk-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.28rem;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .pm-wk-bar-bg {
+      width: 100%;
+      max-width: 24px;
+      height: 38px;
+      border-radius: 6px;
+      background: var(--pm-surface-2);
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+    .pm-wk-bar-fill {
+      width: 100%;
+      border-radius: 6px;
+      background: var(--pm-accent);
+      opacity: 0.72;
+      transition: height 0.3s ease;
+    }
+    .pm-wk-col.is-today .pm-wk-bar-fill {
+      opacity: 1;
+    }
+    .pm-wk-day {
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--pm-muted);
+    }
+    .pm-wk-col.is-today .pm-wk-day {
+      color: var(--pm-accent);
+    }
+    .pm-milestone-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--pm-muted);
+    }
+    .pm-lux-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--pm-surface-2);
+      overflow: hidden;
+    }
+    .pm-lux-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--pm-accent);
+      transition: width 0.35s ease;
+    }
+    .pm-lux-fill.is-done {
+      background: var(--pm-success);
+    }
+
+    /* Priority 3: Prominent Continue Learning Card */
+    .pm-lux-continue {
+      background: var(--pm-surface);
+      border: 1.5px solid rgba(103, 54, 201, 0.34);
+      border-radius: 20px;
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.72rem;
+      box-shadow: var(--pm-shadow);
+    }
+    .pm-lux-continue-title {
+      font-size: 1.06rem;
+      font-weight: 800;
+      line-height: 1.3;
+      color: var(--pm-text);
+    }
+
+    /* Priority 4: 4 Compact Learning Statistics Cards */
+    .pm-lux-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem;
+    }
+    .pm-lux-stat-card {
+      cursor: pointer;
+      text-align: left;
+      background: var(--pm-surface);
+      border: 1px solid var(--pm-border);
+      border-radius: 16px;
+      padding: 0.9rem 0.95rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      color: var(--pm-text);
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .pm-lux-stat-card:active { transform: scale(0.98); }
+    .pm-lux-stat-num {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--pm-text);
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .pm-lux-stat-lbl {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--pm-muted);
+    }
+
+    /* Priority 7: Examination Center (Reserved Orange/Amber Accent) */
+    .pm-lux-exam {
+      background: var(--pm-surface);
+      border: 1px solid rgba(217, 119, 6, 0.35);
+      border-radius: 18px;
+      padding: 1.05rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .pm-lux-exam-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.22rem 0.62rem;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      background: rgba(217, 119, 6, 0.12);
+      color: var(--pm-gold);
+      border: 1px solid rgba(217, 119, 6, 0.32);
+    }
+    .pm-lux-exam-badge.is-unlocked {
+      background: rgba(5, 150, 105, 0.12);
+      color: var(--pm-success);
+      border-color: rgba(5, 150, 105, 0.32);
+    }
+
+    /* Harmonize Read Tab Progress Strip to Academic Luxury */
+    .pm-read-progress-strip {
+      background: var(--pm-surface) !important;
+      border: 1px solid var(--pm-border) !important;
+      border-radius: 18px !important;
+    }
+    .pm-read-overall-fill {
+      background: var(--pm-accent) !important;
+    }
+    .pm-cat-card {
+      background: var(--pm-surface) !important;
+      border: 1px solid var(--pm-border) !important;
+      border-radius: 16px !important;
+      box-shadow: var(--pm-shadow) !important;
+    }
+    .pm-cat-badge-ico {
+      background: var(--pm-surface-2) !important;
+      color: var(--pm-accent) !important;
+    }
+    .pm-progress-fill {
+      background: var(--pm-accent) !important;
+    }
+
   </style>
 </head>
 <body>
@@ -7196,11 +7544,11 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
           </header>
           <main id="pm-body" class="pm-body"></main>
           <nav class="pm-bottom-nav" aria-label="Main Navigation">
-            <button type="button" class="pm-nav-btn active" data-pm-tab="home"><span class="pm-nav-ico"><i data-lucide="home" class="pm-ico-lg"></i></span><span>HOME</span></button>
-            <button type="button" class="pm-nav-btn" data-pm-tab="read"><span class="pm-nav-ico"><i data-lucide="book-open" class="pm-ico-lg"></i></span><span>READ</span></button>
-            <button type="button" class="pm-nav-btn" data-pm-tab="play"><span class="pm-nav-ico"><i data-lucide="brain-circuit" class="pm-ico-lg"></i></span><span>PLAY</span></button>
-            <button type="button" class="pm-nav-btn" data-pm-tab="arena"><span class="pm-nav-ico"><i data-lucide="swords" class="pm-ico-lg"></i></span><span>ARENA</span></button>
-            <button type="button" class="pm-nav-btn" data-pm-tab="profile"><span class="pm-nav-ico"><i data-lucide="user" class="pm-ico-lg"></i></span><span>PROFILE</span></button>
+            <button type="button" class="pm-nav-btn active" data-pm-tab="home"><span class="pm-nav-ico"><i data-lucide="home" class="pm-ico-lg"></i></span><span>Home</span></button>
+            <button type="button" class="pm-nav-btn" data-pm-tab="read"><span class="pm-nav-ico"><i data-lucide="book-open" class="pm-ico-lg"></i></span><span>Read</span></button>
+            <button type="button" class="pm-nav-btn" data-pm-tab="play"><span class="pm-nav-ico"><i data-lucide="brain-circuit" class="pm-ico-lg"></i></span><span>Play</span></button>
+            <button type="button" class="pm-nav-btn" data-pm-tab="arena"><span class="pm-nav-ico"><i data-lucide="swords" class="pm-ico-lg"></i></span><span>Arena</span></button>
+            <button type="button" class="pm-nav-btn" data-pm-tab="profile"><span class="pm-nav-ico"><i data-lucide="user" class="pm-ico-lg"></i></span><span>Profile</span></button>
           </nav>
         `;
         document.body.appendChild(root);
@@ -7315,119 +7663,190 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       const eligible = getEligibleStudiedEntries();
       const hasStudiedAny = !!st.lastStudiedPartId;
       const resume = hasStudiedAny ? findPartById(st.lastStudiedPartId) : { cat: CATEGORIES[0], unitIdx: 0, partIdx: 0 };
-      const resumePart = getCategoryUnits(resume.cat)[resume.unitIdx].parts[resume.partIdx];
+      const resumeUnit = getCategoryUnits(resume.cat)[resume.unitIdx];
+      const resumePart = resumeUnit.parts[resume.partIdx];
       const resumeRec = getPartRecord(resumePart.partId);
       const missedList = Object.values(st.missedTerms || {}).sort((a, b) => b.misses - a.misses);
       const avgAcc = st.recentAccuracy?.length ? Math.round(st.recentAccuracy.reduce((a, b) => a + b, 0) / st.recentAccuracy.length) : 0;
+      const historyLogs = readJson(K.HISTORY, []);
+      const notesList = readJson(K.NOTES, []);
+
+      // Compute total curriculum progress & next milestone
+      let totalLessons = 0, completedLessons = 0;
+      CATEGORIES.forEach((c) => {
+        getCategoryUnits(c).forEach((u) => u.parts.forEach((p) => {
+          totalLessons++;
+          const rs = getPartRecord(p.partId).state;
+          if (rs === 'reading_completed' || rs === 'mastered') completedLessons++;
+        }));
+      });
+      const overallPct = totalLessons ? Math.round((completedLessons / totalLessons) * 100) : 0;
+      const milestones = [5, 15, 30, 50, 100, 250, 500, totalLessons];
+      const nextMilestone = milestones.find((m) => m > completedLessons) || totalLessons;
+
+      // Compute 7-day weekly learning activity from history logs
+      const dayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      const today = new Date();
+      const todayIdx = (today.getDay() + 6) % 7; // Mon=0..Sun=6
+      const weekCounts = [0, 0, 0, 0, 0, 0, 0];
+      const nowMs = Date.now();
+      historyLogs.forEach((entry) => {
+        const ts = entry && (entry.ts || entry.timestamp || entry.date);
+        const d = ts ? new Date(ts) : null;
+        if (d && !isNaN(d.getTime()) && (nowMs - d.getTime()) <= 7 * 86400000) {
+          const di = (d.getDay() + 6) % 7;
+          weekCounts[di]++;
+        }
+      });
+      if (completedLessons > 0 && weekCounts.every((v) => v === 0)) {
+        weekCounts[todayIdx] = 1;
+      }
+      const maxWeek = Math.max(1, ...weekCounts);
+
+      const resumePct = resumeRec.state === 'mastered' || resumeRec.state === 'reading_completed'
+        ? 100
+        : (hasStudiedAny ? Math.min(95, Math.max(10, Math.round(((resumeRec.activeSection || 0) + 1) / 10 * 100))) : 0);
+
+      const mcqTotal = getPremiumMcqBank().length;
+      const isPaid = hasPaidSubscription();
 
       body.innerHTML = `
         <div class="pm-screen">
-          ${renderAnnouncementsSectionHtml(false)}
-          <div class="pm-hero">
-            <div class="pm-hero-tag">Permanent Free Beginner Tier • Strict Reading-to-Game Boundary</div>
-            <h2>Learn Psychology Deeply.<br>Play Strictly What You've Studied.</h2>
-            <p>Track permanent progress, study in distraction-free Focus Mode, and unlock Intermediate &amp; Advanced tiers with flexible monthly access.</p>
-            <div class="pm-card-row" style="margin-top:0.25rem">
-              <span class="pm-badge">${ico("flame")} Streak: ${st.streak || 1}d</span>
-              <span class="pm-badge">${ico("book-check")} Studied Parts: ${eligible.length}</span>
-              <span class="pm-badge">${ico("target")} Avg Accuracy: ${avgAcc}%</span>
-            </div>
-          </div>
 
-          <div class="pm-grid-2">
-            <div class="pm-card">
-              <div class="pm-card-row">
-                <span class="pm-section-title">${hasStudiedAny ? 'Continue Reading' : 'Start Learning'}</span>
-                <span class="pm-badge is-progress">${esc(resume.cat.title)}</span>
-              </div>
-              <div style="font-weight:700;font-size:0.9rem">${esc(resumePart.title)}</div>
-              <div style="font-size:0.75rem;color:var(--pm-muted)">
-                ${hasStudiedAny
-                  ? `Last position: Section ${resumeRec.activeSection + 1}/16 • ${Math.round(resumeRec.timeSpentSec / 60)}m spent`
-                  : 'Begin with Stage 1 Foundations or pick any of the 20 psychology categories.'}
-              </div>
-              <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
-                <button id="pm-home-resume" type="button" class="pm-btn pm-btn-primary" style="flex:1">${hasStudiedAny ? 'Resume Reading →' : 'Start Lesson 1 →'}</button>
-                ${!hasStudiedAny ? `<button id="pm-home-browse-cats" type="button" class="pm-btn pm-btn-secondary">Browse Categories</button>` : ''}
-              </div>
+          <!-- Priority 2: Learning Overview -->
+          <section class="pm-lux-overview">
+            <div>
+              <div class="pm-lux-kicker">Your Learning Journey</div>
+              <div class="pm-lux-heading">Keep growing, one lesson at a time.</div>
+              <div class="pm-lux-sub">Structured psychology curriculum with focus-locked reading, active recall, and exam mastery.</div>
             </div>
 
-            <div class="pm-card">
-              <div class="pm-card-row">
-                <span class="pm-section-title">Play From Completed Material</span>
-                <span class="pm-badge ${eligible.length ? 'is-mastered' : 'is-revision'}">${eligible.length} Eligible</span>
-              </div>
-              <p style="font-size:0.8rem;color:var(--pm-muted)">
-                ${eligible.length
-                  ? `Your game engine is synced to ${eligible.length} studied part(s). Only verified studied concepts will appear.`
-                  : 'Complete any Beginner reading part first—unread & locked material is strictly excluded from progression games.'}
-              </p>
-              <button id="pm-home-play" type="button" class="pm-btn pm-btn-neon">${eligible.length ? 'Launch Eligible Game →' : 'Start Beginner Unit →'}</button>
+            <div class="pm-weekly-chart" aria-label="Weekly learning activity">
+              ${dayLabels.map((lbl, idx) => {
+                const count = weekCounts[idx];
+                const hPct = count > 0 ? Math.max(22, Math.round((count / maxWeek) * 100)) : 8;
+                return `
+                  <div class="pm-wk-col ${idx === todayIdx ? 'is-today' : ''}">
+                    <div class="pm-wk-bar-bg"><div class="pm-wk-bar-fill" style="height:${hPct}%"></div></div>
+                    <span class="pm-wk-day">${lbl}</span>
+                  </div>
+                `;
+              }).join('')}
             </div>
-          </div>
 
-          <div class="pm-grid-3">
-            <button id="pm-home-history" type="button" class="pm-card" style="text-align:left">
-              <span class="pm-section-title">Learning History</span>
-              <div style="font-weight:800;font-size:1.05rem">${ico("history")} ${readJson(K.HISTORY, []).length} Logs</div>
-              <div style="font-size:0.74rem;color:var(--pm-muted)">Revisit studied units &amp; scores</div>
-            </button>
-            <button id="pm-home-notebook" type="button" class="pm-card" style="text-align:left">
-              <span class="pm-section-title">Personal Notebook</span>
-              <div style="font-weight:800;font-size:1.05rem">${ico("notebook-pen")} ${readJson(K.NOTES, []).length} Notes</div>
-              <div style="font-size:0.74rem;color:var(--pm-muted)">Definitions, highlights &amp; examples</div>
-            </button>
-            <button id="pm-home-goals" type="button" class="pm-card" style="text-align:left">
-              <span class="pm-section-title">Learning Goals</span>
-              <div style="font-weight:800;font-size:1.05rem">${ico("target")} Daily &amp; Weekly</div>
-              <div style="font-size:0.74rem;color:var(--pm-muted)">Supportive, guilt-free pacing</div>
-            </button>
-          </div>
+            <div style="display:flex;flex-direction:column;gap:0.35rem">
+              <div class="pm-milestone-row">
+                <span>Curriculum Completion · ${overallPct}%</span>
+                <span>Next Milestone: ${completedLessons}/${nextMilestone}</span>
+              </div>
+              <div class="pm-lux-track">
+                <div class="pm-lux-fill ${overallPct >= 100 ? 'is-done' : ''}" style="width:${Math.max(overallPct, completedLessons > 0 ? 3 : 0)}%"></div>
+              </div>
+            </div>
+          </section>
 
-          <div class="pm-card">
+          <!-- Priority 3: Continue Learning (Primary Action) -->
+          <section class="pm-lux-continue">
             <div class="pm-card-row">
-              <span class="pm-section-title">Recommended Smart Revision</span>
-              <span class="pm-badge is-revision">${missedList.length} Concepts Flagged</span>
+              <span class="pm-lux-kicker">${esc(resume.cat.title)}</span>
+              <span class="pm-badge ${resumePct === 100 ? 'is-mastered' : 'is-progress'}">Unit ${resume.unitIdx + 1} · Lesson ${resume.partIdx + 1}</span>
             </div>
-            <p style="font-size:0.8rem;color:var(--pm-muted)">
+            <div class="pm-lux-continue-title">${esc(resumePart.title)}</div>
+            <div style="display:flex;flex-direction:column;gap:0.32rem">
+              <div class="pm-milestone-row">
+                <span>${hasStudiedAny ? `${Math.round((resumeRec.timeSpentSec || 0) / 60)}m studied` : 'Ready to begin'}</span>
+                <span>Your progress: ${resumePct}%</span>
+              </div>
+              <div class="pm-lux-track">
+                <div class="pm-lux-fill ${resumePct === 100 ? 'is-done' : ''}" style="width:${resumePct}%"></div>
+              </div>
+            </div>
+            <div style="display:flex;gap:0.55rem;flex-wrap:wrap;margin-top:0.15rem">
+              <button id="pm-home-resume" type="button" class="pm-btn pm-btn-primary" style="flex:1">${hasStudiedAny ? 'Continue Learning →' : 'Start Learning →'}</button>
+              <button id="pm-home-browse-cats" type="button" class="pm-btn pm-btn-secondary">Curriculum</button>
+            </div>
+          </section>
+
+          <!-- Priority 4: Learning Statistics (4 Compact Metric Cards) -->
+          <section class="pm-lux-stats-grid" aria-label="Learning Statistics">
+            <button id="pm-home-history" type="button" class="pm-lux-stat-card">
+              <div class="pm-lux-stat-num">${ico("history")} ${String(historyLogs.length).padStart(2, '0')}</div>
+              <div class="pm-lux-stat-lbl">Study logs</div>
+            </button>
+            <button id="pm-home-notebook" type="button" class="pm-lux-stat-card">
+              <div class="pm-lux-stat-num">${ico("notebook-pen")} ${String(notesList.length).padStart(2, '0')}</div>
+              <div class="pm-lux-stat-lbl">Notebook notes</div>
+            </button>
+            <button id="pm-home-goals" type="button" class="pm-lux-stat-card">
+              <div class="pm-lux-stat-num">${ico("flame")} ${String(st.streak || 1).padStart(2, '0')}d</div>
+              <div class="pm-lux-stat-lbl">Day streak &amp; goals</div>
+            </button>
+            <div class="pm-lux-stat-card" style="cursor:default">
+              <div class="pm-lux-stat-num">${ico("target")} ${avgAcc}%</div>
+              <div class="pm-lux-stat-lbl">Avg accuracy</div>
+            </div>
+          </section>
+
+          <!-- Priority 5: My Curriculum & Practice -->
+          <section class="pm-card">
+            <div class="pm-card-row">
+              <div>
+                <div class="pm-section-title">My Curriculum</div>
+                <div style="font-size:0.78rem;color:var(--pm-muted);margin-top:0.15rem">20 psychology categories · ${totalLessons} Academic Edition lessons</div>
+              </div>
+              <span class="pm-badge ${eligible.length ? 'is-mastered' : ''}">${eligible.length} Studied</span>
+            </div>
+            <div style="display:flex;gap:0.55rem;flex-wrap:wrap;margin-top:0.35rem">
+              <button id="pm-home-open-curriculum" type="button" class="pm-btn pm-btn-secondary" style="flex:1">Explore 20 Categories</button>
+              <button id="pm-home-play" type="button" class="pm-btn pm-btn-primary" style="flex:1">${eligible.length ? 'Play Studied Material →' : 'Start Practice →'}</button>
+            </div>
+          </section>
+
+          <!-- Priority 6: Revision Center -->
+          <section class="pm-card">
+            <div class="pm-card-row">
+              <span class="pm-section-title">Revision Center</span>
+              <span class="pm-badge ${missedList.length ? 'is-revision' : 'is-mastered'}">${missedList.length} Flagged</span>
+            </div>
+            <p style="font-size:0.8rem;color:var(--pm-muted);line-height:1.45">
               ${missedList.length
-                ? `Spaced-repetition recommends reviewing: ${missedList.slice(0, 3).map((m) => m.term).join(', ')}.`
-                : 'No struggling concepts flagged yet. Answer assessments or games to build your spaced-repetition queue.'}
+                ? `Spaced repetition recommends reviewing: ${missedList.slice(0, 3).map((m) => esc(m.term)).join(', ')}.`
+                : 'No struggling concepts flagged yet. Complete quizzes to build your spaced-repetition queue.'}
             </p>
-            <div class="pm-card-row">
+            <div class="pm-card-row" style="margin-top:0.2rem">
               <button id="pm-home-rev" type="button" class="pm-btn pm-btn-secondary pm-btn-sm">Open Revision Arena</button>
               <button id="pm-home-access" type="button" class="pm-btn pm-btn-gold pm-btn-sm">
-                ${ent.intermediate && ent.advanced ? '✓ Full Access Active' : 'View Paid Tiers & Monthly Access'}
+                ${ent.intermediate && ent.advanced ? '✓ Full Access Active' : 'Membership Tiers'}
               </button>
             </div>
-          </div>
-        
-            <div class="pm-card" style="border-color:rgba(217,119,6,0.45)">
-              <div class="pm-card-row">
-                <span class="pm-section-title">Premium 100+ MCQ Exam Bank</span>
-                <span class="pm-badge ${hasPaidSubscription() ? 'is-mastered' : 'is-revision'}">${getPremiumMcqBank().length} Questions ${hasPaidSubscription() ? '• Unlocked' : '• Premium'}</span>
-              </div>
-              <p style="font-size:0.78rem;color:var(--pm-muted);margin:0.25rem 0 0.55rem">Dedicated MCQ practice bank separated from your editorial readings — filter by any of the 20 categories.</p>
-              <div style="margin-bottom:0.55rem">
-                <select id="pm-pmq-cat-sel" class="pm-input" style="width:100%;font-size:0.8rem;padding:0.45rem 0.6rem">
-                  <option value="ALL">All 20 Categories (${getPremiumMcqBank().length} MCQs)</option>
-                  ${CATEGORIES.map(c => `<option value="${esc(c.title)}">${esc(c.title)}</option>`).join('')}
-                </select>
-              </div>
-              <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center">
-                <button id="pm-pmq-start-100" type="button" class="pm-btn pm-btn-primary pm-btn-sm">${hasPaidSubscription() ? 'Start 100-Q Exam' : 'Try 5-Q Free Sample'}</button>
-                ${hasPaidSubscription() ? `<button id="pm-pmq-start-25" type="button" class="pm-btn pm-btn-secondary pm-btn-sm">25-Q Quick Drill</button>` : `<button id="pm-pmq-go-pay" type="button" class="pm-btn pm-btn-success pm-btn-sm">Unlock All</button>`}
-              </div>
+          </section>
+
+          <!-- Priority 7: Examination Center (Reserved Orange/Amber Accent) -->
+          <section class="pm-lux-exam">
+            <div class="pm-card-row">
+              <span class="pm-section-title">Examination Center</span>
+              <span class="pm-lux-exam-badge ${isPaid ? 'is-unlocked' : ''}">${mcqTotal} MCQs ${isPaid ? '· Unlocked' : '· Premium'}</span>
             </div>
-</div>
+            <p style="font-size:0.79rem;color:var(--pm-muted);line-height:1.45">Dedicated exam question bank separated from readings — filter by any of the 20 categories.</p>
+            <select id="pm-pmq-cat-sel" class="pm-input" style="width:100%;font-size:0.8rem;padding:0.5rem 0.65rem;border-radius:11px">
+              <option value="ALL">All 20 Categories (${mcqTotal} MCQs)</option>
+              ${CATEGORIES.map(c => `<option value="${esc(c.title)}">${esc(c.title)}</option>`).join('')}
+            </select>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center">
+              <button id="pm-pmq-start-100" type="button" class="pm-btn pm-btn-primary pm-btn-sm">${isPaid ? 'Start 100-Q Exam' : 'Try 5-Q Free Sample'}</button>
+              ${isPaid ? `<button id="pm-pmq-start-25" type="button" class="pm-btn pm-btn-secondary pm-btn-sm">25-Q Quick Drill</button>` : `<button id="pm-pmq-go-pay" type="button" class="pm-btn pm-btn-gold pm-btn-sm">Unlock All</button>`}
+            </div>
+          </section>
+
+          <!-- Priority 8: Announcements (Compact, Below Primary Actions) -->
+          ${renderAnnouncementsSectionHtml(true)}
+        </div>
       `;
 
       bindAnnouncementHandlers(body);
-      document.getElementById('pm-home-browse-cats')?.addEventListener('click', () => {
-        appState.tab = 'read';
-        appState.subView = 'main';
-        render();
-      });
+      const openReadTab = () => { appState.tab = 'read'; appState.subView = 'main'; render(); };
+      document.getElementById('pm-home-browse-cats')?.addEventListener('click', openReadTab);
+      document.getElementById('pm-home-open-curriculum')?.addEventListener('click', openReadTab);
       document.getElementById('pm-home-resume').addEventListener('click', () => {
         appState.tab = 'read';
         appState.catId = resume.cat.id;
