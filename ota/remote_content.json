@@ -1,14 +1,14 @@
 {
-  "version": "2026.12.17.48",
+  "version": "2026.12.17.50",
   "announcement": "",
   "announcements": [],
   "premiumMcqs": [],
   "pricing": {},
   "articles": {},
   "terms": [],
-  "updated_at": "2026-12-18T02:05:00Z",
+  "updated_at": "2026-12-18T03:36:00Z",
   "curriculum_version": "2026.12.17-114u",
-  "updatedAt": "2026-12-18T00:50:00+05:30",
+  "updatedAt": "2026-12-18T03:36:00+05:30",
   "notes": "v39: Sepia set as default theme with warm sepia banners & brown icons, left-aligned bottom bar (Home/Read/Social), and clean bold flat Right-Side Drawer with Profile.",
-  "releaseNotes": "v48: Fixed Kotlin compile error in MainActivity.kt (moved first-launch POST_NOTIFICATIONS request out of FocusBridge inner class into onCreate) so GitHub Actions Android APK builds cleanly."
+  "releaseNotes": "v50: Compact Soft Hero + Open Hairline Rows Home layout (zero pill clutter, zero bulky boxes below hero, fits cleanly on one screen; top & bottom bars untouched)."
 }
