@@ -11061,5 +11061,1281 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
     
   </script>
 
+<script>
+/* PL_TRAINER_STORE_V1 */
+(function (global) {
+  const STORE_KEY = 'pl_trainer_state_v1';
+
+  const DEFAULT_STATE = {
+    schemaVersion: 1,
+    profile: null, // { goal, knowledgeLevel, readingStaminaMin, studyFrequencyDays, mainDifficulty, preferredDurationMin, activeLessonId, activePathway, calibrationVersion, updatedAt }
+    lessonProgress: {}, // lessonId -> { lessonId, categoryId, status, scrollPct, paragraphIdx, readingSeconds, sessionsCount, completedAt, lastReadAt }
+    notes: [],          // { id, lessonId, kind, paragraphIdx, quoteText, noteText, createdAt }
+    conceptMastery: {}, // conceptId -> { conceptId, lessonId, categoryId, state, totalAttempts, correctAttempts, recallAttempts, applicationAttempts, distinctDaysPracticed, lastPracticeDay }
+    revisionQueue: {},  // key -> { itemId, lessonId, sourceType, dueAt, intervalDays, easeFactor, repetitions, lastOutcome, priority }
+    arenaResults: [],   // isolated competitive & arena scores
+    dirtyQueue: []      // offline-first sync queue
+  };
+
+  function readState() {
+    try {
+      const raw = global.localStorage.getItem(STORE_KEY);
+      if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      const parsed = JSON.parse(raw);
+      return Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed || {});
+    } catch (_e) {
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+  }
+
+  function writeState(st) {
+    try {
+      global.localStorage.setItem(STORE_KEY, JSON.stringify(st));
+    } catch (_e) {}
+    return st;
+  }
+
+  function evaluateMasteryState(m) {
+    if (!m || m.totalAttempts <= 0) return 'learning';
+    if (m.lastOutcome === 'incorrect') return 'needs_revision';
+    const acc = m.correctAttempts / m.totalAttempts;
+    if (acc < 0.6) return 'needs_revision';
+    if (m.totalAttempts >= 4 && acc >= 0.85 && m.distinctDaysPracticed >= 2 && (m.recallAttempts >= 1 || m.applicationAttempts >= 1)) {
+      return 'mastered';
+    }
+    if (m.totalAttempts >= 2 && acc >= 0.75) return 'understood';
+    return 'learning';
+  }
+
+  function computeNextRevision(prev, outcome) {
+    const now = Date.now();
+    let ease = prev && Number.isFinite(prev.easeFactor) ? prev.easeFactor : 2.5;
+    let reps = prev ? Math.max(0, prev.repetitions || 0) : 0;
+    let interval = prev ? Math.max(1, prev.intervalDays || 1) : 1;
+    let priority = 50;
+
+    if (outcome === 'incorrect') {
+      reps = 0; interval = 1; ease = Math.max(1.3, Number((ease - 0.2).toFixed(2))); priority = 90;
+    } else if (outcome === 'partial') {
+      interval = Math.max(1, Math.round(interval * 1.1)); ease = Math.max(1.3, Number((ease - 0.05).toFixed(2))); priority = 70;
+    } else {
+      reps += 1;
+      interval = reps === 1 ? 1 : reps === 2 ? 3 : Math.max(4, Math.round(interval * ease));
+      ease = Math.min(3.0, Number((ease + 0.1).toFixed(2)));
+      priority = Math.max(10, 50 - reps * 10);
+    }
+    return {
+      dueAt: new Date(now + interval * 86400000).toISOString(),
+      intervalDays: interval,
+      easeFactor: ease,
+      repetitions: reps,
+      lastOutcome: outcome,
+      priority
+    };
+  }
+
+  function selectPathway(goal, level, availableLessonIds) {
+    const ids = Array.isArray(availableLessonIds) ? availableLessonIds.slice().sort() : [];
+    if (!ids.length) return { activeLessonId: null, activePathway: [] };
+    const prefPrefix = goal === 'clinical' ? ['cat_06_', 'cat_05_', 'cat_01_']
+      : goal === 'exam' ? (level === 'beginner' ? ['cat_01_', 'cat_02_', 'cat_03_'] : ['cat_03_', 'cat_02_', 'cat_01_'])
+      : ['cat_01_', 'cat_02_'];
+    let picked = [];
+    for (const p of prefPrefix) {
+      picked = picked.concat(ids.filter(id => id.startsWith(p)));
+      if (picked.length >= 12) break;
+    }
+    if (!picked.length) picked = ids.slice(0, 12);
+    const pathway = Array.from(new Set(picked)).slice(0, 20);
+    return { activeLessonId: pathway[0] || ids[0], activePathway: pathway };
+  }
+
+  global.PLTrainerStore = {
+    KEY: STORE_KEY,
+    getState: readState,
+    calibrate: function (answers, availableLessonIds) {
+      const st = readState();
+      const now = new Date().toISOString();
+      const pick = selectPathway(answers.goal, answers.knowledgeLevel, availableLessonIds);
+      const prevVer = st.profile ? (st.profile.calibrationVersion || 0) : 0;
+      st.profile = Object.assign({}, answers, {
+        activeLessonId: answers.activeLessonId || pick.activeLessonId,
+        activePathway: answers.activePathway && answers.activePathway.length ? answers.activePathway : pick.activePathway,
+        calibrationVersion: prevVer + 1,
+        calibratedAt: st.profile && st.profile.calibratedAt ? st.profile.calibratedAt : now,
+        updatedAt: now
+      });
+      st.dirtyQueue.push({ type: 'calibration', payload: st.profile, at: now });
+      return writeState(st).profile;
+    },
+    saveLessonProgress: function (entry) {
+      const st = readState();
+      const now = new Date().toISOString();
+      const prev = st.lessonProgress[entry.lessonId];
+      const status = prev && prev.status === 'completed' ? 'completed' : entry.status;
+      const next = {
+        lessonId: entry.lessonId,
+        categoryId: entry.categoryId || (entry.lessonId.slice(0, 6)),
+        status: status,
+        scrollPct: Number(entry.scrollPct || 0),
+        paragraphIdx: Number(entry.paragraphIdx || 0),
+        readingSeconds: (prev ? prev.readingSeconds || 0 : 0) + Number(entry.readingSecondsDelta || 0),
+        sessionsCount: (prev ? prev.sessionsCount || 0 : 0) + (entry.incrementSession ? 1 : 0),
+        completedAt: status === 'completed' ? (prev && prev.completedAt ? prev.completedAt : now) : null,
+        lastReadAt: now
+      };
+      st.lessonProgress[entry.lessonId] = next;
+      st.dirtyQueue.push({ type: 'progress', payload: entry, at: now });
+      writeState(st);
+      return next;
+    },
+    recordMasteryAttempt: function (entry) {
+      const st = readState();
+      const now = new Date().toISOString();
+      const today = now.slice(0, 10);
+      const prev = st.conceptMastery[entry.conceptId] || {
+        conceptId: entry.conceptId,
+        lessonId: entry.lessonId,
+        categoryId: entry.categoryId || entry.lessonId.slice(0, 6),
+        totalAttempts: 0, correctAttempts: 0, recallAttempts: 0, applicationAttempts: 0,
+        distinctDaysPracticed: 0, lastPracticeDay: null
+      };
+      const isCorrect = entry.outcome === 'correct' ? 1 : 0;
+      prev.totalAttempts += 1;
+      prev.correctAttempts += isCorrect;
+      if (entry.sourceType === 'concept' || entry.sourceType === 'comprehension') prev.recallAttempts += 1;
+      if (entry.sourceType === 'application') prev.applicationAttempts += 1;
+      if (prev.lastPracticeDay !== today) { prev.distinctDaysPracticed += 1; prev.lastPracticeDay = today; }
+      prev.lastOutcome = entry.outcome;
+      prev.state = evaluateMasteryState(prev);
+      st.conceptMastery[entry.conceptId] = prev;
+
+      const revKey = (entry.itemId || entry.conceptId) + '::' + entry.sourceType;
+      const revNext = computeNextRevision(st.revisionQueue[revKey], entry.outcome);
+      st.revisionQueue[revKey] = Object.assign({
+        itemId: entry.itemId || entry.conceptId,
+        lessonId: entry.lessonId,
+        sourceType: entry.sourceType
+      }, revNext);
+
+      st.dirtyQueue.push({ type: 'mastery', payload: entry, at: now });
+      writeState(st);
+      return { mastery: prev, revision: st.revisionQueue[revKey] };
+    },
+    getEligibleLessons: function (requestedLessonIds, opponentLessonIds) {
+      const st = readState();
+      const completed = new Set(
+        Object.values(st.lessonProgress).filter(r => r && r.status === 'completed').map(r => r.lessonId)
+      );
+      const opp = Array.isArray(opponentLessonIds) ? new Set(opponentLessonIds) : null;
+      const eligible = [];
+      const blocked = [];
+      (requestedLessonIds || []).forEach(id => {
+        if (completed.has(id) && (!opp || opp.has(id))) eligible.push(id);
+        else blocked.push(id);
+      });
+      return { eligible, blocked };
+    },
+    getAnalytics: function () {
+      const st = readState();
+      const progress = Object.values(st.lessonProgress);
+      const mastery = Object.values(st.conceptMastery);
+      const nowIso = new Date().toISOString();
+      const stateCounts = { not_started: 0, learning: 0, needs_revision: 0, understood: 0, mastered: 0 };
+      let totalAtt = 0, totalCor = 0;
+      mastery.forEach(m => {
+        if (m.state in stateCounts) stateCounts[m.state] += 1;
+        totalAtt += m.totalAttempts || 0;
+        totalCor += m.correctAttempts || 0;
+      });
+      return {
+        lessonsCompleted: progress.filter(p => p.status === 'completed').length,
+        lessonsInProgress: progress.filter(p => p.status === 'reading').length,
+        totalReadingSeconds: progress.reduce((a, p) => a + (p.readingSeconds || 0), 0),
+        stateCounts,
+        overallAccuracy: totalAtt > 0 ? Number(((totalCor / totalAtt) * 100).toFixed(1)) : null,
+        revisionDueCount: Object.values(st.revisionQueue).filter(r => r.dueAt <= nowIso).length
+      };
+    },
+    flushSync: async function (apiBase, token) {
+      if (!apiBase || !token) return { synced: 0, skipped: true };
+      const st = readState();
+      if (!st.dirtyQueue.length) return { synced: 0 };
+      const endpointMap = {
+        calibration: '/api/v1/learner/learning/calibration',
+        progress: '/api/v1/learner/learning/progress',
+        mastery: '/api/v1/learner/learning/mastery/attempt'
+      };
+      const remaining = [];
+      let synced = 0;
+      for (const item of st.dirtyQueue) {
+        const ep = endpointMap[item.type];
+        if (!ep) continue;
+        try {
+          const res = await fetch(apiBase.replace(/\/$/, '') + ep, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+            body: JSON.stringify(item.payload)
+          });
+          if (res.ok) synced += 1;
+          else remaining.push(item);
+        } catch (_e) {
+          remaining.push(item);
+        }
+      }
+      st.dirtyQueue = remaining;
+      writeState(st);
+      return { synced, remaining: remaining.length };
+    }
+  };
+})(window);
+</script>
+<style id="pl-reading-engine-css">
+  #pl-re-overlay {
+    position: fixed; inset: 0; z-index: 9500;
+    background: var(--pl-bg, #f6f0e4);
+    color: var(--pl-text, #2a2118);
+    display: none; flex-direction: column;
+    font-family: inherit;
+  }
+  #pl-re-overlay.open { display: flex; }
+  .pl-re-top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 12px 14px;
+    border-bottom: 1px solid var(--pl-border, #dfd2bc);
+    background: var(--pl-bg, #f6f0e4);
+  }
+  .pl-re-top-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .pl-re-title {
+    font-size: 13.5px; font-weight: 800;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .pl-re-btn {
+    border: 1px solid var(--pl-border, #dfd2bc);
+    background: var(--pl-surface, #efe6d5);
+    color: var(--pl-text, #2a2118);
+    border-radius: 9px; padding: 6px 10px;
+    font-size: 12px; font-weight: 700; cursor: pointer;
+    flex-shrink: 0;
+  }
+  .pl-re-btn.primary {
+    background: var(--pl-accent, #7c4d2b);
+    color: var(--pl-accent-text, #fffaf2);
+    border-color: var(--pl-accent, #7c4d2b);
+  }
+  .pl-re-progress {
+    height: 3px; width: 100%;
+    background: var(--pl-border, #dfd2bc);
+  }
+  .pl-re-progress > div {
+    height: 100%; width: 0%;
+    background: var(--pl-accent, #7c4d2b);
+    transition: width 0.15s linear;
+  }
+  .pl-re-scroll {
+    flex: 1; overflow-y: auto; padding: 18px 18px 80px;
+    max-width: 720px; width: 100%; margin: 0 auto;
+    line-height: 1.72; font-size: 15.5px;
+  }
+  .pl-re-sec-h {
+    font-size: 17px; font-weight: 800;
+    margin: 22px 0 8px; color: var(--pl-text, #2a2118);
+  }
+  .pl-re-para {
+    margin: 0 0 14px; padding: 8px 10px;
+    border-radius: 8px; cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .pl-re-para.highlighted {
+    background: rgba(124, 77, 43, 0.14);
+    box-shadow: inset 3px 0 0 var(--pl-accent, #7c4d2b);
+  }
+  .pl-re-para-meta {
+    display: flex; gap: 8px; margin-top: 6px;
+    font-size: 11px; font-weight: 700; opacity: 0.72;
+  }
+  .pl-re-bottom {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 10px 14px;
+    border-top: 1px solid var(--pl-border, #dfd2bc);
+    background: var(--pl-bg, #f6f0e4);
+    font-size: 12px; font-weight: 700;
+  }
+  .pl-re-drawer {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 9600;
+    background: var(--pl-surface, #efe6d5);
+    color: var(--pl-text, #2a2118);
+    border-top: 2px solid var(--pl-accent, #7c4d2b);
+    padding: 16px 18px 22px;
+    display: none; max-height: 55vh; overflow-y: auto;
+    box-shadow: 0 -10px 30px rgba(0,0,0,0.18);
+  }
+  .pl-re-drawer.open { display: block; }
+  #pl-re-overlay.focus-mode .pl-re-top-tools { display: none; }
+</style>
+
+<div id="pl-re-overlay" role="dialog" aria-label="Psycholexicon Reading Engine">
+  <div class="pl-re-top">
+    <div class="pl-re-top-left">
+      <button type="button" class="pl-re-btn" id="pl-re-close">← Exit</button>
+      <div class="pl-re-title" id="pl-re-lesson-title">Reading Session</div>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <span id="pl-re-timer" style="font-size:12px;font-weight:800;">00:00</span>
+      <button type="button" class="pl-re-btn pl-re-top-tools" id="pl-re-pause">Pause</button>
+      <button type="button" class="pl-re-btn pl-re-top-tools" id="pl-re-glossary-btn">Glossary</button>
+      <button type="button" class="pl-re-btn" id="pl-re-focus-btn">Focus</button>
+    </div>
+  </div>
+  <div class="pl-re-progress"><div id="pl-re-bar"></div></div>
+  <div class="pl-re-scroll" id="pl-re-body"></div>
+  <div class="pl-re-bottom">
+    <span id="pl-re-status">0% · Saved</span>
+    <div style="display:flex;gap:6px;">
+      <button type="button" class="pl-re-btn" id="pl-re-note-btn">+ Note</button>
+      <button type="button" class="pl-re-btn primary" id="pl-re-complete-btn">Complete Lesson</button>
+    </div>
+  </div>
+</div>
+
+<div id="pl-re-drawer" class="pl-re-drawer" role="region" aria-label="Reader Drawer">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <strong id="pl-re-drawer-title">Glossary</strong>
+    <button type="button" class="pl-re-btn" id="pl-re-drawer-close">Close</button>
+  </div>
+  <div id="pl-re-drawer-content" style="font-size:13.5px;line-height:1.55;"></div>
+</div>
+
+<script>
+/* PL_READING_ENGINE_V1 */
+(function (global) {
+  let active = null; // { lessonId, categoryId, startedAt, elapsedSec, paused, focusMode, timerId, saveTimerId, lastParaIdx }
+
+  function el(id) { return document.getElementById(id); }
+
+  function fmtTime(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }
+
+  function getLesson(lessonId) {
+    const b = global.__PL_CURRICULUM_BUNDLE;
+    if (!b || !b.lessons) return null;
+    return b.lessons[lessonId] || null;
+  }
+
+  function saveSnapshot(statusOverride, deltaSec, incSession) {
+    if (!active || !global.PLTrainerStore) return;
+    const scroller = el('pl-re-body');
+    const maxScroll = Math.max(1, scroller.scrollHeight - scroller.clientHeight);
+    const pct = Math.min(100, Math.max(0, Math.round((scroller.scrollTop / maxScroll) * 100)));
+    const rec = global.PLTrainerStore.saveLessonProgress({
+      lessonId: active.lessonId,
+      categoryId: active.categoryId,
+      status: statusOverride || (pct >= 98 ? 'completed' : 'reading'),
+      scrollPct: pct,
+      paragraphIdx: active.lastParaIdx || 0,
+      readingSecondsDelta: deltaSec || 0,
+      incrementSession: !!incSession
+    });
+    el('pl-re-bar').style.width = pct + '%';
+    el('pl-re-status').textContent = pct + '% · ' + (rec.status === 'completed' ? 'Completed' : 'Saved');
+  }
+
+  function showDrawer(title, htmlStr) {
+    el('pl-re-drawer-title').textContent = title;
+    el('pl-re-drawer-content').innerHTML = htmlStr;
+    el('pl-re-drawer').classList.add('open');
+  }
+
+  function lookupGlossary(termQuery) {
+    const map = global.__PL_GLOSSARY_MAP;
+    if (!map || !map.size) {
+      showDrawer('Glossary', 'Glossary index is still loading. Please try again in a moment.');
+      return;
+    }
+    const q = String(termQuery || '').trim().toLowerCase();
+    if (q && map.has(q)) {
+      const g = map.get(q);
+      showDrawer(g.term, '<div><strong>' + g.cat + '</strong></div><p style="margin-top:6px;">' + g.meaning + '</p>' + (g.example ? '<p style="margin-top:6px;opacity:.8;"><em>Example:</em> ' + g.example + '</p>' : ''));
+      return;
+    }
+    const hits = [];
+    for (const [k, v] of map.entries()) {
+      if (!q || k.includes(q)) hits.push(v);
+      if (hits.length >= 12) break;
+    }
+    const html = '<input id="pl-re-gsearch" type="text" placeholder="Search 3,032+ psychology terms..." value="' + (termQuery || '').replace(/"/g, '&quot;') + '" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--pl-border,#dfd2bc);background:var(--pl-bg,#f6f0e4);color:inherit;margin-bottom:10px;" />' +
+      hits.map(h => '<div style="padding:8px 0;border-bottom:1px solid var(--pl-border,#dfd2bc);"><strong>' + h.term + '</strong><div style="font-size:12.5px;opacity:.85;">' + h.meaning + '</div></div>').join('');
+    showDrawer('Psychology Glossary', html);
+    const inp = el('pl-re-gsearch');
+    if (inp) {
+      inp.addEventListener('change', function () { lookupGlossary(this.value); });
+    }
+  }
+
+  function openNotesDrawer() {
+    if (!active || !global.PLTrainerStore) return;
+    const st = global.PLTrainerStore.getState();
+    const items = (st.notes || []).filter(n => n.lessonId === active.lessonId);
+    const html =
+      '<textarea id="pl-re-note-input" rows="3" placeholder="Write a personal note or key takeaway..." style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--pl-border,#dfd2bc);background:var(--pl-bg,#f6f0e4);color:inherit;"></textarea>' +
+      '<div style="display:flex;gap:8px;margin:8px 0 12px;">' +
+      '<button type="button" class="pl-re-btn primary" id="pl-re-save-note">Save Note</button>' +
+      '<button type="button" class="pl-re-btn" id="pl-re-save-bm">Bookmark P' + ((active.lastParaIdx || 0) + 1) + '</button>' +
+      '</div>' +
+      items.map(n => '<div style="padding:6px 0;border-bottom:1px solid var(--pl-border,#dfd2bc);"><strong>' + n.kind.toUpperCase() + ' · P' + (n.paragraphIdx + 1) + '</strong><div>' + (n.noteText || n.quoteText || '') + '</div></div>').join('');
+    showDrawer('Bookmarks & Notes', html);
+    el('pl-re-save-note').addEventListener('click', () => {
+      const txt = (el('pl-re-note-input').value || '').trim();
+      if (!txt) return;
+      const s = global.PLTrainerStore.getState();
+      s.notes.unshift({ id: 'n_' + Date.now(), lessonId: active.lessonId, kind: 'note', paragraphIdx: active.lastParaIdx || 0, noteText: txt, createdAt: new Date().toISOString() });
+      try { global.localStorage.setItem(global.PLTrainerStore.KEY, JSON.stringify(s)); } catch (_e) {}
+      openNotesDrawer();
+    });
+    el('pl-re-save-bm').addEventListener('click', () => {
+      const s = global.PLTrainerStore.getState();
+      s.notes.unshift({ id: 'b_' + Date.now(), lessonId: active.lessonId, kind: 'bookmark', paragraphIdx: active.lastParaIdx || 0, noteText: 'Bookmarked reading position', createdAt: new Date().toISOString() });
+      try { global.localStorage.setItem(global.PLTrainerStore.KEY, JSON.stringify(s)); } catch (_e) {}
+      openNotesDrawer();
+    });
+  }
+
+  function renderLesson(lessonId, lessonObj) {
+    const body = el('pl-re-body');
+    const st = global.PLTrainerStore ? global.PLTrainerStore.getState() : { notes: [] };
+    const hlSet = new Set((st.notes || []).filter(n => n.lessonId === lessonId && n.kind === 'highlight').map(n => n.paragraphIdx));
+    let pIdx = 0;
+    const parts = [];
+    parts.push('<div style="font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--pl-accent,#7c4d2b);margin-bottom:4px;">' + lessonId + ' · ' + (lessonObj.lv || 'Core') + '</div>');
+    parts.push('<h1 style="font-size:22px;font-weight:800;line-height:1.25;margin:0 0 14px;">' + (lessonObj.u || lessonId) + '</h1>');
+
+    const sections = Array.isArray(lessonObj.s) ? lessonObj.s : [];
+    sections.forEach(sec => {
+      const heading = Array.isArray(sec) ? sec[0] : '';
+      const text = Array.isArray(sec) ? sec[1] : String(sec || '');
+      if (heading) parts.push('<h2 class="pl-re-sec-h">' + heading + '</h2>');
+      const paras = String(text || '').split(/\n+/).filter(Boolean);
+      paras.forEach(p => {
+        const idx = pIdx++;
+        parts.push('<div class="pl-re-para' + (hlSet.has(idx) ? ' highlighted' : '') + '" data-pidx="' + idx + '">' + p + '<div class="pl-re-para-meta"><span>Tap to highlight · Select word for glossary</span></div></div>');
+      });
+    });
+
+    parts.push(
+      '<div style="margin-top:24px;padding:14px;border:1px solid var(--pl-border,#dfd2bc);border-radius:12px;background:var(--pl-surface,#efe6d5);">' +
+      '<strong>Reading Checkpoint</strong>' +
+      '<p style="font-size:13px;margin:6px 0 10px;opacity:.85;">Can you summarize the core concept from memory without looking back? Reading alone never grants mastery—log your recall check honestly.</p>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+      '<button type="button" class="pl-re-btn primary" id="pl-re-chk-ok">Recalled Clearly</button>' +
+      '<button type="button" class="pl-re-btn" id="pl-re-chk-rev">Needs Revision</button>' +
+      '</div></div>'
+    );
+
+    body.innerHTML = parts.join('');
+    body.querySelectorAll('.pl-re-para').forEach(node => {
+      node.addEventListener('click', () => {
+        const sel = (global.getSelection ? String(global.getSelection()) : '').trim();
+        if (sel && sel.length >= 3 && sel.length <= 48) {
+          lookupGlossary(sel);
+          return;
+        }
+        const idx = parseInt(node.dataset.pidx, 10) || 0;
+        active.lastParaIdx = idx;
+        node.classList.toggle('highlighted');
+        if (global.PLTrainerStore) {
+          const s = global.PLTrainerStore.getState();
+          if (node.classList.contains('highlighted')) {
+            s.notes.unshift({ id: 'h_' + Date.now(), lessonId, kind: 'highlight', paragraphIdx: idx, quoteText: node.textContent.slice(0, 180), createdAt: new Date().toISOString() });
+          } else {
+            s.notes = s.notes.filter(n => !(n.lessonId === lessonId && n.kind === 'highlight' && n.paragraphIdx === idx));
+          }
+          try { global.localStorage.setItem(global.PLTrainerStore.KEY, JSON.stringify(s)); } catch (_e) {}
+        }
+      });
+    });
+
+    const okBtn = el('pl-re-chk-ok');
+    const revBtn = el('pl-re-chk-rev');
+    if (okBtn) okBtn.addEventListener('click', () => {
+      if (global.PLTrainerStore) {
+        const r = global.PLTrainerStore.recordMasteryAttempt({
+          conceptId: lessonId + '_core', lessonId, categoryId: lessonId.slice(0, 6), sourceType: 'comprehension', outcome: 'correct'
+        });
+        showDrawer('Checkpoint Logged', 'Concept state updated to <strong>' + r.mastery.state + '</strong>. Next revision in <strong>' + r.revision.intervalDays + ' day(s)</strong>.');
+      }
+    });
+    if (revBtn) revBtn.addEventListener('click', () => {
+      if (global.PLTrainerStore) {
+        const r = global.PLTrainerStore.recordMasteryAttempt({
+          conceptId: lessonId + '_core', lessonId, categoryId: lessonId.slice(0, 6), sourceType: 'comprehension', outcome: 'incorrect'
+        });
+        showDrawer('Queued for Revision', 'Concept state updated to <strong>' + r.mastery.state + '</strong>. Scheduled for review in <strong>1 day</strong>.');
+      }
+    });
+  }
+
+  function toggleFocusMode() {
+    if (!active) return;
+    active.focusMode = !active.focusMode;
+    el('pl-re-overlay').classList.toggle('focus-mode', active.focusMode);
+    el('pl-re-focus-btn').textContent = active.focusMode ? 'Exit Focus' : 'Focus';
+
+    const bridge = global.AndroidFocusBridge;
+    if (bridge && typeof bridge.getStatusJson === 'function') {
+      try {
+        const st = JSON.parse(bridge.getStatusJson() || '{}');
+        if (active.focusMode) {
+          if (st.dndPermissionGranted || st.hasDndPermission) {
+            if (typeof bridge.enableDnd === 'function') bridge.enableDnd();
+          } else {
+            showDrawer('Focus Mode (In-App)', 'Distraction-free reader is active. To let Psycholexicon silence notifications automatically, grant Do Not Disturb access in Android settings.');
+          }
+        } else {
+          if (typeof bridge.restoreDnd === 'function') bridge.restoreDnd();
+        }
+      } catch (_e) {}
+    }
+  }
+
+  function closeReader() {
+    if (!active) return;
+    saveSnapshot(null, active.unsavedSec || 0, false);
+    clearInterval(active.timerId);
+    clearInterval(active.saveTimerId);
+    if (active.focusMode && global.AndroidFocusBridge && typeof global.AndroidFocusBridge.restoreDnd === 'function') {
+      try { global.AndroidFocusBridge.restoreDnd(); } catch (_e) {}
+    }
+    el('pl-re-overlay').classList.remove('open', 'focus-mode');
+    el('pl-re-drawer').classList.remove('open');
+    active = null;
+  }
+
+  global.PLReadingEngine = {
+    open: function (lessonId) {
+      const lesson = getLesson(lessonId);
+      if (!lesson) {
+        showDrawer('Lesson Not Loaded', 'Could not locate <strong>' + lessonId + '</strong> in the curriculum bundle yet.');
+        return false;
+      }
+      if (active) closeReader();
+      active = {
+        lessonId,
+        categoryId: lessonId.slice(0, 6),
+        elapsedSec: 0,
+        unsavedSec: 0,
+        paused: false,
+        focusMode: false,
+        lastParaIdx: 0,
+        timerId: null,
+        saveTimerId: null
+      };
+      el('pl-re-lesson-title').textContent = lesson.u || lessonId;
+      el('pl-re-timer').textContent = '00:00';
+      el('pl-re-pause').textContent = 'Pause';
+      el('pl-re-focus-btn').textContent = 'Focus';
+      renderLesson(lessonId, lesson);
+      el('pl-re-overlay').classList.add('open');
+
+      // Resume from last saved position
+      const prev = global.PLTrainerStore ? global.PLTrainerStore.getState().lessonProgress[lessonId] : null;
+      const scroller = el('pl-re-body');
+      setTimeout(() => {
+        if (prev && prev.scrollPct > 0) {
+          const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+          scroller.scrollTop = Math.round((prev.scrollPct / 100) * maxScroll);
+          active.lastParaIdx = prev.paragraphIdx || 0;
+        } else {
+          scroller.scrollTop = 0;
+        }
+        saveSnapshot(null, 0, true);
+      }, 60);
+
+      active.timerId = setInterval(() => {
+        if (!active || active.paused) return;
+        active.elapsedSec += 1;
+        active.unsavedSec += 1;
+        el('pl-re-timer').textContent = fmtTime(active.elapsedSec);
+      }, 1000);
+
+      active.saveTimerId = setInterval(() => {
+        if (!active || active.unsavedSec <= 0) return;
+        const delta = active.unsavedSec;
+        active.unsavedSec = 0;
+        saveSnapshot(null, delta, false);
+      }, 5000);
+
+      return true;
+    },
+    close: closeReader
+  };
+
+  el('pl-re-close').addEventListener('click', closeReader);
+  el('pl-re-drawer-close').addEventListener('click', () => el('pl-re-drawer').classList.remove('open'));
+  el('pl-re-pause').addEventListener('click', () => {
+    if (!active) return;
+    active.paused = !active.paused;
+    el('pl-re-pause').textContent = active.paused ? 'Resume' : 'Pause';
+  });
+  el('pl-re-focus-btn').addEventListener('click', toggleFocusMode);
+  el('pl-re-glossary-btn').addEventListener('click', () => lookupGlossary(''));
+  el('pl-re-note-btn').addEventListener('click', openNotesDrawer);
+  el('pl-re-complete-btn').addEventListener('click', () => {
+    if (!active) return;
+    const delta = active.unsavedSec || 0;
+    active.unsavedSec = 0;
+    saveSnapshot('completed', delta, false);
+    showDrawer('Lesson Completed', 'Reading progress saved and lesson unlocked for Cognitive Arenas. Remember: complete recall checkpoints to build concept mastery.');
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && active) {
+      const delta = active.unsavedSec || 0;
+      active.unsavedSec = 0;
+      saveSnapshot(null, delta, false);
+    }
+  });
+  window.addEventListener('pagehide', () => {
+    if (active) {
+      const delta = active.unsavedSec || 0;
+      active.unsavedSec = 0;
+      saveSnapshot(null, delta, false);
+    }
+  });
+})(window);
+</script>
+<style id="pl-mr-css">
+  #pl-mr-overlay {
+    position: fixed; inset: 0; z-index: 9550;
+    background: var(--pl-bg, #f6f0e4);
+    color: var(--pl-text, #2a2118);
+    display: none; flex-direction: column;
+    font-family: inherit;
+  }
+  #pl-mr-overlay.open { display: flex; }
+  .pl-mr-top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 12px 14px;
+    border-bottom: 1px solid var(--pl-border, #dfd2bc);
+  }
+  .pl-mr-body {
+    flex: 1; overflow-y: auto; padding: 18px 16px 36px;
+    max-width: 680px; width: 100%; margin: 0 auto;
+  }
+  .pl-mr-card {
+    background: var(--pl-surface, #efe6d5);
+    border: 1px solid var(--pl-border, #dfd2bc);
+    border-radius: 14px; padding: 16px; margin-bottom: 14px;
+  }
+  .pl-mr-opt {
+    width: 100%; text-align: left;
+    border: 1px solid var(--pl-border, #dfd2bc);
+    background: var(--pl-bg, #f6f0e4);
+    color: var(--pl-text, #2a2118);
+    border-radius: 10px; padding: 11px 12px;
+    margin-top: 8px; font-size: 13.5px; font-weight: 600;
+    cursor: pointer; display: block;
+  }
+  .pl-mr-opt.correct { border-color: #2d6a4f; background: rgba(45,106,79,0.14); }
+  .pl-mr-opt.wrong { border-color: #9e3a2b; background: rgba(158,58,43,0.14); }
+  .pl-mr-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 12px 2px;
+    border-bottom: 1px solid var(--pl-border, #dfd2bc);
+    font-size: 13px;
+  }
+</style>
+
+<div id="pl-mr-overlay" role="dialog" aria-label="Mastery and Revision">
+  <div class="pl-mr-top">
+    <button type="button" class="pl-re-btn" id="pl-mr-close">← Back</button>
+    <strong id="pl-mr-title" style="font-size:14px;">Mastery &amp; Revision</strong>
+    <span id="pl-mr-meta" style="font-size:12px;font-weight:700;opacity:.75;"></span>
+  </div>
+  <div class="pl-mr-body" id="pl-mr-body"></div>
+</div>
+
+<script>
+/* PL_MASTERY_REVISION_V1 */
+(function (global) {
+  function el(id) { return document.getElementById(id); }
+
+  function getMcqs() {
+    const b = global.__PL_CURRICULUM_BUNDLE;
+    return b && Array.isArray(b.mcqs) ? b.mcqs : [];
+  }
+
+  function getEligibleMcqs(lessonIdFilter) {
+    const all = getMcqs();
+    if (lessonIdFilter) {
+      return all.filter(q => q && (q.partId === lessonIdFilter || q.unit === lessonIdFilter));
+    }
+    if (!global.PLTrainerStore) return [];
+    const st = global.PLTrainerStore.getState();
+    const completed = new Set(
+      Object.values(st.lessonProgress || {}).filter(r => r && r.status === 'completed').map(r => r.lessonId)
+    );
+    return all.filter(q => q && completed.has(q.partId));
+  }
+
+  function renderQuizSession(items, heading, onFinish) {
+    let idx = 0;
+    let correct = 0;
+    el('pl-mr-title').textContent = heading;
+    el('pl-mr-overlay').classList.add('open');
+
+    function draw() {
+      const body = el('pl-mr-body');
+      if (!items.length) {
+        el('pl-mr-meta').textContent = '0 items';
+        body.innerHTML = '<div class="pl-mr-card"><strong>No unlocked questions yet</strong><p style="font-size:13px;margin-top:6px;opacity:.82;">Complete reading a lesson first so checks only test material you have studied.</p></div>';
+        return;
+      }
+      if (idx >= items.length) {
+        el('pl-mr-meta').textContent = 'Done';
+        body.innerHTML = '<div class="pl-mr-card"><strong>Session Complete</strong><p style="font-size:13.5px;margin:8px 0;">Score: <strong>' + correct + ' / ' + items.length + '</strong>. Missed items are prioritized in your Revision Queue.</p><button type="button" class="pl-re-btn primary" id="pl-mr-done">Finish</button></div>';
+        el('pl-mr-done').addEventListener('click', () => {
+          el('pl-mr-overlay').classList.remove('open');
+          if (typeof onFinish === 'function') onFinish({ correct, total: items.length });
+        });
+        return;
+      }
+
+      const q = items[idx];
+      el('pl-mr-meta').textContent = (idx + 1) + ' / ' + items.length;
+      const opts = Array.isArray(q.opts) ? q.opts : [];
+      body.innerHTML =
+        '<div class="pl-mr-card">' +
+        '<div style="font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--pl-accent,#7c4d2b);margin-bottom:6px;">' + (q.cat || 'Psychology') + ' · ' + (q.diff || 'Core') + '</div>' +
+        '<div style="font-size:15.5px;font-weight:700;line-height:1.45;margin-bottom:10px;">' + q.q + '</div>' +
+        opts.map((opt, oi) => '<button type="button" class="pl-mr-opt" data-oi="' + oi + '">' + opt + '</button>').join('') +
+        '<div id="pl-mr-exp" style="margin-top:12px;font-size:13px;line-height:1.5;display:none;"></div>' +
+        '<button type="button" class="pl-re-btn primary" id="pl-mr-next" style="margin-top:12px;display:none;">Next →</button>' +
+        '</div>';
+
+      let answered = false;
+      body.querySelectorAll('.pl-mr-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (answered) return;
+          answered = true;
+          const picked = parseInt(btn.dataset.oi, 10);
+          const isOk = picked === Number(q.ans);
+          if (isOk) correct += 1;
+          btn.classList.add(isOk ? 'correct' : 'wrong');
+          if (!isOk) {
+            const ansBtn = body.querySelector('.pl-mr-opt[data-oi="' + Number(q.ans) + '"]');
+            if (ansBtn) ansBtn.classList.add('correct');
+          }
+
+          let stateLabel = '';
+          if (global.PLTrainerStore) {
+            const lessonId = q.partId || 'general';
+            const res = global.PLTrainerStore.recordMasteryAttempt({
+              conceptId: lessonId + '_core',
+              lessonId,
+              categoryId: String(lessonId).slice(0, 6),
+              sourceType: 'mcq',
+              itemId: String(q.id || (lessonId + '_' + idx)),
+              outcome: isOk ? 'correct' : 'incorrect'
+            });
+            stateLabel = ' · Mastery: <strong>' + res.mastery.state + '</strong> · Next review: <strong>' + res.revision.intervalDays + 'd</strong>';
+          }
+
+          const expEl = el('pl-mr-exp');
+          expEl.style.display = 'block';
+          expEl.innerHTML = '<strong>' + (isOk ? 'Correct' : 'Needs Revision') + '</strong>' + stateLabel + (q.exp ? '<div style="margin-top:6px;opacity:.88;">' + q.exp + '</div>' : '');
+          el('pl-mr-next').style.display = 'inline-block';
+        });
+      });
+
+      el('pl-mr-next').addEventListener('click', () => {
+        idx += 1;
+        draw();
+      });
+    }
+
+    draw();
+  }
+
+  global.PLMasteryRevision = {
+    openLessonQuiz: function (lessonId, limit) {
+      const pool = getEligibleMcqs(lessonId).slice(0, limit || 5);
+      renderQuizSession(pool, 'Comprehension Check');
+    },
+    openRevisionQueue: function () {
+      el('pl-mr-title').textContent = 'Daily Revision Queue';
+      el('pl-mr-overlay').classList.add('open');
+      if (!global.PLTrainerStore) {
+        el('pl-mr-body').innerHTML = '<div class="pl-mr-card">Trainer store not initialized yet.</div>';
+        return;
+      }
+      const st = global.PLTrainerStore.getState();
+      const nowIso = new Date().toISOString();
+      const queue = Object.values(st.revisionQueue || {})
+        .sort((a, b) => (b.priority || 0) - (a.priority || 0) || String(a.dueAt).localeCompare(String(b.dueAt)));
+      const due = queue.filter(r => r.dueAt <= nowIso || r.lastOutcome === 'incorrect');
+      el('pl-mr-meta').textContent = due.length + ' due';
+
+      const rows = queue.slice(0, 30).map(r => {
+        const dueLabel = r.lastOutcome === 'incorrect' ? 'Priority Review' : (r.dueAt <= nowIso ? 'Due Now' : r.intervalDays + 'd interval');
+        return '<div class="pl-mr-row"><div><strong>' + r.itemId + '</strong><div style="font-size:11.5px;opacity:.72;">' + r.sourceType + ' · ' + r.lessonId + '</div></div><span style="font-weight:800;font-size:12px;">' + dueLabel + '</span></div>';
+      }).join('');
+
+      el('pl-mr-body').innerHTML =
+        '<div class="pl-mr-card">' +
+        '<strong>Spaced Repetition Queue</strong>' +
+        '<p style="font-size:13px;margin:6px 0 12px;opacity:.82;">Incorrect answers drop to priority 90 with a 1-day interval. Repeated correct recalls expand intervals using the SM-2-style scheduler.</p>' +
+        '<button type="button" class="pl-re-btn primary" id="pl-mr-run-due">Review Eligible Mistakes</button>' +
+        '</div>' +
+        (rows || '<div class="pl-mr-card" style="font-size:13px;opacity:.8;">No revision items scheduled yet. Complete a reading checkpoint or MCQ check to populate your queue.</div>');
+
+      const runBtn = el('pl-mr-run-due');
+      if (runBtn) {
+        runBtn.addEventListener('click', () => {
+          const allMcqs = getMcqs();
+          const mistakeIds = new Set(queue.filter(r => r.sourceType === 'mcq' && r.lastOutcome === 'incorrect').map(r => String(r.itemId)));
+          const pick = allMcqs.filter(q => mistakeIds.has(String(q.id))).slice(0, 8);
+          renderQuizSession(pick.length ? pick : getEligibleMcqs(null).slice(0, 5), 'Revision Drill');
+        });
+      }
+    }
+  };
+
+  el('pl-mr-close').addEventListener('click', () => el('pl-mr-overlay').classList.remove('open'));
+})(window);
+</script>
+<style id="pl-ar-css">
+  #pl-ar-overlay {
+    position: fixed; inset: 0; z-index: 9560;
+    background: var(--pl-bg, #f6f0e4);
+    color: var(--pl-text, #2a2118);
+    display: none; flex-direction: column;
+    font-family: inherit;
+  }
+  #pl-ar-overlay.open { display: flex; }
+  .pl-ar-top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 12px 14px;
+    border-bottom: 1px solid var(--pl-border, #dfd2bc);
+  }
+  .pl-ar-body {
+    flex: 1; overflow-y: auto; padding: 18px 16px 36px;
+    max-width: 680px; width: 100%; margin: 0 auto;
+  }
+  .pl-ar-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 14px 4px;
+    border-bottom: 1px solid var(--pl-border, #dfd2bc);
+    cursor: pointer;
+  }
+  .pl-ar-row:hover { opacity: 0.9; }
+</style>
+
+<div id="pl-ar-overlay" role="dialog" aria-label="Cognitive Arenas">
+  <div class="pl-ar-top">
+    <button type="button" class="pl-re-btn" id="pl-ar-close">← Back</button>
+    <strong id="pl-ar-title" style="font-size:14px;">Cognitive Arenas</strong>
+    <span id="pl-ar-meta" style="font-size:12px;font-weight:700;opacity:.75;"></span>
+  </div>
+  <div class="pl-ar-body" id="pl-ar-body"></div>
+</div>
+
+<script>
+/* PL_COGNITIVE_ARENAS_V1 */
+(function (global) {
+  const ARENAS = [
+    { id: 'memory', name: 'Memory Arena', desc: 'Recall definitions & distinctions from unlocked lessons' },
+    { id: 'lexicon', name: 'Lexicon Arena', desc: 'Identify psychology terminology from clues' },
+    { id: 'reasoning', name: 'Reasoning Arena', desc: 'Conceptual & logical questions on read units' },
+    { id: 'application', name: 'Application Arena', desc: 'Apply theories to scenario examples' },
+    { id: 'exam', name: 'Exam Arena', desc: 'Timed MCQ drills on completed lessons only' }
+  ];
+
+  function el(id) { return document.getElementById(id); }
+
+  function getCompletedIds() {
+    if (!global.PLTrainerStore) return [];
+    const st = global.PLTrainerStore.getState();
+    return Object.values(st.lessonProgress || {})
+      .filter(r => r && r.status === 'completed')
+      .map(r => r.lessonId);
+  }
+
+  function recordArenaResult(mode, lessonIds, score, totalQuestions, correctAnswers, isCompetitive) {
+    if (!global.PLTrainerStore) return null;
+    const st = global.PLTrainerStore.getState();
+    const rec = {
+      id: 'arn_' + Date.now(),
+      mode,
+      lessonIds,
+      score,
+      totalQuestions,
+      correctAnswers,
+      isCompetitive: !!isCompetitive,
+      playedAt: new Date().toISOString()
+    };
+    st.arenaResults = Array.isArray(st.arenaResults) ? st.arenaResults : [];
+    st.arenaResults.unshift(rec);
+    st.dirtyQueue = Array.isArray(st.dirtyQueue) ? st.dirtyQueue : [];
+    st.dirtyQueue.push({
+      type: 'arena_result',
+      payload: { mode, lessonIds, score, totalQuestions, correctAnswers, durationSeconds: 0, isCompetitive: !!isCompetitive },
+      at: rec.playedAt
+    });
+    try { global.localStorage.setItem(global.PLTrainerStore.KEY, JSON.stringify(st)); } catch (_e) {}
+    return rec;
+  }
+
+  function buildArenaPool(mode, eligibleIds) {
+    const eligSet = new Set(eligibleIds);
+    const b = global.__PL_CURRICULUM_BUNDLE;
+    if (!b) return [];
+    if (mode === 'lexicon') {
+      const catPrefixes = new Set(eligibleIds.map(id => id.slice(0, 6)));
+      const gloss = Array.isArray(b.glossary) ? b.glossary : [];
+      return gloss.slice(0, 120).filter((_g, i) => i < 40 || catPrefixes.size > 0).slice(0, 5).map((g, i) => {
+        const distractors = gloss.filter(x => x[0] !== g[0]).slice(i, i + 3).map(x => x[0]);
+        const opts = [g[0]].concat(distractors).sort();
+        return {
+          prompt: 'Which psychology term matches this definition: ' + g[1],
+          opts,
+          ans: opts.indexOf(g[0]),
+          exp: g[2] || g[1]
+        };
+      });
+    }
+    const mcqs = Array.isArray(b.mcqs) ? b.mcqs : [];
+    return mcqs
+      .filter(q => q && eligSet.has(q.partId))
+      .slice(0, 6)
+      .map(q => ({
+        prompt: q.q,
+        opts: Array.isArray(q.opts) ? q.opts : [],
+        ans: Number(q.ans),
+        exp: q.exp || ''
+      }));
+  }
+
+  function runArena(mode, opponentLessonIds) {
+    const completed = getCompletedIds();
+    const check = global.PLTrainerStore
+      ? global.PLTrainerStore.getEligibleLessons(completed, opponentLessonIds)
+      : { eligible: [], blocked: [] };
+
+    const info = ARENAS.find(a => a.id === mode) || ARENAS[0];
+    el('pl-ar-title').textContent = info.name;
+    el('pl-ar-overlay').classList.add('open');
+
+    if (!check.eligible.length) {
+      el('pl-ar-meta').textContent = 'Locked';
+      el('pl-ar-body').innerHTML =
+        '<div class="pl-mr-card"><strong>No mutually unlocked lessons yet</strong>' +
+        '<p style="font-size:13px;margin:8px 0 12px;opacity:.85;">Arenas never test unread material and XP never unlocks content. Complete at least one lesson in the Reading Engine first.</p>' +
+        '<button type="button" class="pl-re-btn primary" id="pl-ar-back-hub">Back to Arenas</button></div>';
+      el('pl-ar-back-hub').addEventListener('click', openHub);
+      return;
+    }
+
+    const pool = buildArenaPool(mode, check.eligible);
+    if (!pool.length) {
+      el('pl-ar-meta').textContent = '0 items';
+      el('pl-ar-body').innerHTML = '<div class="pl-mr-card"><strong>No arena items mapped to your completed lessons yet.</strong><p style="font-size:13px;margin-top:6px;opacity:.82;">Complete additional lessons to expand your eligible question pool.</p></div>';
+      return;
+    }
+
+    let idx = 0;
+    let correct = 0;
+    const isCompetitive = Array.isArray(opponentLessonIds) || mode === 'multiplayer_1v1';
+
+    function draw() {
+      const body = el('pl-ar-body');
+      if (idx >= pool.length) {
+        const score = correct * 50;
+        recordArenaResult(mode, check.eligible, score, pool.length, correct, isCompetitive);
+        el('pl-ar-meta').textContent = 'Complete';
+        body.innerHTML =
+          '<div class="pl-mr-card"><strong>' + info.name + ' Complete</strong>' +
+          '<p style="font-size:13.5px;margin:8px 0;">Score: <strong>' + score + ' pts</strong> (' + correct + '/' + pool.length + ')</p>' +
+          '<p style="font-size:12.5px;opacity:.8;margin-bottom:12px;">Tested strictly on ' + check.eligible.length + ' unlocked lesson(s). Competitive score is stored separately and does not alter concept mastery.</p>' +
+          '<button type="button" class="pl-re-btn primary" id="pl-ar-hub-btn">Return to Arenas</button></div>';
+        el('pl-ar-hub-btn').addEventListener('click', openHub);
+        return;
+      }
+      const q = pool[idx];
+      el('pl-ar-meta').textContent = (idx + 1) + ' / ' + pool.length;
+      body.innerHTML =
+        '<div class="pl-mr-card">' +
+        '<div style="font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--pl-accent,#7c4d2b);margin-bottom:6px;">' + (isCompetitive ? 'Multiplayer Intersection · ' : '') + check.eligible.length + ' Unlocked Lesson(s)</div>' +
+        '<div style="font-size:15px;font-weight:700;line-height:1.45;margin-bottom:10px;">' + q.prompt + '</div>' +
+        q.opts.map((o, oi) => '<button type="button" class="pl-mr-opt" data-oi="' + oi + '">' + o + '</button>').join('') +
+        '<div id="pl-ar-exp" style="margin-top:10px;font-size:13px;display:none;"></div>' +
+        '<button type="button" class="pl-re-btn primary" id="pl-ar-next" style="margin-top:10px;display:none;">Next →</button>' +
+        '</div>';
+      let done = false;
+      body.querySelectorAll('.pl-mr-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (done) return;
+          done = true;
+          const ok = parseInt(btn.dataset.oi, 10) === q.ans;
+          if (ok) correct += 1;
+          btn.classList.add(ok ? 'correct' : 'wrong');
+          if (!ok) {
+            const ansBtn = body.querySelector('.pl-mr-opt[data-oi="' + q.ans + '"]');
+            if (ansBtn) ansBtn.classList.add('correct');
+          }
+          const e = el('pl-ar-exp');
+          e.style.display = 'block';
+          e.innerHTML = '<strong>' + (ok ? 'Correct (+50 pts)' : 'Incorrect') + '</strong>' + (q.exp ? ' — ' + q.exp : '');
+          el('pl-ar-next').style.display = 'inline-block';
+        });
+      });
+      el('pl-ar-next').addEventListener('click', () => { idx += 1; draw(); });
+    }
+    draw();
+  }
+
+  function openHub() {
+    const completed = getCompletedIds();
+    const st = global.PLTrainerStore ? global.PLTrainerStore.getState() : { arenaResults: [] };
+    const totalMatches = Array.isArray(st.arenaResults) ? st.arenaResults.length : 0;
+    el('pl-ar-title').textContent = 'Cognitive Arenas';
+    el('pl-ar-meta').textContent = completed.length + ' unlocked';
+    el('pl-ar-overlay').classList.add('open');
+
+    el('pl-ar-body').innerHTML =
+      '<div class="pl-mr-card">' +
+      '<strong>Eligibility Rule Active</strong>' +
+      '<p style="font-size:13px;margin-top:6px;opacity:.85;">Unlocked lessons: <strong>' + completed.length + '</strong> · Completed matches: <strong>' + totalMatches + '</strong>. Arena scores are kept separate from concept mastery.</p>' +
+      '</div>' +
+      ARENAS.map(a =>
+        '<div class="pl-ar-row" data-arena="' + a.id + '">' +
+        '<div><strong>' + a.name + '</strong><div style="font-size:12.5px;opacity:.75;margin-top:2px;">' + a.desc + '</div></div>' +
+        '<span style="font-size:12px;font-weight:800;color:var(--pl-accent,#7c4d2b);">' + (completed.length ? 'Play ›' : 'Locked') + '</span>' +
+        '</div>'
+      ).join('');
+
+    el('pl-ar-body').querySelectorAll('.pl-ar-row').forEach(row => {
+      row.addEventListener('click', () => runArena(row.dataset.arena, null));
+    });
+  }
+
+  global.PLCognitiveArenas = {
+    openHub,
+    openArena: runArena,
+    getEligibleLessons: (ids, oppIds) => global.PLTrainerStore ? global.PLTrainerStore.getEligibleLessons(ids, oppIds) : { eligible: [], blocked: ids || [] }
+  };
+
+  el('pl-ar-close').addEventListener('click', () => el('pl-ar-overlay').classList.remove('open'));
+})(window);
+</script>
+<style id="pl-an-css">
+  #pl-an-overlay {
+    position: fixed; inset: 0; z-index: 9570;
+    background: var(--pl-bg, #f6f0e4);
+    color: var(--pl-text, #2a2118);
+    display: none; flex-direction: column;
+    font-family: inherit;
+  }
+  #pl-an-overlay.open { display: flex; }
+  .pl-an-top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 12px 14px;
+    border-bottom: 1px solid var(--pl-border, #dfd2bc);
+  }
+  .pl-an-body {
+    flex: 1; overflow-y: auto; padding: 18px 16px 38px;
+    max-width: 700px; width: 100%; margin: 0 auto;
+  }
+  .pl-an-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 10px; margin-top: 10px;
+  }
+  .pl-an-stat {
+    background: var(--pl-bg, #f6f0e4);
+    border: 1px solid var(--pl-border, #dfd2bc);
+    border-radius: 10px; padding: 10px 12px;
+  }
+  .pl-an-lbl {
+    font-size: 10.5px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: .06em; opacity: .72;
+  }
+  .pl-an-val { font-size: 19px; font-weight: 800; margin-top: 3px; }
+  .pl-an-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 9px 2px; border-bottom: 1px solid var(--pl-border, #dfd2bc);
+    font-size: 13px;
+  }
+</style>
+
+<div id="pl-an-overlay" role="dialog" aria-label="Learning Analytics">
+  <div class="pl-an-top">
+    <button type="button" class="pl-re-btn" id="pl-an-close">← Back</button>
+    <strong style="font-size:14px;">Learning Analytics</strong>
+    <span id="pl-an-level" style="font-size:12px;font-weight:800;color:var(--pl-accent,#7c4d2b);"></span>
+  </div>
+  <div class="pl-an-body" id="pl-an-body"></div>
+</div>
+
+<script>
+/* PL_ANALYTICS_DASHBOARD_V1 */
+(function (global) {
+  function el(id) { return document.getElementById(id); }
+
+  function computeLevel(completedLessons, masteredCount) {
+    if (completedLessons >= 30 && masteredCount >= 20) return 'Expert';
+    if (completedLessons >= 15 && masteredCount >= 8) return 'Advanced';
+    if (completedLessons >= 5 && masteredCount >= 2) return 'Intermediate';
+    return 'Beginner';
+  }
+
+  function computeAchievements(metrics) {
+    return [
+      { title: 'First Read', desc: 'Complete 1 real lesson', unlocked: metrics.completed >= 1 },
+      { title: 'Evidence Builder', desc: 'Complete 5 recall or MCQ checks', unlocked: metrics.totalAttempts >= 5 },
+      { title: 'Consistent Week', desc: 'Study on 3+ distinct days this week', unlocked: metrics.weeklyDays >= 3 },
+      { title: 'First Mastery', desc: 'Reach Mastered state on 1 concept', unlocked: metrics.mastered >= 1 },
+      { title: 'Arena Challenger', desc: 'Finish 1 eligible Cognitive Arena match', unlocked: metrics.arenaMatches >= 1 }
+    ];
+  }
+
+  function open() {
+    el('pl-an-overlay').classList.add('open');
+    const body = el('pl-an-body');
+    if (!global.PLTrainerStore) {
+      body.innerHTML = '<div class="pl-mr-card">Trainer store not available yet.</div>';
+      return;
+    }
+
+    const st = global.PLTrainerStore.getState();
+    const progress = Object.values(st.lessonProgress || {});
+    const mastery = Object.values(st.conceptMastery || {});
+    const arenas = Array.isArray(st.arenaResults) ? st.arenaResults : [];
+    const now = Date.now();
+    const weekAgo = now - 7 * 86400000;
+
+    const completed = progress.filter(p => p.status === 'completed').length;
+    const inProgress = progress.filter(p => p.status === 'reading').length;
+    const totalSec = progress.reduce((a, p) => a + (Number(p.readingSeconds) || 0), 0);
+    const weeklyDays = new Set(
+      progress.filter(p => p.lastReadAt && new Date(p.lastReadAt).getTime() >= weekAgo).map(p => String(p.lastReadAt).slice(0, 10))
+    ).size;
+
+    const states = { learning: 0, needs_revision: 0, understood: 0, mastered: 0 };
+    let totalAtt = 0, totalCor = 0, recallAtt = 0, appAtt = 0;
+    const byCat = {};
+
+    mastery.forEach(m => {
+      if (m.state in states) states[m.state] += 1;
+      totalAtt += Number(m.totalAttempts) || 0;
+      totalCor += Number(m.correctAttempts) || 0;
+      recallAtt += Number(m.recallAttempts) || 0;
+      appAtt += Number(m.applicationAttempts) || 0;
+      const c = m.categoryId || 'other';
+      byCat[c] = byCat[c] || { completed: 0, concepts: 0, mastered: 0 };
+      byCat[c].concepts += 1;
+      if (m.state === 'mastered') byCat[c].mastered += 1;
+    });
+
+    progress.forEach(p => {
+      const c = p.categoryId || 'other';
+      byCat[c] = byCat[c] || { completed: 0, concepts: 0, mastered: 0 };
+      if (p.status === 'completed') byCat[c].completed += 1;
+    });
+
+    const acc = totalAtt > 0 ? Math.round((totalCor / totalAtt) * 100) + '%' : '—';
+    const level = computeLevel(completed, states.mastered);
+    el('pl-an-level').textContent = level;
+
+    const dueCount = Object.values(st.revisionQueue || {}).filter(r => r.dueAt <= new Date().toISOString() || r.lastOutcome === 'incorrect').length;
+    const bestArena = arenas.reduce((mx, r) => Math.max(mx, Number(r.score) || 0), 0);
+    const ach = computeAchievements({ completed, totalAttempts: totalAtt, weeklyDays, mastered: states.mastered, arenaMatches: arenas.length });
+
+    const catRows = Object.entries(byCat).map(([cid, d]) =>
+      '<div class="pl-an-row"><strong>' + cid + '</strong><span>' + d.completed + ' read · ' + d.mastered + '/' + d.concepts + ' mastered</span></div>'
+    ).join('') || '<div style="font-size:13px;opacity:.75;padding:8px 0;">No category activity recorded yet.</div>';
+
+    const achRows = ach.map(a =>
+      '<div class="pl-an-row"><div><strong>' + a.title + '</strong><div style="font-size:11.5px;opacity:.72;">' + a.desc + '</div></div><span style="font-weight:800;font-size:12px;">' + (a.unlocked ? 'Unlocked' : 'Locked') + '</span></div>'
+    ).join('');
+
+    body.innerHTML =
+      '<div class="pl-mr-card">' +
+      '<strong>Reading Progress</strong>' +
+      '<div class="pl-an-grid">' +
+      '<div class="pl-an-stat"><div class="pl-an-lbl">Lessons Completed</div><div class="pl-an-val">' + completed + '</div></div>' +
+      '<div class="pl-an-stat"><div class="pl-an-lbl">Reading Time</div><div class="pl-an-val">' + Math.round(totalSec / 60) + 'm</div></div>' +
+      '<div class="pl-an-stat"><div class="pl-an-lbl">Weekly Days</div><div class="pl-an-val">' + weeklyDays + ' / 7</div></div>' +
+      '<div class="pl-an-stat"><div class="pl-an-lbl">In Progress</div><div class="pl-an-val">' + inProgress + '</div></div>' +
+      '</div></div>' +
+
+      '<div class="pl-mr-card">' +
+      '<strong>Demonstrated Mastery (Separate from Reading)</strong>' +
+      '<div class="pl-an-grid">' +
+      '<div class="pl-an-stat"><div class="pl-an-lbl">Mastered Concepts</div><div class="pl-an-val">' + states.mastered + '</div></div>' +
+      '<div class="pl-an-stat"><div class="pl-an-lbl">Understood</div><div class="pl-an-val">' + states.understood + '</div></div>' +
+      '<div class="pl-an-stat"><div class="pl-an-lbl">Needs Revision</div><div class="pl-an-val">' + states.needs_revision + '</div></div>' +
+      '<div class="pl-an-stat"><div class="pl-an-lbl">Check Accuracy</div><div class="pl-an-val">' + acc + '</div></div>' +
+      '</div>' +
+      '<div style="font-size:12px;opacity:.78;margin-top:10px;">Revision items due: <strong>' + dueCount + '</strong> · Recall checks: <strong>' + recallAtt + '</strong> · Application checks: <strong>' + appAtt + '</strong></div>' +
+      '</div>' +
+
+      '<div class="pl-mr-card"><strong>Category Breakdown</strong>' + catRows + '</div>' +
+      '<div class="pl-mr-card"><strong>Competitive Scores (Isolated from Mastery)</strong><div class="pl-an-row"><span>Arena Matches Played</span><strong>' + arenas.length + '</strong></div><div class="pl-an-row"><span>Best Arena Score</span><strong>' + bestArena + ' pts</strong></div></div>' +
+      '<div class="pl-mr-card"><strong>Achievements (Consistency &amp; Milestones)</strong>' + achRows + '</div>';
+  }
+
+  global.PLAnalyticsDashboard = { open };
+  el('pl-an-close').addEventListener('click', () => el('pl-an-overlay').classList.remove('open'));
+})(window);
+</script>
+<script>
+/* PL_TRAINER_BRIDGE_V52 */
+(function (global) {
+  function resolveActiveLessonId() {
+    try {
+      if (global.PLTrainerStore) {
+        const st = global.PLTrainerStore.getState();
+        if (st.profile && st.profile.activeLessonId) return st.profile.activeLessonId;
+        const inProg = Object.values(st.lessonProgress || {}).find(r => r && r.status === 'reading');
+        if (inProg && inProg.lessonId) return inProg.lessonId;
+      }
+      const b = global.__PL_CURRICULUM_BUNDLE;
+      if (b && b.lessons) {
+        const keys = Object.keys(b.lessons).sort();
+        if (keys.length) return keys[0];
+      }
+    } catch (_e) {}
+    return 'cat_01_u01_p01';
+  }
+
+  global.PLTrainerBridge = {
+    resolveActiveLessonId,
+    openActiveLesson: function () {
+      const id = resolveActiveLessonId();
+      if (global.PLReadingEngine && typeof global.PLReadingEngine.open === 'function') {
+        return global.PLReadingEngine.open(id);
+      }
+      return false;
+    },
+    openRevision: function () {
+      if (global.PLMasteryRevision && typeof global.PLMasteryRevision.openRevisionQueue === 'function') {
+        global.PLMasteryRevision.openRevisionQueue();
+      }
+    },
+    openArenas: function () {
+      if (global.PLCognitiveArenas && typeof global.PLCognitiveArenas.openHub === 'function') {
+        global.PLCognitiveArenas.openHub();
+      }
+    },
+    openAnalytics: function () {
+      if (global.PLAnalyticsDashboard && typeof global.PLAnalyticsDashboard.open === 'function') {
+        global.PLAnalyticsDashboard.open();
+      }
+    }
+  };
+})(window);
+</script>
 </body>
 </html>

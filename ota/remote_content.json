@@ -1,14 +1,14 @@
 {
-  "version": "2026.12.17.51",
+  "version": "2026.12.17.52",
   "announcement": "",
   "announcements": [],
   "premiumMcqs": [],
   "pricing": {},
   "articles": {},
   "terms": [],
-  "updated_at": "2026-12-18T03:43:00Z",
+  "updated_at": "2026-12-18T13:15:00Z",
   "curriculum_version": "2026.12.17-114u",
-  "updatedAt": "2026-12-18T03:43:00+05:30",
+  "updatedAt": "2026-12-18T13:15:00+05:30",
   "notes": "v39: Sepia set as default theme with warm sepia banners & brown icons, left-aligned bottom bar (Home/Read/Social), and clean bold flat Right-Side Drawer with Profile.",
-  "releaseNotes": "v51: Converted extra passive pills (.pm-badge, .pm-xp-pill, .pm-source-pill, auth/plan status pills) into crisp bold text app-wide while preserving interactive chips and buttons."
+  "releaseNotes": "v52: Personal Reading Trainer Central Learning Engine (Phases 1-7): PLTrainerStore, PLReadingEngine, PLMasteryRevision, PLCognitiveArenas, PLAnalyticsDashboard, PLTrainerBridge, and multiplayer backend routes."
 }
