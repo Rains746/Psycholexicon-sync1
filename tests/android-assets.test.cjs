@@ -159,3 +159,17 @@ test('drawer routes preserve study lock and guard post creation', () => {
     }
   }
 });
+
+test('academic home and reader use the same saved percentage and lesson titles', () => {
+  const start = html.indexOf('const padLesson =');
+  const ctx = {};
+  vm.runInNewContext(html.slice(start,html.indexOf('function renderHome(body)',start)),ctx);
+  assert.equal(ctx.lessonPercent({state:'not_started'}),0);
+  assert.equal(ctx.lessonPercent({state:'in_progress',scrollPct:38}),38);
+  assert.equal(ctx.lessonPercent({state:'in_progress',scrollPct:100}),99);
+  for (const state of ['mastered','reading_completed']) assert.equal(ctx.lessonPercent({state}),100);
+  const unit = {title:'Unit 1: Introduction to Psychology'};
+  assert.equal(ctx.unitHeading(unit),'Introduction to Psychology');
+  assert.equal(ctx.lessonTopic({title:'Part 01: Lesson 1: Definition of Introduction to Psychology'},unit),'Definition');
+  assert.equal(ctx.lessonTopic({title:'A different topic'},unit),'A different topic');
+});
