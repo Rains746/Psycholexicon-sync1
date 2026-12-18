@@ -1,14 +1,14 @@
 {
-  "version": "2026.12.17.65",
+  "version": "2026.12.17.66",
   "announcement": "",
   "announcements": [],
   "premiumMcqs": [],
   "pricing": {},
   "articles": {},
   "terms": [],
-  "updated_at": "2026-12-18T16:42:00Z",
+  "updated_at": "2026-12-18T16:51:00Z",
   "curriculum_version": "2026.12.17-114u",
-  "updatedAt": "2026-12-18T16:42:00+05:30",
+  "updatedAt": "2026-12-18T16:51:00+05:30",
   "notes": "v39: Sepia set as default theme with warm sepia banners & brown icons, left-aligned bottom bar (Home/Read/Social), and clean bold flat Right-Side Drawer with Profile.",
-  "releaseNotes": "v65: Fixed PLTrainerStore.flushSync silently dropping note & arena items (now synced to /notes and /arena/result), added pullState() hydration for /state, and added offline retry queue for quick avatar uploads (flushes on boot & online)."
+  "releaseNotes": "v66: Fixed Save Profile appearing unresponsive \u2014 raised .pm-toast z-index from 95 to 9999 (was hidden behind overlays), removed the v62 offline fetch blocker, and added Saving... state plus an inline error box."
 }

@@ -872,7 +872,7 @@
     }
     .pm-toast {
       position: fixed; bottom: 4.7rem; left: 50%; transform: translateX(-50%);
-      z-index: 95; background: var(--pm-text); color: var(--pm-bg);
+      z-index: 9999; background: var(--pm-text); color: var(--pm-bg);
       padding: 0.55rem 1rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
       box-shadow: var(--pm-shadow); max-width: 90vw; text-align: center;
     }
@@ -11029,6 +11029,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
                 <label style="font-size:0.72rem;font-weight:700;color:var(--pm-muted)">Short Bio</label>
                 <textarea id="pl-ps-bio" class="pl-input" rows="3" maxlength="240" placeholder="Share what you are studying or preparing for...">${escH((prof && prof.bio) || '')}</textarea>
 
+                <div id="pl-ps-err" style="display:none;font-size:0.78rem;font-weight:700;color:var(--pm-danger);background:var(--pm-surface-2);border:1px solid var(--pm-danger);border-radius:10px;padding:0.55rem 0.7rem"></div>
                 <button type="button" class="pm-btn pm-btn-primary" id="pl-ps-save">${iconSvg('check')} Save Profile</button>
               </div>
             </div>
@@ -11073,14 +11074,20 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
             if (av && !curAvatarUrl) av.textContent = initials(ev.target.value || 'PS');
           });
           el.querySelector('#pl-ps-save')?.addEventListener('click', async () => {
-            if (profFetchFailed && !prof) {
-              if (typeof showToast === 'function') showToast('Reconnect to load your existing profile before saving.');
-              return;
-            }
+            const errBox = el.querySelector('#pl-ps-err');
+            const saveBtn = el.querySelector('#pl-ps-save');
+            const showErr = (m) => {
+              if (errBox) { errBox.textContent = m; errBox.style.display = 'block'; }
+              if (typeof showToast === 'function') showToast(m);
+            };
+            if (errBox) errBox.style.display = 'none';
             const displayName = (el.querySelector('#pl-ps-name')?.value || '').trim();
             const handle = (el.querySelector('#pl-ps-handle')?.value || '').trim().replace(/^@+/, '');
             const studyFocus = (el.querySelector('#pl-ps-focus')?.value || 'General Psychology').trim();
             const bio = (el.querySelector('#pl-ps-bio')?.value || '').trim();
+            if (displayName.length < 2) { showErr('Display name must be at least 2 characters.'); return; }
+            if (!/^[a-zA-Z0-9_]{2,32}$/.test(handle)) { showErr('Username must be 2–32 letters, numbers, or underscores.'); return; }
+            if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Saving...'; }
             try {
               const res = await commFetch('/profile/me', {
                 method: 'POST',
@@ -11088,12 +11095,13 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
               });
               saveCachedProfile(res.profile);
               setSavedAvatar(curAvatarUrl);
-              try { localStorage.removeItem('pl_prof_setup_skipped_v1'); } catch (_) {}
+              try { localStorage.removeItem('pl_prof_setup_skipped_v1'); localStorage.removeItem('pl_v65_avatar_dirty'); } catch (_) {}
               if (typeof showToast === 'function') showToast('Profile saved');
               el.remove();
               if (typeof render === 'function') render();
             } catch (e) {
-              if (typeof showToast === 'function') showToast(e.message || 'Could not save profile');
+              showErr(e && e.message ? e.message : 'Could not save profile');
+              if (saveBtn) { saveBtn.disabled = false; saveBtn.innerHTML = `${iconSvg('check')} Save Profile`; paintIcons(); }
             }
           });
         }
