@@ -1,14 +1,14 @@
 {
-  "version": "2026.12.17.60",
+  "version": "2026.12.17.61",
   "announcement": "",
   "announcements": [],
   "premiumMcqs": [],
   "pricing": {},
   "articles": {},
   "terms": [],
-  "updated_at": "2026-12-18T14:27:30Z",
+  "updated_at": "2026-12-18T14:30:00Z",
   "curriculum_version": "2026.12.17-114u",
-  "updatedAt": "2026-12-18T14:27:30+05:30",
+  "updatedAt": "2026-12-18T14:30:00+05:30",
   "notes": "v39: Sepia set as default theme with warm sepia banners & brown icons, left-aligned bottom bar (Home/Read/Social), and clean bold flat Right-Side Drawer with Profile.",
-  "releaseNotes": "v60: Removed unused duplicate PLReadingEngine overlay (~14 KB lighter) while keeping shared .pl-re-btn styles and native formatted Read tab integration."
+  "releaseNotes": "v61: Silently confirms signed-in user session & plan via /api/v1/learner/me on startup after OTA updates so users are not redirected to the Free Trial / Premium picker."
 }

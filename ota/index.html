@@ -9235,7 +9235,28 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
     }
 
     function openPlAuthModal(initialScreen) {
-      plAuthState.screen = initialScreen || 'login';
+      const target = initialScreen || 'login';
+      const sess = (typeof getPlAuthSession === 'function') ? getPlAuthSession() : null;
+      const isTrialOrPlanScreen = /^(plan|plan_choice|trial|free_trial|upgrade|premium)$/i.test(String(target));
+      // If already signed in after an OTA update, confirm session silently and skip re-asking for Free Trial / Premium
+      if (isTrialOrPlanScreen && sess && sess.token && !sess.isGuest) {
+        if (typeof plAuthFetch === 'function') {
+          plAuthFetch('/me', null, sess.token)
+            .then((me) => {
+              if (me && me.plan) {
+                sess.plan = me.plan;
+                sess.verified = true;
+                if (typeof savePlAuthSession === 'function') savePlAuthSession(sess, true);
+              }
+            })
+            .catch(() => {});
+        }
+        try { localStorage.setItem('pm_intro_seen_v1', '1'); } catch (_) {}
+        closePlAuthModal();
+        if (typeof showToast === 'function') showToast('Signed in — plan confirmed.');
+        return;
+      }
+      plAuthState.screen = target;
       plAuthState.msg = '';
       renderPlAuthModal();
     }
@@ -12235,6 +12256,30 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
     } catch (_e) {}
   }
   setTimeout(runBackfill, 1200);
+})(window);
+</script>
+<script>
+/* PL_AUTH_PLAN_CONFIRM_V61 */
+(function (global) {
+  function confirmSignedInPlan() {
+    try {
+      const sess = (typeof getPlAuthSession === 'function') ? getPlAuthSession() : null;
+      if (!sess || !sess.token || sess.isGuest) return;
+      try { global.localStorage.setItem('pm_intro_seen_v1', '1'); } catch (_) {}
+      if (typeof plAuthFetch === 'function') {
+        plAuthFetch('/me', null, sess.token)
+          .then(function (me) {
+            if (me && me.plan) {
+              sess.plan = me.plan;
+              sess.verified = true;
+              if (typeof savePlAuthSession === 'function') savePlAuthSession(sess, true);
+            }
+          })
+          .catch(function () {});
+      }
+    } catch (_e) {}
+  }
+  setTimeout(confirmSignedInPlan, 400);
 })(window);
 </script>
 </body>
