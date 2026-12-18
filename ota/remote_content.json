@@ -1,14 +1,14 @@
 {
-  "version": "2026.12.17.59",
+  "version": "2026.12.17.60",
   "announcement": "",
   "announcements": [],
   "premiumMcqs": [],
   "pricing": {},
   "articles": {},
   "terms": [],
-  "updated_at": "2026-12-18T14:26:00Z",
+  "updated_at": "2026-12-18T14:27:30Z",
   "curriculum_version": "2026.12.17-114u",
-  "updatedAt": "2026-12-18T14:26:00+05:30",
+  "updatedAt": "2026-12-18T14:27:30+05:30",
   "notes": "v39: Sepia set as default theme with warm sepia banners & brown icons, left-aligned bottom bar (Home/Read/Social), and clean bold flat Right-Side Drawer with Profile.",
-  "releaseNotes": "v59: Automatically mirrors native Read tab progress and completed lessons into PLTrainerStore (plus startup backfill) so Cognitive Arenas and Trainer Analytics unlock live from real reading."
+  "releaseNotes": "v60: Removed unused duplicate PLReadingEngine overlay (~14 KB lighter) while keeping shared .pl-re-btn styles and native formatted Read tab integration."
 }
