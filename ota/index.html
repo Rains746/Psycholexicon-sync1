@@ -5479,6 +5479,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       document.getElementById('pm-home-analytics-btn')?.addEventListener('click', () => { if (window.PLTrainerBridge) window.PLTrainerBridge.openAnalytics(); });
       document.getElementById('pm-home-arenas-btn')?.addEventListener('click', () => { if (window.PLTrainerBridge) window.PLTrainerBridge.openArenas(); });
       document.getElementById('pm-home-resume')?.addEventListener('click', () => {
+        if (window.PLTrainerBridge && window.PLTrainerBridge.openActiveLesson()) return;
         appState.tab = 'read';
         appState.catId = resume.cat.id;
         appState.unitIdx = resume.unitIdx;
@@ -5494,6 +5495,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         appState.tab = 'arena'; appState.arenaSub = 'sprint'; render();
       });
       document.getElementById('pm-home-rev')?.addEventListener('click', () => {
+        if (window.PLTrainerBridge && window.PLMasteryRevision) { window.PLTrainerBridge.openRevision(); return; }
         appState.tab = 'arena'; appState.arenaSub = 'revision'; render();
       });
     }
@@ -12301,7 +12303,17 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
 
       '<div class="pl-mr-card"><strong>Category Breakdown</strong>' + catRows + '</div>' +
       '<div class="pl-mr-card"><strong>Competitive Scores (Isolated from Mastery)</strong><div class="pl-an-row"><span>Arena Matches Played</span><strong>' + arenas.length + '</strong></div><div class="pl-an-row"><span>Best Arena Score</span><strong>' + bestArena + ' pts</strong></div></div>' +
-      '<div class="pl-mr-card"><strong>Achievements (Consistency &amp; Milestones)</strong>' + achRows + '</div>';
+      '<div class="pl-mr-card"><strong>Achievements (Consistency &amp; Milestones)</strong>' + achRows + '</div>' +
+      '<div class="pl-mr-card" style="display:flex;gap:8px;flex-wrap:wrap;">' +
+      '<button type="button" class="pl-re-btn primary" id="pl-an-recal-btn">Recalibrate Plan</button>' +
+      '<button type="button" class="pl-re-btn" id="pl-an-terms-btn">Terms</button>' +
+      '<button type="button" class="pl-re-btn" id="pl-an-privacy-btn">Privacy Policy</button>' +
+      '</div>';
+    setTimeout(() => {
+      el('pl-an-recal-btn')?.addEventListener('click', () => { if (global.PLCalibrationFlow) global.PLCalibrationFlow.open(true); });
+      el('pl-an-terms-btn')?.addEventListener('click', () => { if (global.PLLegalModal) global.PLLegalModal.open('terms'); });
+      el('pl-an-privacy-btn')?.addEventListener('click', () => { if (global.PLLegalModal) global.PLLegalModal.open('privacy'); });
+    }, 0);
   }
 
   global.PLAnalyticsDashboard = { open };
@@ -12353,6 +12365,150 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       }
     }
   };
+})(window);
+</script>
+<style id="pl-v55-css">
+  .pl-v55-overlay {
+    position: fixed; inset: 0; z-index: 9650;
+    background: var(--pm-bg); color: var(--pm-text);
+    display: none; flex-direction: column;
+    font-family: inherit;
+  }
+  .pl-v55-overlay.open { display: flex; }
+  .pl-v55-top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 12px 14px;
+    border-bottom: 1px solid var(--pm-border);
+  }
+  .pl-v55-body {
+    flex: 1; overflow-y: auto; padding: 18px 16px 40px;
+    max-width: 680px; width: 100%; margin: 0 auto;
+    font-size: 13.5px; line-height: 1.6;
+  }
+  .pl-v55-body h3 { font-size: 15px; font-weight: 800; margin: 16px 0 6px; }
+  .pl-v55-opt {
+    width: 100%; text-align: left;
+    border: 1px solid var(--pm-border);
+    background: var(--pm-surface); color: var(--pm-text);
+    border-radius: 10px; padding: 12px; margin-top: 8px;
+    cursor: pointer; font-size: 14px; font-weight: 700; display: block;
+  }
+  .pl-v55-opt.sel { border-color: var(--pm-accent); box-shadow: inset 3px 0 0 var(--pm-accent); }
+</style>
+
+<div id="pl-legal-overlay" class="pl-v55-overlay" role="dialog" aria-label="Legal">
+  <div class="pl-v55-top">
+    <button type="button" class="pl-re-btn" id="pl-legal-close">← Back</button>
+    <strong id="pl-legal-title" style="font-size:14px;">Terms &amp; Conditions</strong>
+    <button type="button" class="pl-re-btn" id="pl-legal-switch">Privacy</button>
+  </div>
+  <div class="pl-v55-body" id="pl-legal-body"></div>
+</div>
+
+<div id="pl-cal-overlay" class="pl-v55-overlay" role="dialog" aria-label="Personal Reading Trainer Setup">
+  <div class="pl-v55-top">
+    <button type="button" class="pl-re-btn" id="pl-cal-skip">Skip</button>
+    <strong id="pl-cal-step" style="font-size:13.5px;">Setup · 1 of 5</strong>
+    <span style="width:48px;"></span>
+  </div>
+  <div class="pl-v55-body" id="pl-cal-body"></div>
+</div>
+
+<script>
+/* PL_LEGAL_AND_CALIBRATION_V55 */
+(function (global) {
+  function el(id) { return document.getElementById(id); }
+
+  const TERMS_HTML =
+    '<p><strong>Effective Date:</strong> December 18, 2026</p>' +
+    '<h3>1. Eligibility</h3><p>You must be at least 13 years old to use Psycholexicon. Learners under 18 require parental or guardian consent.</p>' +
+    '<h3>2. Educational Purpose Only</h3><p>Psycholexicon is strictly an educational and exam-preparation platform. Nothing in the app constitutes medical, psychiatric, diagnostic, or clinical therapy advice.</p>' +
+    '<h3>3. Accounts &amp; Profiles</h3><p>You are responsible for safeguarding your login credentials and for accurate profile details. Report unauthorized access to <strong>rainsegnelr@gmail.com</strong>.</p>' +
+    '<h3>4. Access Tiers &amp; Keys</h3><p>Beginner learning remains free. Intermediate and higher-level access follows the existing manual entitlement/activation key model. Keys are personal and non-transferable.</p>' +
+    '<h3>5. Community &amp; Acceptable Use</h3><p>Do not post unlawful, harassing, harmful, or misleading clinical content, spam, or private personal data. We may moderate or remove violating content.</p>' +
+    '<h3>6. Intellectual Property</h3><p>Curriculum content, Exam Bank questions, CBT Quest scenarios, and app design belong to Psycholexicon for personal non-commercial study only.</p>' +
+    '<h3>7. Governing Law &amp; Contact</h3><p>Governed by the laws of India, exclusive jurisdiction of courts in <strong>Prayagraj, Uttar Pradesh, India</strong>. Contact: <strong>rainsegnelr@gmail.com</strong>.</p>';
+
+  const PRIVACY_HTML =
+    '<p><strong>Effective Date:</strong> December 18, 2026</p>' +
+    '<h3>1. Data We Collect</h3><p>Account email, display name, optional profile photo/bio, reading progress, mastery/revision attempts, and community posts/messages you submit.</p>' +
+    '<h3>2. How We Use It</h3><p>To personalize your reading pathway, sync progress across devices, run spaced revision, enforce fair multiplayer pools, and operate community features. We do not sell your personal data.</p>' +
+    '<h3>3. Storage &amp; Device Permissions</h3><p>Progress is stored locally on your device and synced over HTTPS when signed in. Android Notification/DND permissions are optional and requested only for Focus Mode and reminders.</p>' +
+    '<h3>4. Your Rights &amp; Deletion</h3><p>You may request access, correction, or deletion of your account and data at any time by emailing <strong>rainsegnelr@gmail.com</strong>.</p>';
+
+  let currentDoc = 'terms';
+  function renderLegal(doc) {
+    currentDoc = doc === 'privacy' ? 'privacy' : 'terms';
+    el('pl-legal-title').textContent = currentDoc === 'privacy' ? 'Privacy Policy' : 'Terms & Conditions';
+    el('pl-legal-switch').textContent = currentDoc === 'privacy' ? 'Terms' : 'Privacy';
+    el('pl-legal-body').innerHTML = currentDoc === 'privacy' ? PRIVACY_HTML : TERMS_HTML;
+    el('pl-legal-overlay').classList.add('open');
+  }
+  global.PLLegalModal = { open: renderLegal };
+  el('pl-legal-close').addEventListener('click', () => el('pl-legal-overlay').classList.remove('open'));
+  el('pl-legal-switch').addEventListener('click', () => renderLegal(currentDoc === 'privacy' ? 'terms' : 'privacy'));
+
+  const CAL_QS = [
+    { id: 'goal', title: 'What is your main learning goal?', opts: [['exam','Exam Preparation'],['foundations','Foundational Psychology'],['clinical','Clinical & CBT'],['general','General Learning']] },
+    { id: 'knowledgeLevel', title: 'Where are you starting from?', opts: [['beginner','Beginner'],['intermediate','Intermediate'],['advanced','Advanced'],['revision','Revision']] },
+    { id: 'readingStaminaMin', title: 'Current reading stamina?', opts: [[10,'5–10 minutes'],[15,'15–20 minutes'],[25,'25–30+ minutes']] },
+    { id: 'studyFrequencyDays', title: 'Study days per week?', opts: [[3,'3 days / week'],[5,'5 days / week'],[7,'Daily (7 days)']] },
+    { id: 'mainDifficulty', title: 'Main learning difficulty?', opts: [['forgetting','Forgetting what I read'],['concentration','Losing concentration'],['understanding','Understanding concepts'],['application','Applying theories'],['mcqs','Answering MCQs']] }
+  ];
+
+  let step = 0;
+  let ans = {};
+
+  function drawCal() {
+    const q = CAL_QS[step];
+    el('pl-cal-step').textContent = 'Setup · ' + (step + 1) + ' of ' + CAL_QS.length;
+    el('pl-cal-body').innerHTML =
+      '<h2 style="font-size:20px;font-weight:800;margin-bottom:12px;">' + q.title + '</h2>' +
+      q.opts.map(([val, lbl]) =>
+        '<button type="button" class="pl-v55-opt' + (ans[q.id] === val ? ' sel' : '') + '" data-v="' + val + '">' + lbl + '</button>'
+      ).join('');
+    el('pl-cal-body').querySelectorAll('.pl-v55-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const raw = btn.dataset.v;
+        ans[q.id] = (q.id === 'readingStaminaMin' || q.id === 'studyFrequencyDays') ? parseInt(raw, 10) : raw;
+        if (step < CAL_QS.length - 1) {
+          step += 1;
+          drawCal();
+        } else {
+          ans.preferredDurationMin = ans.readingStaminaMin || 15;
+          const b = global.__PL_CURRICULUM_BUNDLE;
+          const ids = b && b.lessons ? Object.keys(b.lessons) : ['cat_01_u01_p01'];
+          if (global.PLTrainerStore) global.PLTrainerStore.calibrate(ans, ids);
+          try { global.localStorage.setItem('pl_cal_dismissed_v1', '1'); } catch (_e) {}
+          el('pl-cal-overlay').classList.remove('open');
+          if (global.PLTrainerBridge) global.PLTrainerBridge.openActiveLesson();
+        }
+      });
+    });
+  }
+
+  global.PLCalibrationFlow = {
+    open: function (force) {
+      if (!force && global.PLTrainerStore && global.PLTrainerStore.getState().profile) return;
+      step = 0; ans = {};
+      el('pl-cal-overlay').classList.add('open');
+      drawCal();
+    },
+    maybeOpenFirstTime: function () {
+      try {
+        if (global.localStorage.getItem('pl_cal_dismissed_v1') === '1') return;
+        if (global.PLTrainerStore && global.PLTrainerStore.getState().profile) return;
+        global.PLCalibrationFlow.open(false);
+      } catch (_e) {}
+    }
+  };
+
+  el('pl-cal-skip').addEventListener('click', () => {
+    try { global.localStorage.setItem('pl_cal_dismissed_v1', '1'); } catch (_e) {}
+    el('pl-cal-overlay').classList.remove('open');
+  });
+
+  setTimeout(() => { global.PLCalibrationFlow.maybeOpenFirstTime(); }, 1800);
 })(window);
 </script>
 </body>
