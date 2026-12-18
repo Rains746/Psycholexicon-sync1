@@ -129,3 +129,33 @@ test('abort cancels the native call without replaying the request',async()=>{
   await assert.rejects(p,/cancelled/);
   assert.equal(requested,cancelled);
 });
+
+test('drawer routes preserve study lock and guard post creation', () => {
+  const source = html.slice(html.indexOf("panel.querySelectorAll('[data-drw-social]')"),html.indexOf("panel.querySelector('#pl-drw-close')?.addEventListener"));
+  for (const route of ['feed','videos','compose','inbox']) {
+    const events = [];
+    let click;
+    const button = {dataset:{drwSocial:route}, addEventListener:(_,fn)=>{click=fn}};
+    const ctx = {
+      panel:{querySelectorAll:()=>[button]}, appState:{studyLocked:true}, plV34:{},
+      closePlRightDrawer:()=>events.push('close'), promptUnlockStudyLock:()=>events.push('unlock'),
+      openPlInbox:()=>events.push('inbox'), openPlCommunity:()=>events.push('open'),
+      requireSignIn:()=>false, document:{getElementById:()=>null}
+    };
+    vm.runInNewContext(source,ctx);
+    click();
+    assert.deepEqual(events.splice(0),['close','unlock']);
+    ctx.appState.studyLocked=false;
+    if (route==='compose') {
+      click();
+      assert.deepEqual(events.splice(0),['close']);
+      ctx.requireSignIn=()=>true;
+    }
+    click();
+    assert.deepEqual(events,['close',route==='inbox'?'inbox':'open']);
+    if (route!=='inbox') {
+      assert.equal(ctx.plV34.postFilter,route==='videos'?'video':'all');
+      assert.equal(ctx.plV34.composerOpen,route==='compose');
+    }
+  }
+});

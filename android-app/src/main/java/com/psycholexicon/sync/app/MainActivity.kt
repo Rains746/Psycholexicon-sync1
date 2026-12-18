@@ -84,7 +84,7 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val KEY_OTA_VERSION = "ota_version"
-        private const val BUNDLED_ASSET_VERSION = "2026.12.19.2"
+        private const val BUNDLED_ASSET_VERSION = "2026.12.19.3"
         private const val NOTIF_CHANNEL_ID = "psycholexicon_alerts"
         private const val REQ_POST_NOTIFICATIONS = 4091
         private const val OTA_MANIFEST_URL =
@@ -859,9 +859,9 @@ private fun getOtaVersion(): String =
                         .create(SyncApiService::class.java)
 
                     val stagingDir = File(filesDir, "psycholexicon_sync/staging")
-                    val engine = SyncEngine(api, db.syncDao(), stagingDir, "1.0.2", getDeviceIdSafe())
+                    val engine = SyncEngine(api, db.syncDao(), stagingDir, "1.0.3", getDeviceIdSafe())
                     val res = engine.syncNow()
-                    PsycholexiconSyncWorker.schedulePeriodic(applicationContext, normalizedUrl, "1.0.2")
+                    PsycholexiconSyncWorker.schedulePeriodic(applicationContext, normalizedUrl, "1.0.3")
                     res
                 } catch (e: Exception) {
                     SyncResult.Failure(e.message ?: "Network error")
