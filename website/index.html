@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en" class="sepia-theme">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Psycholexicon — Psychology Study Platform & Web App</title>
+  <style>
+    :root {
+      --pm-bg: #F6F0E4;
+      --pm-surface: #EFE7D6;
+      --pm-surface-2: #E6DAC4;
+      --pm-border: rgba(92, 45, 20, 0.14);
+      --pm-text: #2C1E14;
+      --pm-muted: #6E5644;
+      --pm-accent: #7A3E1D;
+      --pm-accent-2: #5C2D14;
+      --pm-accent-soft: rgba(122, 62, 29, 0.10);
+      --pm-on-accent: #FFF9F0;
+      --pm-success: #2F6F4E;
+    }
+    html.dark-theme {
+      --pm-bg: #121210;
+      --pm-surface: #1B1A17;
+      --pm-surface-2: #24221E;
+      --pm-border: rgba(255, 245, 228, 0.10);
+      --pm-text: #F2ECE1;
+      --pm-muted: #9E9486;
+      --pm-accent: #D69B66;
+      --pm-accent-2: #B97D49;
+      --pm-accent-soft: rgba(214, 155, 102, 0.14);
+      --pm-on-accent: #18130E;
+      --pm-success: #64B88A;
+    }
+    html.light-theme {
+      --pm-bg: #FAF9F7;
+      --pm-surface: #FFFFFF;
+      --pm-surface-2: #F2F0EC;
+      --pm-border: rgba(24, 24, 27, 0.10);
+      --pm-text: #18181B;
+      --pm-muted: #6B6B73;
+      --pm-accent: #4F46E5;
+      --pm-accent-2: #3730A3;
+      --pm-accent-soft: rgba(79, 70, 229, 0.08);
+      --pm-on-accent: #FFFFFF;
+      --pm-success: #15803D;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--pm-bg);
+      color: var(--pm-text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .container { max-width: 1020px; margin: 0 auto; padding: 0 20px; }
+
+    /* Shared Top Nav */
+    .site-nav {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--pm-bg);
+      border-bottom: 1px solid var(--pm-border);
+      backdrop-filter: blur(8px);
+    }
+    .nav-inner {
+      height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .brand {
+      font-size: 18px; font-weight: 800; letter-spacing: -0.025em;
+      color: var(--pm-text); text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+      background: none; border: none; cursor: pointer;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%; background: var(--pm-accent);
+    }
+    .nav-links {
+      display: flex; align-items: center; gap: 18px;
+    }
+    .nav-links a {
+      font-size: 13.5px; font-weight: 600; color: var(--pm-muted); text-decoration: none;
+    }
+    .nav-links a:hover { color: var(--pm-text); }
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
+
+    .theme-btn {
+      border: 1px solid var(--pm-border);
+      background: var(--pm-surface);
+      color: var(--pm-text);
+      font-size: 12px; font-weight: 700;
+      padding: 6px 10px; border-radius: 999px; cursor: pointer;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      font-size: 13.5px; font-weight: 700; padding: 10px 18px; border-radius: 12px;
+      cursor: pointer; border: 1px solid transparent; text-decoration: none;
+    }
+    .btn-primary { background: var(--pm-accent); color: var(--pm-on-accent); }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-outline { background: transparent; color: var(--pm-text); border-color: var(--pm-border); }
+    .btn-outline:hover { background: var(--pm-surface); }
+    .btn-sm { padding: 8px 13px; font-size: 12.5px; border-radius: 10px; }
+
+    /* Mode Switcher */
+    .mode-hidden { display: none !important; }
+
+    /* Landing Hero */
+    .hero { padding: 64px 0 46px; }
+    .hero-eyebrow {
+      display: inline-block; font-size: 12px; font-weight: 700;
+      color: var(--pm-accent); background: var(--pm-accent-soft);
+      padding: 5px 12px; border-radius: 999px; margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(30px, 5vw, 48px); font-weight: 800; line-height: 1.14;
+      letter-spacing: -0.03em; max-width: 720px; margin-bottom: 16px;
+    }
+    .hero p {
+      font-size: 16px; color: var(--pm-muted); max-width: 600px; margin-bottom: 26px;
+    }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 38px; }
+
+    .kpi-strip {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px; padding: 20px; border-radius: 18px;
+      background: var(--pm-surface); border: 1px solid var(--pm-border);
+    }
+    .kpi-val { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+    .kpi-lbl { font-size: 12.5px; color: var(--pm-muted); font-weight: 600; margin-top: 2px; }
+
+    /* Sections */
+    .section { padding: 48px 0; border-top: 1px solid var(--pm-border); }
+    .section-head { margin-bottom: 24px; }
+    .section-head h2 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; }
+    .section-head p { font-size: 14.5px; color: var(--pm-muted); }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .feat-card {
+      background: var(--pm-surface); border: 1px solid var(--pm-border);
+      border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 7px;
+    }
+    .feat-card h3 { font-size: 15px; font-weight: 800; }
+    .feat-card p { font-size: 13.5px; color: var(--pm-muted); }
+
+    .cat-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px;
+    }
+    .cat-item {
+      padding: 12px 14px; border-radius: 12px;
+      border: 1px solid var(--pm-border); background: var(--pm-surface);
+      font-size: 13.5px; font-weight: 600;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .cat-num { font-size: 11.5px; font-weight: 700; color: var(--pm-muted); }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--pm-border);
+      padding: 28px 0 36px; font-size: 13px; color: var(--pm-muted);
+    }
+    .footer-inner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .footer-links { display: flex; gap: 16px; }
+    .footer-links button {
+      background: none; border: none; color: var(--pm-muted); font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .footer-links button:hover { color: var(--pm-text); }
+
+    /* Web App Mode */
+    .webapp-shell {
+      max-width: 780px; margin: 22px auto 34px; padding: 0 16px;
+    }
+    .webapp-card {
+      background: var(--pm-bg); border: 1px solid var(--pm-border);
+      border-radius: 22px; overflow: hidden; display: flex; flex-direction: column;
+      min-height: 620px; box-shadow: 0 16px 40px rgba(0,0,0,0.08);
+    }
+    .wa-top {
+      height: 54px; padding: 0 18px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--pm-border); background: var(--pm-surface);
+    }
+    .wa-body { flex: 1; padding: 22px 20px; overflow-y: auto; }
+    .wa-bottom {
+      height: 60px; border-top: 1px solid var(--pm-border); background: var(--pm-surface);
+      display: flex; align-items: center; justify-content: space-around;
+    }
+    .wa-nav-btn {
+      flex: 1; background: none; border: none; color: var(--pm-muted);
+      font-size: 12.5px; font-weight: 700; padding: 10px 0; cursor: pointer;
+    }
+    .wa-nav-btn.active { color: var(--pm-accent); }
+
+    .hero-lesson {
+      background: var(--pm-surface); border: 1px solid var(--pm-border);
+      border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .track { height: 4px; background: var(--pm-surface-2); border-radius: 99px; overflow: hidden; }
+    .fill { height: 100%; background: var(--pm-accent); border-radius: 99px; }
+    .wa-row {
+      width: 100%; border: none; border-bottom: 1px solid var(--pm-border);
+      background: transparent; color: var(--pm-text); padding: 14px 2px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 14.5px; font-weight: 600; cursor: pointer; text-align: left;
+    }
+    .wa-row:last-child { border-bottom: none; }
+    .wa-row span:last-child { font-size: 12.5px; color: var(--pm-muted); font-weight: 600; }
+
+    /* Modal */
+    .modal-bd {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.42); z-index: 60;
+      display: none; align-items: center; justify-content: center; padding: 18px;
+    }
+    .modal-bd.open { display: flex; }
+    .modal-box {
+      max-width: 520px; width: 100%; background: var(--pm-surface); color: var(--pm-text);
+      border: 1px solid var(--pm-border); border-radius: 18px; padding: 22px;
+      display: flex; flex-direction: column; gap: 12px; max-height: 82vh; overflow-y: auto;
+    }
+
+    @media (max-width: 720px) {
+      .nav-links { display: none; }
+      .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: 1fr; }
+      .hero { padding: 40px 0 32px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Shared Header -->
+  <header class="site-nav">
+    <div class="container nav-inner">
+      <button type="button" class="brand" id="brand-home">
+        <span class="brand-dot"></span>
+        <span>Psycholexicon</span>
+      </button>
+      <nav class="nav-links" id="landing-links" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#curriculum">Curriculum</a>
+        <a href="#blog">Blog</a>
+        <a href="#download">Android App</a>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="theme-btn" id="theme-toggle">Sepia</button>
+        <a href="#download" class="btn btn-primary btn-sm">Get Android App</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══ LANDING WEBSITE VIEW ═══ -->
+  <div id="landing-view">
+    <main class="container">
+      <section class="hero">
+        <span class="hero-eyebrow">Calm, structured psychology learning</span>
+        <h1>Master psychology from foundations to exam-ready recall.</h1>
+        <p>Psycholexicon pairs a structured 20-category curriculum with a personal reading trainer, spaced revision, cognitive arenas, and cross-device sync—built for focused reading without visual clutter.</p>
+        <div class="hero-cta">
+          <a href="https://psycholexicon-sync-api.onrender.com/download/psycholexicon.apk" download="Psycholexicon.apk" class="btn btn-primary">Download Android App (APK)</a>
+          <a href="#download" class="btn btn-outline">How to Install</a>
+        </div>
+        <div class="kpi-strip">
+          <div><div class="kpi-val">20</div><div class="kpi-lbl">Categories</div></div>
+          <div><div class="kpi-val">1,026</div><div class="kpi-lbl">Lessons</div></div>
+          <div><div class="kpi-val">3,032</div><div class="kpi-lbl">Glossary Terms</div></div>
+          <div><div class="kpi-val">693</div><div class="kpi-lbl">Practice MCQs</div></div>
+        </div>
+      </section>
+
+      <section class="section" id="features">
+        <div class="section-head">
+          <h2>Built for retention, not distractions</h2>
+          <p>Every tool shares one clean learning engine synced with your account.</p>
+        </div>
+        <div class="grid-3">
+          <article class="feat-card">
+            <h3>Personal Reading Trainer</h3>
+            <p>Calibrated study plans, clean formatted lessons with structured cards, and automatic progress tracking across sessions.</p>
+          </article>
+          <article class="feat-card">
+            <h3>Spaced Revision Queue</h3>
+            <p>Missed concepts and flagged glossary terms return on an adaptive schedule before you forget them.</p>
+          </article>
+          <article class="feat-card">
+            <h3>Cognitive Arenas</h3>
+            <p>Five competitive recall modes unlocked strictly by lessons you have already studied, keeping mastery scores separate.</p>
+          </article>
+          <article class="feat-card">
+            <h3>Focus Timer</h3>
+            <p>Calm timed study sprints with optional Do Not Disturb silence on Android for uninterrupted deep reading.</p>
+          </article>
+          <article class="feat-card">
+            <h3>Community &amp; Profiles</h3>
+            <p>Share study insights, short videos, and MCQ polls with fellow learners while keeping your email completely private.</p>
+          </article>
+          <article class="feat-card">
+            <h3>Sepia, Dark &amp; Light</h3>
+            <p>Warm sepia reading default with full dark and crisp light themes synced across web and mobile.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="curriculum">
+        <div class="section-head">
+          <h2>20 Core Psychology Categories</h2>
+          <p>Organized into progressive units with embedded definitions, mechanisms, and exam checks.</p>
+        </div>
+        <div class="cat-grid" id="cat-grid"></div>
+      </section>
+
+            <section class="section" id="blog">
+        <div class="section-head">
+          <h2>Daily Psychology Blog</h2>
+          <p>Short, evidence-based notes published directly from the Psycholexicon dashboard.</p>
+        </div>
+        <div class="grid-3" id="blog-grid">
+          <div class="feat-card"><p>Loading latest articles...</p></div>
+        </div>
+      </section>
+
+      <section class="section" id="download">
+        <div class="kpi-strip" style="grid-template-columns:1fr;gap:14px">
+          <div>
+            <h2 style="font-size:21px;font-weight:800;margin-bottom:6px">Get the Psycholexicon Android App</h2>
+            <p style="font-size:14px;color:var(--pm-muted);max-width:580px">Tap once to download the Psycholexicon APK directly to your phone. Once installed, the app receives automatic lesson and feature updates over the air—no repeated reinstalls needed.</p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px">
+            <a href="https://psycholexicon-sync-api.onrender.com/download/psycholexicon.apk" download="Psycholexicon.apk" class="btn btn-primary">Download Latest APK</a>
+            <button type="button" class="btn btn-outline" id="apk-info-btn">Install Guide</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>Psycholexicon Sync · Educational learning platform</span>
+        <div class="footer-links">
+          <button type="button" id="open-terms">Terms &amp; Conditions</button>
+          <button type="button" id="open-privacy">Privacy Policy</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+
+
+  <!-- Legal / Info Modal -->
+  <div class="modal-bd" id="info-modal">
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <h3 id="modal-title" style="font-size:17px;font-weight:800">Terms &amp; Conditions</h3>
+        <button type="button" class="btn btn-outline btn-sm" id="modal-close">Close</button>
+      </div>
+      <p id="modal-body" style="font-size:14px;color:var(--pm-muted);line-height:1.6"></p>
+    </div>
+  </div>
+
+  <script>
+    const themes = [
+      { cls: 'sepia-theme', label: 'Sepia' },
+      { cls: 'dark-theme', label: 'Dark' },
+      { cls: 'light-theme', label: 'Light' }
+    ];
+    let themeIdx = 0;
+
+    const categories = [
+      'General Psychology', 'Biological Psychology', 'Sensation & Perception', 'Learning & Conditioning',
+      'Cognitive Psychology', 'Memory & Recall', 'Developmental Psychology', 'Personality Theories',
+      'Social Psychology', 'Clinical Psychology', 'Abnormal Psychology', 'Psychological Assessment',
+      'Research Methodology', 'Statistics in Psychology', 'Industrial & Organizational', 'Health Psychology',
+      'Counseling & Therapy', 'Neuropsychology', 'Educational Psychology', 'Positive Psychology'
+    ];
+
+    document.getElementById('cat-grid').innerHTML = categories.map((name, i) =>
+      `<div class="cat-item"><span>${name}</span><span class="cat-num">${String(i + 1).padStart(2, '0')}</span></div>`
+    ).join('');
+
+    function openInfo(title, text) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').textContent = text;
+      document.getElementById('info-modal').classList.add('open');
+    }
+
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      themeIdx = (themeIdx + 1) % themes.length;
+      document.documentElement.className = themes[themeIdx].cls;
+      document.getElementById('theme-toggle').textContent = themes[themeIdx].label;
+    });
+    document.getElementById('brand-home').addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    document.getElementById('apk-info-btn').addEventListener('click', () => openInfo(
+      'How to Install Psycholexicon',
+      '1. Tap "Download Latest APK" to start downloading Psycholexicon.apk directly. 2. Open the APK on your Android phone and allow installation from your browser if prompted. 3. Sign in once—all future curriculum and UI updates arrive automatically inside the app.'
+    ));
+    document.getElementById('open-terms').addEventListener('click', () => openInfo(
+      'Terms & Conditions',
+      'Psycholexicon provides educational psychology study material and self-paced practice tools. Content is for learning only and is not medical or clinical advice.'
+    ));
+    document.getElementById('open-privacy').addEventListener('click', () => openInfo(
+      'Privacy Policy',
+      'Your email stays private and is never shown publicly in Community posts or profiles. Profile fields and avatars are stored only to sync your account with the app.'
+    ));
+    const API_BASE = 'https://psycholexicon-sync-api.onrender.com';
+
+    function escHtml(s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    async function loadBlog() {
+      const grid = document.getElementById('blog-grid');
+      try {
+        const res = await fetch(API_BASE + '/api/v1/blog?limit=12');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const posts = Array.isArray(data.posts) ? data.posts : [];
+        if (!posts.length) {
+          grid.innerHTML = '<div class="feat-card" style="grid-column:1/-1"><h3>First post coming soon</h3><p>Publish your first daily psychology article from the Admin Dashboard.</p></div>';
+          return;
+        }
+        grid.innerHTML = posts.map((p) => {
+          const dt = p.publishedAt ? new Date(p.publishedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+          return `<article class="feat-card" data-slug="${escHtml(p.slug)}" style="cursor:pointer">
+            <span style="font-size:11.5px;font-weight:700;color:var(--pm-accent)">${escHtml(p.category || 'Psychology')}${dt ? ' · ' + escHtml(dt) : ''}</span>
+            <h3>${escHtml(p.title)}</h3>
+            <p>${escHtml(p.summary || 'Tap to read the full article.')}</p>
+          </article>`;
+        }).join('');
+        grid.querySelectorAll('[data-slug]').forEach((card) => {
+          card.addEventListener('click', () => openBlogPost(card.dataset.slug));
+        });
+      } catch (_e) {
+        grid.innerHTML = '<div class="feat-card" style="grid-column:1/-1"><h3>Blog syncing</h3><p>Unable to load articles right now. Please refresh in a moment.</p></div>';
+      }
+    }
+
+    async function openBlogPost(slug) {
+      openInfo('Loading article...', 'Please wait a moment.');
+      try {
+        const res = await fetch(API_BASE + '/api/v1/blog/' + encodeURIComponent(slug));
+        if (!res.ok) throw new Error('Not found');
+        const data = await res.json();
+        const p = data.post;
+        document.getElementById('modal-title').textContent = p.title;
+        document.getElementById('modal-body').innerHTML = p.content.split(/\n\n+/).map((para) => `<p style="margin-bottom:10px">${escHtml(para)}</p>`).join('');
+      } catch (_e) {
+        document.getElementById('modal-title').textContent = 'Could not load post';
+        document.getElementById('modal-body').textContent = 'Please try again in a moment.';
+      }
+    }
+
+    loadBlog();
+
+    document.getElementById('modal-close').addEventListener('click', () => document.getElementById('info-modal').classList.remove('open'));
+    document.getElementById('info-modal').addEventListener('click', (e) => { if (e.target.id === 'info-modal') e.target.classList.remove('open'); });
+  </script>
+</body>
+</html>
