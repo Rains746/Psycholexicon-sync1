@@ -584,7 +584,7 @@ export function createCommunityRouter(db: DatabaseAdapter): Router {
     try {
       const meId = req.learner!.sub;
       const p = await db.get<any>(`SELECT * FROM learner_profiles WHERE learner_id = ?`, [meId]);
-      const acct = await db.get<any>(`SELECT id, full_name FROM learner_accounts WHERE id = ?`, [meId]);
+      const acct = await db.get<any>(`SELECT id, full_name FROM learners WHERE id = ?`, [meId]);
       if (!p) {
         res.json({ profile: null, defaultName: acct?.full_name || req.learner!.fullName });
         return;
@@ -636,7 +636,7 @@ export function createCommunityRouter(db: DatabaseAdapter): Router {
           [meId, parsed.data.displayName, handle, parsed.data.bio || '', parsed.data.studyFocus || 'General Psychology', parsed.data.avatarColor || 'linear-gradient(135deg,#6736C9,#4C249E)', parsed.data.avatarUrl || '', now]
         );
       }
-      await db.run(`UPDATE learner_accounts SET full_name = ? WHERE id = ?`, [parsed.data.displayName, meId]);
+      await db.run(`UPDATE learners SET full_name = ? WHERE id = ?`, [parsed.data.displayName, meId]);
       res.json({
         ok: true,
         profile: {
@@ -660,7 +660,7 @@ export function createCommunityRouter(db: DatabaseAdapter): Router {
       const targetId = String(req.params.learnerId);
       const me = getOptionalLearner(req);
       const row = await db.get<{ id: string; full_name: string; plan: string; created_at: string }>(
-        `SELECT id, full_name, plan, created_at FROM learner_accounts WHERE id = ?`,
+        `SELECT id, full_name, plan, created_at FROM learners WHERE id = ?`,
         [targetId]
       );
       if (!row) { res.status(404).json({ error: 'Learner not found' }); return; }
@@ -709,7 +709,7 @@ export function createCommunityRouter(db: DatabaseAdapter): Router {
         const otherId = isA ? t.user_b : t.user_a;
         const blocked = await db.get(`SELECT 1 FROM learner_blocks WHERE blocker_id = ? AND blocked_id = ?`, [meId, otherId]);
         if (blocked) continue;
-        const other = await db.get<{ id: string; full_name: string }>(`SELECT id, full_name FROM learner_accounts WHERE id = ?`, [otherId]);
+        const other = await db.get<{ id: string; full_name: string }>(`SELECT id, full_name FROM learners WHERE id = ?`, [otherId]);
         if (!other) continue;
         const lastMsg = await db.get<any>(`SELECT sender_id, body, created_at FROM dm_messages WHERE thread_id = ? ORDER BY created_at DESC LIMIT 1`, [t.id]);
         const iFollow = Boolean(await db.get(`SELECT 1 FROM learner_follows WHERE follower_id = ? AND following_id = ?`, [meId, otherId]));
