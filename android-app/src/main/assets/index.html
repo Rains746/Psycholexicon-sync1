@@ -4823,6 +4823,21 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       const next = { ...prev, ...patch, lastOpened: Date.now() };
       m[partId] = next;
       saveProgressMap(m);
+      if (window.PLTrainerStore && partId) {
+        try {
+          const isDone = (next.state === 'completed' || next.state === 'mastered' || next.state === 'understood' || Number(next.scrollPct || 0) >= 95);
+          const deltaSec = Math.max(0, Number(next.timeSpentSec || 0) - Number(prev.timeSpentSec || 0));
+          window.PLTrainerStore.saveLessonProgress({
+            lessonId: String(partId),
+            categoryId: String(partId).slice(0, 6),
+            status: isDone ? 'completed' : (Number(next.scrollPct || 0) > 0 || deltaSec > 0 ? 'reading' : 'not_started'),
+            scrollPct: Number(next.scrollPct || 0),
+            paragraphIdx: Number(next.activeSection || 0),
+            readingSecondsDelta: deltaSec,
+            incrementSession: false
+          });
+        } catch (_e) {}
+      }
 
       if (historyMeta) {
         const hist = readJson(K.HISTORY, []);
@@ -12524,6 +12539,32 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
   });
 
   setTimeout(() => { global.PLCalibrationFlow.maybeOpenFirstTime(); }, 1800);
+})(window);
+</script>
+<script>
+/* PL_NATIVE_SYNC_BACKFILL_V59 */
+(function (global) {
+  function runBackfill() {
+    try {
+      if (!global.PLTrainerStore || typeof getProgressMap !== 'function') return;
+      const nativeMap = getProgressMap() || {};
+      const st = global.PLTrainerStore.getState();
+      Object.entries(nativeMap).forEach(([partId, rec]) => {
+        if (!rec || st.lessonProgress[partId]) return;
+        const isDone = (rec.state === 'completed' || rec.state === 'mastered' || rec.state === 'understood' || Number(rec.scrollPct || 0) >= 95);
+        global.PLTrainerStore.saveLessonProgress({
+          lessonId: String(partId),
+          categoryId: String(partId).slice(0, 6),
+          status: isDone ? 'completed' : (Number(rec.scrollPct || 0) > 0 || Number(rec.timeSpentSec || 0) > 0 ? 'reading' : 'not_started'),
+          scrollPct: Number(rec.scrollPct || 0),
+          paragraphIdx: Number(rec.activeSection || 0),
+          readingSecondsDelta: Number(rec.timeSpentSec || 0),
+          incrementSession: false
+        });
+      });
+    } catch (_e) {}
+  }
+  setTimeout(runBackfill, 1200);
 })(window);
 </script>
 </body>
