@@ -23,7 +23,7 @@ function requireLearnerAuth(req: LearnerRequest, res: Response, next: NextFuncti
     return;
   }
   try {
-    const decoded = jwt.verify(header.slice(7), env.jwtSecret) as LearnerJwtPayload;
+    const decoded = jwt.verify(header.slice(7), env.jwtSecret, { algorithms: ['HS256'] }) as LearnerJwtPayload;
     if (decoded.role !== 'LEARNER' || !decoded.sub) {
       res.status(403).json({ error: 'Invalid learner token' });
       return;
@@ -106,6 +106,7 @@ export function computeNextRevision(params: {
     priority = Math.max(10, 50 - reps * 10);
   }
 
+  interval = Math.min(365, interval);
   const due = new Date(now.getTime() + interval * 24 * 60 * 60 * 1000);
   return { dueAt: due.toISOString(), intervalDays: interval, easeFactor: ease, repetitions: reps, priority };
 }
@@ -307,73 +308,31 @@ export function createLearningEngineRouter(db: DatabaseAdapter): Router {
     const d = parsed.data;
     const now = new Date().toISOString();
 
-    const existing = await db.get<{
-      status: string;
-      scroll_pct: number;
-      reading_seconds: number;
-      sessions_count: number;
-      completed_at: string | null;
-    }>(
-      'SELECT status, scroll_pct, reading_seconds, sessions_count, completed_at FROM lesson_progress WHERE learner_id = ? AND lesson_id = ?',
+    await db.run(
+      `INSERT INTO lesson_progress
+       (learner_id, lesson_id, category_id, status, scroll_pct, paragraph_idx,
+        reading_seconds, sessions_count, completed_at, last_read_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT (learner_id, lesson_id) DO UPDATE SET
+        status = CASE WHEN lesson_progress.status = 'completed' THEN 'completed'
+                      WHEN lesson_progress.status = 'reading' AND excluded.status = 'not_started' THEN 'reading'
+                      ELSE excluded.status END,
+        scroll_pct = CASE WHEN lesson_progress.scroll_pct > excluded.scroll_pct THEN lesson_progress.scroll_pct ELSE excluded.scroll_pct END,
+        paragraph_idx = excluded.paragraph_idx,
+        reading_seconds = lesson_progress.reading_seconds + excluded.reading_seconds,
+        sessions_count = lesson_progress.sessions_count + excluded.sessions_count,
+        completed_at = COALESCE(lesson_progress.completed_at, excluded.completed_at),
+        last_read_at = excluded.last_read_at, updated_at = excluded.updated_at`,
+      [learnerId, d.lessonId, d.categoryId, d.status, d.scrollPct, d.paragraphIdx,
+        d.readingSecondsDelta, d.incrementSession ? 1 : 0, d.status === 'completed' ? now : null, now, now]
+    );
+    const saved = await db.get<{ status: string; scroll_pct: number; paragraph_idx: number; reading_seconds: number }>(
+      'SELECT status, scroll_pct, paragraph_idx, reading_seconds FROM lesson_progress WHERE learner_id = ? AND lesson_id = ?',
       [learnerId, d.lessonId]
     );
+    res.json({ ok: true, lessonId: d.lessonId, status: saved?.status,
+      scrollPct: saved?.scroll_pct, paragraphIdx: saved?.paragraph_idx, readingSeconds: saved?.reading_seconds });
 
-    const nextStatus = existing?.status === 'completed' ? 'completed' : d.status;
-    const nextCompletedAt =
-      nextStatus === 'completed' ? existing?.completed_at || now : null;
-    const nextReadingSeconds = (existing?.reading_seconds || 0) + d.readingSecondsDelta;
-    const nextSessions = (existing?.sessions_count || 0) + (d.incrementSession ? 1 : 0);
-
-    if (existing) {
-      await db.run(
-        `UPDATE lesson_progress
-         SET category_id = ?, status = ?, scroll_pct = ?, paragraph_idx = ?,
-             reading_seconds = ?, sessions_count = ?, completed_at = ?, last_read_at = ?, updated_at = ?
-         WHERE learner_id = ? AND lesson_id = ?`,
-        [
-          d.categoryId,
-          nextStatus,
-          d.scrollPct,
-          d.paragraphIdx,
-          nextReadingSeconds,
-          nextSessions,
-          nextCompletedAt,
-          now,
-          now,
-          learnerId,
-          d.lessonId,
-        ]
-      );
-    } else {
-      await db.run(
-        `INSERT INTO lesson_progress
-         (learner_id, lesson_id, category_id, status, scroll_pct, paragraph_idx,
-          reading_seconds, sessions_count, completed_at, last_read_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [
-          learnerId,
-          d.lessonId,
-          d.categoryId,
-          nextStatus,
-          d.scrollPct,
-          d.paragraphIdx,
-          nextReadingSeconds,
-          nextSessions,
-          nextCompletedAt,
-          now,
-          now,
-        ]
-      );
-    }
-
-    res.json({
-      ok: true,
-      lessonId: d.lessonId,
-      status: nextStatus,
-      scrollPct: d.scrollPct,
-      paragraphIdx: d.paragraphIdx,
-      readingSeconds: nextReadingSeconds,
-    });
   });
 
   // Save bookmark, highlight, or personal note
@@ -410,6 +369,14 @@ export function createLearningEngineRouter(db: DatabaseAdapter): Router {
     const now = new Date();
     const nowIso = now.toISOString();
     const today = nowIso.slice(0, 10);
+    const completed = await db.get<{ status: string }>(
+      'SELECT status FROM lesson_progress WHERE learner_id = ? AND lesson_id = ?', [learnerId, d.lessonId]
+    );
+    if (completed?.status !== 'completed') {
+      res.status(409).json({ error: 'Complete this lesson before recording mastery' });
+      return;
+    }
+
 
     const existing = await db.get<{
       total_attempts: number;

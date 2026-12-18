@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: data: blob:; script-src 'self' file: 'unsafe-inline'; style-src 'self' file: 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' file: data: https://fonts.gstatic.com; img-src 'self' file: data: blob: https:; media-src 'self' file: data: blob: https:; connect-src https:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#F7F1E3" />
@@ -17,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <script defer src="lucide.min.js" onerror="var s=document.createElement('script');s.src='https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js';s.onload=function(){if(window.lucide)window.lucide.createIcons();};document.head.appendChild(s);"></script>
+  <script defer src="lucide.min.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     button { cursor: pointer; font: inherit; border: none; background: none; color: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
@@ -2833,6 +2834,25 @@
     .pl-a-verified-chip { color: #059669 !important; }
     html.dark-theme .pl-a-verified-chip { color: #6EE7B7 !important; }
   </style>
+<style id="pl-internal-refinement">
+.pm-next-study { display:grid; gap:.5rem; padding:1rem; margin-bottom:.75rem; }
+.pm-next-study strong { font-size:1.05rem; line-height:1.35; overflow-wrap:anywhere; }
+.pm-next-context { font-size:.8rem; color:var(--pm-muted); line-height:1.4; }
+.pm-next-study button { min-height:44px; justify-self:start; }
+.pm-cat-grid:has([data-pm-cat]) { gap:.65rem; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.pm-cat-card[data-pm-cat] { padding:.8rem; gap:.55rem; min-width:0; text-align:left; }
+.pm-cat-card[data-pm-cat] .pm-cat-title { line-height:1.35; overflow-wrap:anywhere; }
+.pm-list-item[data-pm-part] { padding:.85rem .9rem; min-height:64px; gap:.75rem; text-align:left; }
+.pm-read-stream .pm-read-sec { overflow-wrap:anywhere; }
+.pm-read-stream .pm-table-wrap { max-width:100%; overflow-x:auto; }
+.pm-read-stream p, .pm-read-stream li { text-wrap:pretty; }
+#pl-an-body .pl-an-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }
+#pl-an-body .pl-an-stat { min-width:0; padding:.75rem; }
+#pl-an-body .pl-an-row { gap:.65rem; flex-wrap:wrap; overflow-wrap:anywhere; }
+.pm-next-study button:focus-visible, .pm-cat-card[data-pm-cat]:focus-visible,
+.pm-list-item[data-pm-part]:focus-visible, #pl-an-body button:focus-visible { outline:2px solid var(--pm-accent-2); outline-offset:2px; }
+@media(max-width:340px){ .pm-cat-grid:has([data-pm-cat]),#pl-an-body .pl-an-grid {grid-template-columns:1fr;} }
+</style>
 </head>
 <body>
   <script id="qbank-data" type="application/json">{"cats": ["Abnormal Psychology", "Applied Behaviour Analysis", "Behaviourism", "Biological Psychology", "Clinical Psychology", "Cognitive Psychology", "Developmental Psychology", "History of Psychology", "Industrial and Organizational Psychology", "Intelligence", "Learning and Memory", "Motivation and Emotion", "Personality Psychology", "Psychological Statistics", "Psychological Theories", "Psychometrics", "Psychotherapy", "Research Methodology", "Social Psychology", "UGC NET Psychology"], "diffs": ["Beginner", "Intermediate", "Advanced", "Expert", "Research Scholar"], "items": [["ABN-BEG-011", 0, 0, "hallucination", "A false sensory perception occurring in the absence of any corresponding external stimulus, such as hearing voices when no one is speaking.", "A hallucination is a compelling perceptual experience occurring without external stimulation of the relevant sensory organ.", ["13 letters, starts with 'H'.", "Perception without an external stimulus.", "Differs from an illusion, which misinterprets a real stimulus."]], ["ABN-INT-012", 0, 1, "delusion", "A fixed, false belief that is firmly maintained despite clear, incontrovertible evidence to the contrary and is not shared by the person's culture.", "Delusions are unshakeable false beliefs resistant to reason or counterevidence, distinct from culturally normative beliefs.", ["8 letters, starts with 'D'.", "A disorder of thought content, not perception.", "Examples include persecutory and grandiose types."]], ["ABN-ADV-013", 0, 2, "comorbidity", "The simultaneous presence of two or more distinct psychiatric or medical disorders in the same individual.", "Comorbidity indicates the co-occurrence of two or more diagnoses in one person, complicating prognosis and treatment.", ["11 letters, starts with 'co-'.", "Refers to co-occurring disorders.", "Root 'morbid' relates to illness."]], ["ABN-EXP-014", 0, 3, "anhedonia", "A marked reduction or inability to experience pleasure from activities that are normally found enjoyable.", "Anhedonia reflects blunted reward sensitivity and loss of interest or pleasure in previously rewarding experiences.", ["9 letters, starts with 'A'.", "Prefix 'an-' (without) + Greek 'hedone' (pleasure).", "Key symptom in depression and negative-symptom schizophrenia."]], ["ABN-RES-015", 0, 4, "diathesis stress model", "A theoretical model proposing that psychological disorders develop when an underlying genetic or biological vulnerability interacts with environmental stressors.", "The diathesis-stress model integrates biological predisposition (diathesis) with life stressors to account for psychopathology.", ["Three words; first word means predisposition.", "Combines predisposition with environmental 'stress'.", "Also called the vulnerability-stress model."]], ["ABN-BEG-141", 0, 0, "phobia", "A persistent, excessive, and irrational fear of a specific object, activity, or situation that leads to avoidance.", "Phobias are maintained via negative reinforcement when avoidance reduces acute anxiety.", ["6 letters, starts with 'P'.", "Marked irrational fear and avoidance.", "Examples: acrophobia, arachnophobia."]], ["ABN-BEG-142", 0, 0, "panic attack", "An abrupt surge of intense fear or discomfort reaching a peak within minutes, accompanied by physical symptoms like palpitations and shortness of breath.", "Panic attacks involve acute autonomic arousal and catastrophic misinterpretation of bodily sensations.", ["Two words; peaks within minutes.", "Hallmark of panic disorder.", "First word is 'panic'."]], ["ABN-BEG-143", 0, 0, "obsession", "A recurrent, persistent, and intrusive thought, urge, or image experienced as unwanted and anxiety-provoking.", "Obsessions trigger marked distress, motivating neutralizing rituals or compulsions.", ["9 letters, starts with 'O'.", "Paired with compulsions in OCD.", "Intrusive, ego-dystonic thought."]], ["ABN-BEG-144", 0, 0, "compulsion", "A repetitive behavior or mental act that an individual feels driven to perform in response to an obsession or rigid rules.", "Compulsions provide temporary relief, reinforcing the OCD cycle.", ["10 letters, starts with 'C'.", "Behavioral/mental ritual in OCD.", "Performed to reduce distress."]], ["ABN-INT-145", 0, 1, "mania", "A distinct period of abnormally and persistently elevated, expansive, or irritable mood accompanied by increased energy and decreased need for sleep.", "Mania involves severe functional impairment or psychosis, distinguishing it from hypomania.", ["5 letters, starts with 'M'.", "Opposite pole to depression.", "Defines Bipolar I disorder."]], ["ABN-INT-146", 0, 1, "dissociation", "A disruption in the normally integrated functions of consciousness, memory, identity, emotion, or perception.", "Dissociation often serves as an acute coping response to overwhelming trauma.", ["12 letters, starts with 'D'.", "Includes depersonalization and amnesia.", "Disruption of integrated awareness."]], ["ABN-INT-147", 0, 1, "agoraphobia", "Marked fear or anxiety about public spaces, crowds, or situations from which escape might be difficult or help unavailable.", "Agoraphobia can severely restrict mobility when avoidance generalizes.", ["11 letters, starts with 'A'.", "Fear of situations where escape is hard.", "Often co-occurs with panic disorder."]], ["ABN-INT-148", 0, 1, "somatization", "The expression of psychological distress through physical bodily symptoms for which no adequate organic pathology is found.", "Somatization highlights mind-body interaction in clinical presentation.", ["12 letters, starts with 'S'.", "From Greek 'soma' (body).", "Psychological stress manifested physically."]], ["ABN-ADV-149", 0, 2, "dysthymia", "A chronic, milder form of depressed mood lasting at least two years in adults without meeting full severity for major depression.", "Dysthymia causes prolonged functional burden despite fewer acute vegetative symptoms.", ["9 letters, starts with 'D'.", "Chronic low-grade depression (2+ years).", "Greek for 'ill-humored'."]], ["ABN-ADV-150", 0, 2, "catatonia", "A neuropsychiatric syndrome marked by psychomotor abnormalities such as stupor, waxy flexibility, mutism, or purposeless agitation.", "Catatonia responds rapidly to benzodiazepines and electroconvulsive therapy.", ["9 letters, starts with 'C'.", "Features waxy flexibility and stupor.", "Specifier in mood and psychotic disorders."]], ["ABA-BEG-041", 1, 0, "reinforcer", "Any stimulus or event that follows a behavior and increases the future frequency of that behavior.", "A reinforcer is defined functionally by its effect: it increases the future likelihood of the behavior it follows.", ["10 letters, starts with 'R'.", "Increases future probability of behavior.", "Can be positive or negative."]], ["ABA-INT-042", 1, 1, "functional behavior assessment", "A systematic assessment method used to identify the environmental antecedents and consequences maintaining a problem behavior.", "Functional Behavior Assessment determines the purpose of a behavior to guide function-based interventions.", ["Three words; abbreviated FBA.", "Identifies whether behavior serves escape, attention, tangible, or sensory functions.", "Uses ABC (Antecedent-Behavior-Consequence) data."]], ["ABA-ADV-043", 1, 2, "token economy", "A structured behavior-modification system in which individuals earn symbolic items for desired behaviors that can later be exchanged for backup reinforcers.", "Token economies use generalized conditioned reinforcers to bridge the delay between target behavior and backup rewards.", ["Two words; first word is 'token'.", "Uses conditioned reinforcers exchangeable for privileges or items.", "Common in classrooms and inpatient units."]], ["ABA-EXP-044", 1, 3, "differential reinforcement of alternative behavior", "An ABA procedure in which reinforcement is withheld for a challenging behavior while simultaneously reinforcing an appropriate replacement behavior that serves the same function.", "DRA reduces problem behavior ethically by strengthening a functionally equivalent alternative response.", ["Abbreviated DRA.", "Combines extinction of problem behavior with reinforcement of a replacement.", "Starts with 'Differential reinforcement...'."]], ["ABA-RES-045", 1, 4, "premack principle", "The principle stating that a high-probability behavior can be used to reinforce a low-probability behavior.", "The Premack Principle demonstrates that reinforcement is relative: access to preferred activities reinforces less-preferred tasks.", ["Two words; named after David Premack.", "Often nicknamed 'Grandma's Rule'.", "High-frequency activity reinforces low-frequency activity."]], ["ABA-BEG-261", 1, 0, "prompting", "Providing an added cue or assistance (verbal, gestural, or physical) before or during a task to evoke a correct response.", "Prompting minimizes errors during early skill acquisition.", ["9 letters, starts with 'P'.", "Extra cue to ensure success.", "Gradually removed via fading."]], ["ABA-BEG-262", 1, 0, "fading", "The systematic, gradual removal of prompts or assistance until the target behavior occurs independently under natural cues.", "Fading prevents prompt dependency while preserving high accuracy.", ["6 letters, starts with 'F'.", "Transfers stimulus control to natural cues.", "Follows prompting."]], ["ABA-BEG-263", 1, 0, "baseline", "Pre-intervention measurement of a target behavior's natural rate or level used as a comparison standard to evaluate treatment effects.", "Stable baseline data are essential for single-case experimental inference.", ["8 letters, starts with 'B'.", "Phase A in an ABAB design.", "Pre-treatment reference level."]], ["ABA-BEG-264", 1, 0, "time out", "A negative punishment procedure in which access to all sources of positive reinforcement is briefly removed following a problem behavior.", "Time-out requires an enriching 'time-in' environment to function as punishment.", ["Two words (or hyphenated); negative punishment.", "Removes access to reinforcement.", "Works only if time-in is reinforcing."]], ["ABA-INT-265", 1, 1, "task analysis", "Breaking a complex skill or routine down into small, sequential, teachable component steps.", "Task analysis ensures each step is measurable and systematically taught.", ["Two words; prerequisite for chaining.", "Breaks complex skills into small steps.", "First word is 'task'."]], ["ABA-INT-266", 1, 1, "discrete trial training", "A structured ABA teaching method consisting of repeated, rapid instructional cycles: discriminative stimulus, response, consequence, and intertrial interval.", "Discrete trial training maximizes learning opportunities per session.", ["Three words; abbreviated DTT.", "Structured SD -> R -> SR+ trials.", "Pioneered by Ivar Lovaas."]], ["ABA-INT-267", 1, 1, "response cost", "A negative punishment procedure in which a specific amount of a reinforcer or tokens is withdrawn contingent upon an undesired behavior.", "Response cost is effective when paired with rich positive reinforcement.", ["Two words; token-loss penalty.", "Negative punishment.", "First word is 'response'."]], ["ABA-INT-268", 1, 1, "stimulus control", "A condition in which a behavior occurs reliably in the presence of a specific antecedent stimulus and rarely in its absence.", "Stimulus control allows behaviors to occur at appropriate times and places.", ["Two words; antecedent governs behavior.", "Established via differential reinforcement.", "First word is 'stimulus'."]], ["ABA-ADV-269", 1, 2, "functional communication training", "An evidence-based ABA intervention that replaces challenging behavior by teaching an easily produced communicative response serving the same function.", "FCT is one of the most effective function-based treatments for severe behavior.", ["Three words; abbreviated FCT.", "Replaces problem behavior with communication.", "Pioneered by Carr & Durand (1985)."]], ["ABA-ADV-270", 1, 2, "behavioral momentum", "A compliance strategy that delivers several easy, high-probability requests immediately before a difficult, low-probability request.", "Behavioral momentum increases compliance without escalating power struggles.", ["Two words; Nevin's metaphor from physics.", "High-p sequence precedes low-p demand.", "Second word is 'momentum'."]], ["BEH-BEG-036", 2, 0, "classical conditioning", "A learning process in which a neutral stimulus becomes associated with an unconditioned stimulus until it elicits a conditioned response.", "Classical conditioning explains how involuntary, reflexive responses come to be triggered by previously neutral cues.", ["Two words; associated with Ivan Pavlov.", "Pairs a neutral stimulus with an unconditioned stimulus.", "Also called respondent conditioning."]], ["BEH-INT-037", 2, 1, "operant conditioning", "A type of learning in which the probability of a voluntary behavior is strengthened or weakened by its consequences (reinforcement or punishment).", "Operant conditioning modifies voluntary behavior through positive/negative reinforcement and punishment.", ["Two words; associated with B. F. Skinner.", "Behavior is shaped by its consequences.", "Also known as instrumental conditioning."]], ["BEH-ADV-038", 2, 2, "extinction", "The gradual weakening and eventual disappearance of a conditioned response when the conditioned stimulus is repeatedly presented without the unconditioned stimulus or reinforcement.", "Extinction reflects new inhibitory learning rather than erasure, as shown by spontaneous recovery.", ["10 letters, starts with 'E'.", "Often preceded by a temporary 'burst'.", "Conditioned response fades when unreinforced."]], ["BEH-EXP-039", 2, 3, "shaping", "An operant conditioning procedure in which successive approximations of a desired target behavior are reinforced until the complete behavior is established.", "Shaping builds complex behaviors that rarely occur naturally by differentially reinforcing closer approximations.", ["7 letters, starts with 'S'.", "Reinforces successive approximations.", "Key technique in Skinnerian training."]], ["BEH-RES-040", 2, 4, "variable ratio schedule", "A schedule of reinforcement in which a response is reinforced only after an unpredictable number of responses, producing high, steady response rates resistant to extinction.", "Variable-ratio schedules deliver reinforcement after an average, unpredictable number of responses, sustaining persistent responding.", ["Three words (or two + 'schedule').", "Based on number of responses, not time.", "Produces the highest resistance to extinction."]], ["BEH-BEG-241", 2, 0, "positive reinforcement", "Strengthening a behavior by presenting a desirable stimulus immediately after the behavior occurs.", "In behaviorism, 'positive' means adding a stimulus, not 'good'.", ["Two words; adds a pleasant stimulus.", "Increases behavior frequency.", "First word is 'positive'."]], ["BEH-BEG-242", 2, 0, "negative reinforcement", "Strengthening a behavior by removing or terminating an aversive stimulus immediately after the behavior occurs.", "Negative reinforcement powers escape and avoidance learning.", ["Two words; removes an aversive stimulus.", "Increases behavior frequency (not punishment!).", "First word is 'negative'."]], ["BEH-BEG-243", 2, 0, "punishment", "Any consequence following a behavior that decreases the future probability of that behavior.", "Punishment suppresses responding but does not teach an alternative behavior.", ["10 letters, starts with 'P'.", "Decreases future behavior.", "Can be positive (adding) or negative (removing)."]], ["BEH-BEG-244", 2, 0, "stimulus generalization", "The tendency for a conditioned response to be elicited by stimuli similar to the original conditioned stimulus.", "Stimulus generalization follows a gradient based on similarity to the CS.", ["Two words; Little Albert study.", "Responding to similar stimuli.", "Opposite of discrimination."]], ["BEH-INT-245", 2, 1, "stimulus discrimination", "The learned ability to distinguish between a conditioned stimulus and other similar stimuli that do not signal the unconditioned stimulus.", "Discrimination sharpens behavioral precision through differential reinforcement.", ["Two words; opposite of generalization.", "Responding only to the specific CS.", "Second word is 'discrimination'."]], ["BEH-INT-246", 2, 1, "spontaneous recovery", "The reappearance of an extinguished conditioned response after a rest interval without further conditioning trials.", "Spontaneous recovery shows that original associations remain stored after extinction.", ["Two words; proves extinction is not erasure.", "Response returns after a rest pause.", "First word is 'spontaneous'."]], ["BEH-INT-247", 2, 1, "law of effect", "Edward Thorndike's principle that responses followed by satisfying consequences are strengthened, whereas those followed by discomfort are weakened.", "The Law of Effect laid the foundation for instrumental learning theory.", ["Three words; Edward Thorndike (1898).", "Precursor to Skinner's operant conditioning.", "Ends with 'effect'."]], ["BEH-INT-248", 2, 1, "learned helplessness", "A passive resignation state developed when an organism repeatedly experiences inescapable aversive events and stops trying to escape even when escape becomes possible.", "Learned helplessness arises from perceived non-contingency between behavior and outcomes.", ["Two words; Martin Seligman (1967).", "Expectation that actions cannot change outcomes.", "Model for depression."]], ["BEH-ADV-249", 2, 2, "higher order conditioning", "A classical conditioning procedure in which a well-established conditioned stimulus acts as an unconditioned stimulus to condition a new neutral stimulus.", "Higher-order conditioning expands associative networks without primary reinforcement.", ["Three words; also called second-order conditioning.", "Chains a new CS onto an existing CS.", "Starts with 'higher'."]], ["BEH-ADV-250", 2, 2, "latent learning", "Learning that occurs in the absence of immediate reinforcement and remains unexpressed in behavior until an incentive is introduced.", "Latent learning challenged strict S-R behaviorism by proving learning without reinforcement.", ["Two words; Edward Tolman.", "Hidden learning revealed when reward appears.", "First word is 'latent'."]], ["BIO-BEG-026", 3, 0, "neuron", "A specialized cell of the nervous system that receives, integrates, and transmits electrochemical signals.", "Neurons are the fundamental structural and functional units of the nervous system, communicating across synapses.", ["6 letters, starts with 'N'.", "Consists of dendrites, soma, and axon.", "Basic signaling unit of the brain."]], ["BIO-INT-027", 3, 1, "neurotransmitter", "A chemical messenger released from the presynaptic terminal into the synaptic cleft to transmit a signal to a postsynaptic neuron or effector cell.", "Neurotransmitters bind to specific postsynaptic receptors to produce excitatory or inhibitory postsynaptic potentials.", ["16 letters, starts with 'neuro-'.", "Crosses the synaptic gap.", "Examples include dopamine and acetylcholine."]], ["BIO-ADV-028", 3, 2, "neuroplasticity", "The capacity of the nervous system to reorganize its structure, synaptic connections, and function in response to experience, learning, or injury.", "Neuroplasticity includes synaptogenesis, dendritic remodeling, and functional reorganization throughout life.", ["15 letters, starts with 'neuro-'.", "Refers to the brain's ability to rewire itself.", "Second root is 'plasticity'."]], ["BIO-EXP-029", 3, 3, "long term potentiation", "A persistent, activity-dependent strengthening of synaptic transmission between two neurons following high-frequency stimulation, considered a cellular basis of learning.", "Long-term potentiation (LTP) increases synaptic efficacy for hours to weeks and is a primary mechanism of declarative memory.", ["Three words; abbreviated LTP.", "Occurs prominently in hippocampal NMDA receptors.", "'Neurons that fire together wire together.'"]], ["BIO-RES-030", 3, 4, "hypothalamic pituitary adrenal axis", "A complex neuroendocrine feedback system regulating the stress response via corticotropin-releasing hormone, adrenocorticotropic hormone, and cortisol.", "The HPA axis coordinates physiological adaptation to stress and is frequently implicated in mood and trauma-related disorders.", ["Commonly abbreviated HPA axis.", "Connects hypothalamus, pituitary gland, and adrenal cortex.", "Regulates cortisol release during stress."]], ["BIO-BEG-201", 3, 0, "synapse", "The microscopic junction across which a neuron transmits a chemical or electrical signal to another neuron or target cell.", "Synapses enable dynamic integration and plasticity in neural circuits.", ["7 letters, starts with 'S'.", "Gap between two neurons.", "Site of neurotransmission."]], ["BIO-BEG-202", 3, 0, "action potential", "A rapid, all-or-none reversal of electrical membrane voltage that propagates along an axon.", "Action potentials carry digital frequency-coded signals over long distances.", ["Two words; all-or-none electrical impulse.", "Depolarization wave along the axon.", "Second word is 'potential'."]], ["BIO-BEG-203", 3, 0, "hippocampus", "A seahorse-shaped medial temporal lobe structure essential for consolidating new declarative memories and spatial navigation.", "The hippocampus binds distributed cortical traces into enduring episodic memories.", ["11 letters, starts with 'H'.", "Named after a seahorse.", "Key structure for memory consolidation."]], ["BIO-BEG-204", 3, 0, "amygdala", "An almond-shaped limbic structure in the medial temporal lobe central to threat detection, fear conditioning, and emotional salience.", "The amygdala tags emotional significance and modulates memory consolidation.", ["8 letters, starts with 'A'.", "Named after an almond.", "Core limbic hub for fear and emotion."]], ["BIO-INT-205", 3, 1, "myelin sheath", "A fatty insulating layer formed by glial cells around axons that dramatically increases action potential conduction speed.", "Myelination accelerates signaling via saltatory conduction at Nodes of Ranvier.", ["Two words; formed by oligodendrocytes and Schwann cells.", "Enables saltatory conduction.", "First word is 'myelin'."]], ["BIO-INT-206", 3, 1, "broca's area", "A region in the left inferior frontal gyrus primarily involved in speech production and syntactic motor planning.", "Broca's area coordinates articulatory sequencing and grammatical output.", ["Two words; named after Paul Broca.", "Left frontal lobe speech-production region.", "Contrasts with Wernicke's area."]], ["BIO-INT-207", 3, 1, "wernicke's area", "A region in the left posterior superior temporal gyrus crucial for spoken and written language comprehension.", "Wernicke's area maps auditory speech sounds onto lexical-semantic representations.", ["Two words; named after Carl Wernicke.", "Left temporal lobe comprehension hub.", "Pairs with Broca's area."]], ["BIO-INT-208", 3, 1, "corpus callosum", "The massive band of myelinated nerve fibers connecting the left and right cerebral hemispheres.", "The corpus callosum integrates perceptual and cognitive processing across hemispheres.", ["Two words; largest white-matter tract.", "Connects left and right hemispheres.", "Studied by Roger Sperry."]], ["BIO-ADV-209", 3, 2, "agonist", "A chemical substance that binds to a receptor and mimics or enhances the action of an endogenous neurotransmitter.", "Agonists increase postsynaptic signaling by mimicking natural ligands.", ["7 letters, starts with 'A'.", "Activates a receptor.", "Opposite of antagonist."]], ["BIO-ADV-210", 3, 2, "antagonist", "A chemical substance that binds to a receptor and blocks or dampens the action of a neurotransmitter without activating it.", "Antagonists occupy binding sites to prevent endogenous ligand activation.", ["10 letters, starts with 'A'.", "Blocks a receptor.", "Opposite of agonist."]], ["CLI-BEG-006", 4, 0, "diagnosis", "The identification and classification of a mental or behavioral disorder based on clinical assessment, history, and established criteria.", "Diagnosis is the process of determining the nature of a disorder through symptoms, signs, interviews, and standardized tests.", ["9 letters, starts with 'D'.", "Determines which disorder a client has.", "Plural is 'diagnoses'."]], ["CLI-INT-007", 4, 1, "therapeutic alliance", "The collaborative, trusting bond between therapist and client, characterized by agreement on treatment goals, tasks, and mutual respect.", "The therapeutic alliance is one of the strongest common factors predicting psychotherapy effectiveness across orientations.", ["Two words; first word is 'therapeutic'.", "Bordin (1979) defined its three parts: goals, tasks, bond.", "Often called the working alliance."]], ["CLI-ADV-008", 4, 2, "case formulation", "A comprehensive, individualized clinical hypothesis integrating biological, psychological, and social factors to explain the onset and maintenance of a client's presenting problems.", "Case formulation synthesizes predisposing, precipitating, perpetuating, and protective factors to guide tailored treatment.", ["Two words; first word is 'case'.", "Bridges assessment and treatment planning.", "Also known as case conceptualization."]], ["CLI-EXP-009", 4, 3, "mental status examination", "A structured clinical interview and observation of a patient's current cognitive, emotional, and behavioral functioning, including appearance, speech, mood, and insight.", "The Mental Status Examination (MSE) provides a standardized snapshot of a patient's psychological state at the time of evaluation.", ["Three words; abbreviated MSE.", "Assesses appearance, mood, affect, speech, and cognition.", "Psychological equivalent of a physical exam."]], ["CLI-RES-010", 4, 4, "clinician bias", "The phenomenon in which the outcome of a clinical assessment or intervention is influenced by expectations or characteristics of the clinician rather than the patient's true state.", "Clinician bias includes diagnostic, confirmation, and expectancy biases that can skew assessment and outcome evaluation.", ["Two words; second word is 'bias'.", "Occurs when a practitioner's expectations distort judgment.", "First word refers to the practitioner."]], ["CLI-BEG-121", 4, 0, "prognosis", "A clinical prediction regarding the likely course, duration, and outcome of a disorder or condition.", "Prognosis guides treatment intensity, relapse prevention, and patient counseling.", ["9 letters, starts with 'P'.", "Forecast of recovery or course.", "Pairs with diagnosis."]], ["CLI-BEG-122", 4, 0, "intake interview", "The initial clinical meeting to gather a client's presenting concerns, history, and background to plan assessment or care.", "An intake interview establishes rapport while screening for risk and treatment needs.", ["Two words; first session with a client.", "Gathers presenting problem and history.", "First word is 'intake'."]], ["CLI-BEG-123", 4, 0, "rapport", "A harmonious, empathetic, and trusting interpersonal relationship between clinician and client.", "Strong rapport encourages candid self-disclosure and cooperation.", ["7 letters, starts with 'R'.", "Mutual trust and comfort.", "Silent 't' at the end."]], ["CLI-BEG-124", 4, 0, "informed consent", "An ethical and legal process ensuring a client understands the nature, risks, benefits, and alternatives of treatment or research before agreeing.", "Informed consent protects client autonomy in clinical and research settings.", ["Two words; core APA ethical standard.", "Requires capacity, disclosure, and voluntariness.", "Second word is 'consent'."]], ["CLI-INT-125", 4, 1, "differential diagnosis", "The systematic clinical process of distinguishing a particular disorder from other conditions that share similar symptoms.", "Differential diagnosis prevents misdiagnosis by evaluating medical and psychiatric alternatives.", ["Two words; second is 'diagnosis'.", "Separating look-alike disorders.", "First word is 'differential'."]], ["CLI-INT-126", 4, 1, "confidentiality", "The ethical duty of clinicians to protect private client information from unauthorized disclosure.", "Confidentiality underpins client trust and is codified in professional ethics codes.", ["15 letters, starts with 'C'.", "Protects client privacy.", "Exceptions include duty to warn."]], ["CLI-INT-127", 4, 1, "malingering", "The intentional fabrication or gross exaggeration of physical or psychological symptoms for external incentives such as financial gain or avoiding duty.", "Malingering is motivated by tangible secondary gain rather than internal sick-role needs.", ["11 letters, starts with 'M'.", "Fake symptoms for external reward.", "Differs from factitious disorder."]], ["CLI-INT-128", 4, 1, "psychoeducation", "Providing clients and families with clear, evidence-based information about a mental disorder, its symptoms, and treatment options.", "Psychoeducation empowers clients as active collaborators in recovery.", ["15 letters, starts with 'psycho-'.", "Educating clients about their condition.", "Reduces stigma and improves adherence."]], ["CLI-ADV-129", 4, 2, "evidence based practice", "The integration of the best available research with clinical expertise in the context of patient characteristics, culture, and preferences.", "Evidence-based practice balances empirical efficacy with individualized clinical care.", ["Three words; abbreviated EBP.", "Integrates research with clinical judgment.", "Ends with 'practice'."]], ["CLI-ADV-130", 4, 2, "triage", "The rapid clinical sorting of incoming clients according to symptom urgency, suicide risk, and level of care required.", "Triage ensures immediate safety resources reach high-acuity clients first.", ["6 letters, starts with 'T'.", "Prioritizes urgency of care.", "Borrowed from emergency medicine."]], ["COG-BEG-001", 5, 0, "cognition", "The mental process of acquiring, storing, transforming, and retrieving knowledge through perception, attention, memory, and reasoning.", "Cognition encompasses all conscious and unconscious mental processes involved in knowing, perceiving, reasoning, and remembering.", ["Starts with 'C' (9 letters).", "Umbrella term for thinking, knowing, and remembering.", "Root of the word 'cognitive'."]], ["COG-INT-002", 5, 1, "working memory", "A limited-capacity cognitive system responsible for temporarily holding and manipulating information needed for complex tasks such as reasoning and comprehension.", "Working memory (Baddeley & Hitch, 1974) differs from passive short-term storage by actively manipulating information during cognitive tasks.", ["Two words; a type of memory.", "Includes the phonological loop and visuospatial sketchpad.", "Active workspace for holding and manipulating information."]], ["COG-ADV-003", 5, 2, "availability heuristic", "A mental shortcut or rule of thumb that reduces cognitive load during decision making by judging the probability of an event based on how easily examples come to mind.", "The availability heuristic leads people to judge frequency or likelihood by how readily instances are retrieved from memory.", ["Two words; identified by Tversky and Kahneman.", "Second word is 'heuristic'.", "Relies on ease of recall from memory."]], ["COG-EXP-004", 5, 3, "Stroop effect", "The interference effect observed when naming the ink color of a printed color word is slowed because the semantic meaning of the word conflicts with the ink color.", "The Stroop effect demonstrates automaticity of reading and the executive control needed to inhibit a prepotent response.", ["Named after John Ridley Stroop (1935).", "Involves incongruent color words like 'RED' printed in blue ink.", "Two words; ends with 'effect'."]], ["COG-RES-005", 5, 4, "metacognition", "An individual's knowledge, monitoring, and regulation of their own cognitive processes, including awareness of what one knows and does not know.", "Metacognition comprises metacognitive knowledge (beliefs about cognition) and metacognitive regulation (monitoring and control).", ["13 letters, starts with 'meta-'.", "Literally 'thinking about thinking'.", "Coined by John Flavell in the 1970s."]], ["COG-BEG-101", 5, 0, "selective attention", "The cognitive process of concentrating on one relevant stimulus while filtering out competing distractions.", "Selective attention allocates limited processing resources to priority inputs.", ["Two words; first is 'selective'.", "Filters out irrelevant stimuli.", "Studied by Broadbent and Treisman."]], ["COG-BEG-102", 5, 0, "mental image", "A quasi-perceptual internal representation of an object or event in the absence of direct sensory stimulation.", "Mental imagery recruits visual cortical areas similar to actual perception.", ["Two words; 'picture in the mind'.", "Studied by Stephen Kosslyn.", "First word is 'mental'."]], ["COG-BEG-103", 5, 0, "problem solving", "Cognitive processing directed at finding a path from an initial state to a desired goal state when no obvious solution exists.", "Problem solving involves representing the problem space and applying operators.", ["Two words; overcoming obstacles to reach a goal.", "Uses algorithms or heuristics.", "Studied by Newell and Simon."]], ["COG-BEG-104", 5, 0, "prototype", "The most typical or representative member of a conceptual category, serving as a mental standard for categorization.", "Prototype theory explains graded membership in natural categories.", ["9 letters, starts with 'P'.", "Proposed by Eleanor Rosch.", "Best average example of a category."]], ["COG-INT-105", 5, 1, "confirmation bias", "The tendency to search for, interpret, and recall information in ways that support one's preexisting beliefs.", "Confirmation bias distorts hypothesis testing by neglecting disconfirming data.", ["Two words; second is 'bias'.", "Seeking evidence that agrees with you.", "Hindrance to scientific reasoning."]], ["COG-INT-106", 5, 1, "functional fixedness", "A cognitive bias that limits a person to using an object only in the way it is traditionally used.", "Functional fixedness impairs creative insight by locking object representations.", ["Two words; studied by Karl Duncker.", "Classic candle problem demonstrates it.", "First word is 'functional'."]], ["COG-INT-107", 5, 1, "chunking", "The process of grouping individual pieces of information into larger meaningful units to expand working-memory capacity.", "Chunking recodes multiple items into single high-information units.", ["8 letters, starts with 'C'.", "Described by George Miller (1956).", "Expands 7 plus-or-minus 2 span."]], ["COG-INT-108", 5, 1, "anchoring bias", "A cognitive bias in which an initial numerical value or starting point unduly influences subsequent estimates.", "People adjust insufficiently from initial anchors when making quantitative judgments.", ["Two words; Tversky and Kahneman.", "First number acts as a reference point.", "Starts with 'anchoring'."]], ["COG-ADV-109", 5, 2, "change blindness", "The failure to notice large visual alterations in a scene when the change occurs across a brief visual disruption.", "Change blindness shows that visual attention is required to detect scene changes.", ["Two words; studied by Rensink and Simons.", "Occurs during saccades or flickers.", "Second word is 'blindness'."]], ["COG-ADV-110", 5, 2, "inattentional blindness", "The failure to perceive a fully visible, unexpected object because attention is engaged in another task.", "Inattentional blindness reveals how tightly conscious perception depends on attention.", ["Two words; Simons and Chabris (1999).", "Gorilla experiment classic.", "Starts with 'inattentional'."]], ["DEV-BEG-021", 6, 0, "attachment", "A deep, enduring emotional bond between an infant and a primary caregiver that promotes proximity seeking and security.", "Attachment theory (Bowlby & Ainsworth) explains how early caregiver responsiveness shapes internal working models of relationships.", ["10 letters, starts with 'A'.", "Studied via the Strange Situation procedure.", "Secure, anxious, and avoidant are its styles."]], ["DEV-INT-022", 6, 1, "object permanence", "The understanding that objects continue to exist even when they cannot be seen, heard, or otherwise sensed.", "Object permanence marks the emergence of mental representation in infancy, typically consolidating around 8–12 months.", ["Two words; Piagetian milestone.", "Explains why peek-a-boo surprises young infants.", "First word is 'object'."]], ["DEV-ADV-023", 6, 2, "zone of proximal development", "In Vygotsky's theory, the gap between what a learner can accomplish independently and what they can achieve with guidance from a skilled partner.", "The Zone of Proximal Development defines the optimal range for socially mediated learning and scaffolding.", ["Four words; abbreviated ZPD.", "Proposed by Lev Vygotsky.", "Focuses on potential learning with assistance."]], ["DEV-EXP-024", 6, 3, "theory of mind", "The cognitive ability to attribute mental states—such as beliefs, intents, desires, and knowledge—to oneself and others, recognizing that others hold beliefs different from one's own.", "Theory of Mind typically emerges around age 4 and underpins empathy, communication, and social cognition.", ["Three words; abbreviated ToM.", "Assessed with the Sally-Anne false-belief task.", "Understanding that others have separate mental perspectives."]], ["DEV-RES-025", 6, 4, "multifinality", "The developmental principle that a single early risk factor or experience can lead to multiple, diverse psychological outcomes across the lifespan.", "Multifinality highlights how identical developmental pathways diverge due to moderating genetic, relational, and contextual factors.", ["13 letters, starts with 'multi-'.", "Paired concept with equifinality in developmental psychopathology.", "One starting point -> many outcomes."]], ["DEV-BEG-181", 6, 0, "teratogen", "Any environmental agent—such as a drug, virus, or toxin—that can cause birth defects or impair prenatal development.", "Teratogen effects depend on dose, genetic susceptibility, and gestational timing.", ["9 letters, starts with 'T'.", "Greek for 'monster-maker'.", "Harms developing embryo or fetus."]], ["DEV-BEG-182", 6, 0, "egocentrism", "In Piaget's preoperational stage, the inability of a young child to perceive a situation from another person's spatial or psychological perspective.", "Egocentrism declines as children enter the concrete operational stage.", ["11 letters, starts with 'E'.", "Tested by Piaget's three-mountains task.", "Not selfishness, just perspective limitation."]], ["DEV-BEG-183", 6, 0, "conservation", "The understanding that a physical quantity such as volume, mass, or number remains invariant despite superficial changes in shape or arrangement.", "Conservation requires decentration and reversibility of thought.", ["12 letters, starts with 'C'.", "Acquired in concrete operational stage.", "Liquid, number, and mass tasks."]], ["DEV-BEG-184", 6, 0, "imprinting", "A rapid, biologically primed form of learning during a critical early period in which young animals form a strong attachment to the first moving object seen.", "Imprinting illustrates evolutionary preparedness in early social bonding.", ["10 letters, starts with 'I'.", "Studied by Konrad Lorenz.", "Occurs in a narrow critical period."]], ["DEV-INT-185", 6, 1, "scaffolding", "Temporary, tailored support provided by a more knowledgeable partner that is gradually withdrawn as a learner gains competence.", "Scaffolding bridges current ability and independent mastery.", ["11 letters, starts with 'S'.", "Coined by Wood, Bruner, & Ross (1976).", "Applied within Vygotsky's ZPD."]], ["DEV-INT-186", 6, 1, "authoritative parenting", "Diana Baumrind's parenting style combining high warmth and responsiveness with clear, firm, and reasoned behavioral expectations.", "Authoritative parenting fosters autonomy alongside internalized moral standards.", ["Two words; Diana Baumrind.", "High warmth + high control/structure.", "Distinct from authoritarian."]], ["DEV-INT-187", 6, 1, "temperament", "Biologically based, early-appearing individual differences in emotional reactivity, activity level, and self-regulation.", "Temperament interacts with parenting goodness-of-fit across development.", ["11 letters, starts with 'T'.", "Innate emotional and behavioral style.", "Foundation of later personality."]], ["DEV-INT-188", 6, 1, "assimilation", "In Piaget's theory, the cognitive process of incorporating new experiences or information into existing mental schemas.", "Assimilation maintains cognitive continuity until discrepancy prompts accommodation.", ["12 letters, starts with 'A'.", "Pairs with accommodation.", "Fits new info into old schemas."]], ["DEV-ADV-189", 6, 2, "accommodation", "In Piaget's theory, modifying existing mental schemas or creating new ones when new information cannot fit into current structures.", "Accommodation drives qualitative cognitive growth across developmental stages.", ["13 letters, starts with 'A'.", "Alters existing schemas.", "Driven by disequilibrium."]], ["DEV-ADV-190", 6, 2, "identity moratorium", "In James Marcia's identity-status model, a period of active exploration of values and roles without yet making firm commitments.", "Moratorium is typically a healthy developmental precursor to identity achievement.", ["Two words; James Marcia.", "High exploration, low commitment.", "Second word is 'moratorium'."]], ["HIS-BEG-091", 7, 0, "structuralism", "The early school of psychology founded by Wilhelm Wundt and Edward Titchener that aimed to analyze consciousness into its basic sensory elements through introspection.", "Structuralism sought to map the basic elements of conscious experience, analogous to chemistry's periodic table.", ["13 letters, starts with 'S'.", "Used trained introspection.", "Opposed by William James's functionalism."]], ["HIS-INT-092", 7, 1, "functionalism", "The early American school of psychology championed by William James that focused on how mental processes help organisms adapt to their environment.", "Functionalism shifted psychology toward practical applications, individual differences, and adaptive behavior.", ["13 letters, starts with 'F'.", "Associated with William James and John Dewey.", "Asked 'What is consciousness for?'."]], ["HIS-ADV-093", 7, 2, "introspection", "The systematic self-observation and reporting of one's own conscious thoughts, sensations, and feelings under controlled laboratory conditions.", "Introspection was psychology's first formal experimental method before John B. Watson's behaviorist critique.", ["13 letters, starts with 'I'.", "Literally 'looking inward'.", "Primary method of structuralism, later rejected by behaviorists."]], ["HIS-EXP-094", 7, 3, "cognitive revolution", "The twentieth-century intellectual shift away from strict behaviorism toward studying internal mental representations, information processing, and computer analogies of mind.", "The cognitive revolution restored mind, memory, attention, and language to central scientific inquiry.", ["Two words; happened in the 1950s.", "Overturned behaviorism's ban on mentalism.", "Second word is 'revolution'."]], ["HIS-RES-095", 7, 4, "psychophysics", "The nineteenth-century discipline founded by Gustav Fechner that mathematically relates physical stimulus intensity to perceived psychological sensation.", "Psychophysics demonstrated that mental events could be measured quantitatively, paving the way for experimental psychology.", ["13 letters, starts with 'psycho-'.", "Founded by Gustav Fechner (1860).", "Studies absolute and difference thresholds."]], ["HIS-BEG-461", 7, 0, "wilhelm wundt", "The German physiologist and philosopher widely recognized as the founder of experimental psychology after establishing the first psychology lab in Leipzig in 1879.", "Wundt separated psychology from philosophy through controlled reaction-time and introspection studies.", ["Two words; 'Father of Experimental Psychology'.", "Leipzig, 1879.", "Taught Edward Titchener."]], ["HIS-BEG-462", 7, 0, "william james", "The pioneering American psychologist and philosopher who authored 'The Principles of Psychology' (1890) and championed functionalism.", "William James shaped American psychology, pragmatism, and emotion theory.", ["Two words; Harvard pioneer.", "Author of Principles of Psychology (1890).", "Associated with functionalism."]], ["HIS-BEG-463", 7, 0, "john b watson", "The American psychologist who founded methodological behaviorism with his 1913 manifesto, redefining psychology as the objective science of behavior.", "Watson rejected introspection and championed strict stimulus-response observation.", ["Three words (or 'Watson').", "1913 Behaviorist Manifesto.", "Little Albert experiment."]], ["HIS-BEG-464", 7, 0, "sigmund freud", "The Austrian neurologist who founded psychoanalysis, introducing concepts of the unconscious mind, repression, dreams, and talk therapy.", "Freud profoundly influenced clinical psychiatry, personality theory, and culture.", ["Two words; Vienna neurologist.", "Founder of psychoanalysis.", "Id, ego, superego."]], ["HIS-INT-465", 7, 1, "mary whiton calkins", "The trailblazing American psychologist who invented the paired-associates technique, developed self-psychology, and became the first female APA president in 1905.", "Calkins pioneered memory research and relational self-psychology.", ["Three words; first female APA president (1905).", "Invented paired-associates learning.", "Denied Harvard PhD because of gender."]], ["HIS-INT-466", 7, 1, "margaret floy washburn", "The first woman to be officially awarded a PhD in psychology (1894, under Titchener) and author of 'The Animal Mind'.", "Washburn advanced comparative animal cognition and motor-consciousness theory.", ["Three words; first female psychology PhD (1894).", "Studied under Titchener at Cornell.", "Wrote 'The Animal Mind'."]], ["HIS-INT-467", 7, 1, "francis galton", "The Victorian polymath who pioneered individual-differences measurement, twin studies, questionnaires, and early correlation concepts.", "Galton's statistical innovations were later formalized by Karl Pearson.", ["Two words; Charles Darwin's cousin.", "Pioneer of psychometrics and twin studies.", "Coined 'nature vs. nurture'."]], ["HIS-INT-468", 7, 1, "hermann ebbinghaus", "The German psychologist who conducted the first rigorous experimental studies of human memory using himself and nonsense syllables.", "Ebbinghaus proved higher mental processes could be studied quantitatively.", ["Two words; used nonsense syllables (CVC).", "Published 'Memory' in 1885.", "First experimental memory researcher."]], ["HIS-ADV-469", 7, 2, "mind body dualism", "René Descartes's philosophical position that the mind (nonphysical thinking substance) and body (physical extended matter) are fundamentally distinct.", "Cartesian dualism framed centuries of debate over consciousness and neuroscience.", ["Three words (or 'dualism').", "René Descartes.", "Mind and body are separate substances."]], ["HIS-ADV-470", 7, 2, "tabula rasa", "John Locke's empiricist doctrine that the human mind at birth is a blank slate upon which sensory experience writes all knowledge.", "Tabula rasa emphasized environmental experience over innate ideas.", ["Two Latin words; John Locke.", "Literally 'blank slate'.", "Opposes nativism."]], ["IOP-BEG-081", 8, 0, "job satisfaction", "A pleasurable or positive emotional state resulting from the appraisal of one's job or job experiences.", "Job satisfaction encompasses affective and cognitive evaluations of pay, supervision, coworkers, and task variety.", ["Two words; Locke (1976) gave the classic definition.", "How content an employee feels with their work.", "First word is 'job'."]], ["IOP-INT-082", 8, 1, "hawthorne effect", "The phenomenon in which individuals alter or improve their behavior simply because they know they are being observed or studied.", "The Hawthorne effect highlights reactivity in workplace and field research when workers receive special attention.", ["Two words; named after a factory in Illinois.", "Studied by Elton Mayo and colleagues.", "Participants react to being observed."]], ["IOP-ADV-083", 8, 2, "job analysis", "A systematic procedure for identifying the tasks, duties, responsibilities, and human attributes (KSAOs) required to perform a specific job.", "Job analysis provides the empirical basis for legally defensible hiring, performance appraisal, and compensation systems.", ["Two words; foundation of personnel selection and training.", "Identifies Knowledge, Skills, Abilities, and Other characteristics.", "First word is 'job'."]], ["IOP-EXP-084", 8, 3, "organizational citizenship behavior", "Discretionary, extra-role workplace behaviors that are not formally required by a job description but promote effective organizational functioning, such as helping colleagues.", "OCB goes beyond formal task performance to support the social and psychological environment of the organization.", ["Three words; abbreviated OCB.", "Coined by Dennis Organ.", "Altruistic, conscientious, extra-role helping at work."]], ["IOP-RES-085", 8, 4, "transformational leadership", "A leadership style that inspires followers to transcend self-interest for collective goals through idealized influence, inspirational motivation, intellectual stimulation, and individualized consideration.", "Transformational leadership elevates follower motivation, morale, and performance through shared vision and empowerment.", ["Two words; defined by Burns and Bass.", "Features the 'Four Is' (idealized influence, etc.).", "Contrasts with transactional leadership."]], ["IOP-BEG-421", 8, 0, "burnout", "A work-related syndrome of chronic physical and emotional exhaustion, cynicism/depersonalization, and reduced personal accomplishment.", "Burnout arises from chronic mismatch between job demands and recovery resources.", ["7 letters, starts with 'B'.", "Exhaustion, cynicism, inefficacy.", "Measured by the MBI."]], ["IOP-BEG-422", 8, 0, "organizational culture", "The shared system of values, assumptions, norms, and symbols that guides how members behave within an organization.", "Organizational culture shapes onboarding, innovation, and ethical conduct.", ["Two words; Edgar Schein.", "Shared norms and values of a workplace.", "Second word is 'culture'."]], ["IOP-BEG-423", 8, 0, "structured interview", "An employee selection interview using standardized, job-related questions and anchored scoring rubrics for every candidate.", "Structured interviews reduce interviewer bias and improve job performance prediction.", ["Two words; standardized hiring questions.", "Higher validity than unstructured interviews.", "First word is 'structured'."]], ["IOP-BEG-424", 8, 0, "turnover", "The rate at which employees voluntarily or involuntarily leave an organization and must be replaced.", "Distinguishing functional from dysfunctional turnover guides retention strategy.", ["8 letters, starts with 'T'.", "Employees leaving the organization.", "High rates incur major hiring costs."]], ["IOP-INT-425", 8, 1, "360 degree feedback", "A performance appraisal method gathering confidential ratings from an employee's supervisors, peers, subordinates, and self.", "360-degree feedback works best for developmental coaching rather than pay decisions.", ["Three tokens; full-circle ratings.", "Includes peers, bosses, and direct reports.", "Starts with '360'."]], ["IOP-INT-426", 8, 1, "goal setting theory", "Locke and Latham's motivational theory demonstrating that specific, challenging goals paired with feedback yield higher performance than vague 'do your best' goals.", "Goal setting works by directing attention, mobilizing effort, and encouraging persistence.", ["Three words; Locke & Latham.", "Specific + difficult goals boost output.", "Ends with 'theory'."]], ["IOP-INT-427", 8, 1, "expectancy theory", "Victor Vroom's cognitive motivation model stating effort depends on Expectancy (effort->performance), Instrumentality (performance->reward), and Valence (value of reward).", "Expectancy theory treats work motivation as a multiplicative rational choice.", ["Two words; Victor Vroom (1964).", "VIE model: Valence, Instrumentality, Expectancy.", "First word is 'expectancy'."]], ["IOP-INT-428", 8, 1, "equity theory", "J. Stacy Adams's theory proposing that employees compare their input-to-outcome ratio with referent others and feel distress when inequities occur.", "Perceived underpayment equity prompts reduced output, absenteeism, or turnover.", ["Two words; J. Stacy Adams.", "Compares input/outcome ratios.", "First word is 'equity'."]], ["IOP-ADV-429", 8, 2, "assessment center", "A standardized, multi-method evaluation using work simulations—such as in-basket exercises and leaderless group discussions—to select or promote managers.", "Assessment centers show strong predictive and content validity for leadership roles.", ["Two words; multi-assessor simulations.", "Includes in-basket and leaderless group tasks.", "Second word is 'center'."]], ["IOP-ADV-430", 8, 2, "psychological contract", "Denise Rousseau's term for an employee's implicit beliefs about mutual obligations and promises between themselves and their employer.", "Psychological contract breach erodes organizational trust and commitment.", ["Two words; Denise Rousseau.", "Unwritten expectations between worker and employer.", "First word is 'psychological'."]], ["INT-BEG-071", 9, 0, "intelligence quotient", "A standardized numerical score derived from intelligence tests, originally calculated by dividing mental age by chronological age and multiplying by 100.", "IQ provides a norm-referenced index of general cognitive performance relative to age peers.", ["Two words; abbreviated IQ.", "Mean is 100 on standard tests.", "Formula coined by William Stern."]], ["INT-INT-072", 9, 1, "general intelligence", "Charles Spearman's hypothesized underlying general mental ability factor that accounts for positive correlations across diverse cognitive tasks.", "Spearman's g represents shared cognitive capacity underlying performance across reasoning, verbal, and spatial domains.", ["Often written as 'g factor' or 'general intelligence'.", "Proposed by Charles Spearman (1904).", "Contrasts with specific abilities (s)."]], ["INT-ADV-073", 9, 2, "fluid intelligence", "Raymond Cattell's term for the capacity to reason abstractly and solve novel problems independent of prior acquired knowledge.", "Fluid intelligence (Gf) reflects processing speed, working memory, and novel inductive reasoning.", ["Two words; paired with crystallized intelligence.", "Peaks in young adulthood.", "Abbreviated Gf."]], ["INT-EXP-074", 9, 3, "flynn effect", "The observed steady rise in average IQ test scores across generations in many countries over the twentieth century.", "The Flynn effect underscores the powerful role of environmental, educational, and societal shifts on cognitive test performance.", ["Two words; named after James R. Flynn.", "Generational rise of roughly 3 IQ points per decade.", "Most pronounced on fluid reasoning tests."]], ["INT-RES-075", 9, 4, "triarchic theory of intelligence", "Robert Sternberg's framework proposing that intelligence comprises analytical, creative, and practical subcomponents.", "Sternberg's triarchic theory broadens intelligence beyond psychometric g to include experiential and contextual adaptation.", ["Four words; proposed by Robert Sternberg.", "Includes analytical, creative, and practical intelligence.", "First word means 'three-part'."]], ["INT-BEG-381", 9, 0, "crystallized intelligence", "Raymond Cattell's term for accumulated knowledge, vocabulary, and culturally valued skills acquired through education and experience.", "Crystallized intelligence reflects prior learning and cultural exposure.", ["Two words; abbreviated Gc.", "Grows or stays stable with age.", "Paired with fluid intelligence."]], ["INT-BEG-382", 9, 0, "emotional intelligence", "The ability to perceive, understand, manage, and use emotions effectively in oneself and in interpersonal relationships.", "Emotional intelligence predicts social competence and leadership effectiveness.", ["Two words; abbreviated EI or EQ.", "Perceiving and regulating emotions.", "First word is 'emotional'."]], ["INT-BEG-383", 9, 0, "mental age", "Alfred Binet's metric expressing a child's intellectual performance level relative to the average chronological age of peers achieving the same score.", "Mental age was later replaced by deviation IQ for adult and cross-age scaling.", ["Two words; Alfred Binet.", "Numerator in Stern's original IQ formula.", "First word is 'mental'."]], ["INT-BEG-384", 9, 0, "creativity", "The capacity to generate ideas, solutions, or products that are both novel (original) and appropriate (useful).", "Creativity correlates moderately with IQ up to a threshold, then diverges.", ["10 letters, starts with 'C'.", "Novelty plus usefulness.", "Linked to divergent thinking."]], ["INT-INT-385", 9, 1, "divergent thinking", "A cognitive style of generating multiple varied, original possibilities or solutions from a single starting prompt.", "Divergent thinking is a core cognitive engine of creative ideation.", ["Two words; J. P. Guilford.", "Explores many possible answers.", "Contrasts with convergent thinking."]], ["INT-INT-386", 9, 1, "convergent thinking", "A cognitive process focused on narrowing down possibilities using logic and knowledge to arrive at a single best or correct answer.", "Standard academic and IQ tests predominantly assess convergent thinking.", ["Two words; J. P. Guilford.", "Zeroes in on one correct answer.", "Opposite of divergent thinking."]], ["INT-INT-387", 9, 1, "multiple intelligences", "Howard Gardner's theory proposing at least eight relatively independent domains of intelligence, including musical, bodily-kinesthetic, and interpersonal.", "Multiple intelligences broadened educational pedagogy despite psychometric debates over g.", ["Two words; Howard Gardner (1983).", "Eight distinct domains of competence.", "Starts with 'multiple'."]], ["INT-INT-388", 9, 1, "heritability", "A population statistic estimating the proportion of observed variance in a trait (such as IQ) within a given group attributable to genetic differences.", "Heritability applies to group variance in a specific environment, not individual determinism.", ["12 letters, starts with 'H'.", "Population variance statistic (h^2), NOT individual.", "Estimated from twin/adoption studies."]], ["INT-ADV-389", 9, 2, "deviation iq", "David Wechsler's scoring method expressing an individual's intelligence score relative to same-age peers using a normal distribution (M = 100, SD = 15).", "Deviation IQ solved the breakdown of ratio IQ in adolescents and adults.", ["Two words; David Wechsler.", "Mean 100, SD 15.", "First word is 'deviation'."]], ["INT-ADV-390", 9, 2, "savant syndrome", "A rare condition in which a person with developmental or intellectual disabilities displays an extraordinary island of ability in music, art, calculation, or memory.", "Savant syndrome reveals striking modularity in specialized cognitive skills.", ["Two words; extraordinary talent with disability.", "Calendar calculating and rote memory.", "First word is 'savant'."]], ["LRN-BEG-066", 10, 0, "long term memory", "A memory system capable of retaining vast amounts of information over extended periods, ranging from minutes to a lifetime.", "Long-term memory stores durable representations through consolidation and synaptic remodeling.", ["Three words; abbreviated LTM.", "Includes explicit and implicit memory.", "Contrasts with short-term memory."]], ["LRN-INT-067", 10, 1, "episodic memory", "A type of explicit memory for personally experienced events situated in a specific time and place.", "Episodic memory enables mental time travel, allowing recollection of personal experiences with contextual detail.", ["Two words; defined by Endel Tulving.", "Stores 'what, where, when' of personal events.", "Contrasts with semantic memory."]], ["LRN-ADV-068", 10, 2, "serial position effect", "The tendency to recall items at the beginning and end of a list better than items in the middle.", "The serial position effect reflects rehearsal-driven LTM encoding (primacy) and active STM retention (recency).", ["Three words; discovered by Hermann Ebbinghaus.", "Comprises primacy and recency effects.", "First word is 'serial'."]], ["LRN-EXP-069", 10, 3, "proactive interference", "The cognitive phenomenon in which previously learned information impairs the recall of newly learned information.", "Proactive interference occurs when older traces compete with and disrupt retrieval of newer, similar memories.", ["Two words; 'pro-' means forward in time.", "Old memory disrupts new memory.", "Opposite of retroactive interference."]], ["LRN-RES-070", 10, 4, "consolidation", "The gradual biological process by which newly acquired, labile memory traces are stabilized into durable long-term storage, involving hippocampal-neocortical dialogue.", "Memory consolidation spans rapid synaptic stabilization and slower systems reorganization across hippocampal-cortical networks.", ["13 letters, starts with 'C'.", "Stabilizes fragile new memories.", "Disrupted by electroconvulsive shock or head trauma shortly after learning."]], ["LRN-BEG-361", 10, 0, "short term memory", "A temporary memory store holding a small amount of information (roughly 5–9 items) in an active state for about 15–30 seconds without rehearsal.", "Short-term memory decays rapidly unless maintained by rehearsal or chunking.", ["Three words; abbreviated STM.", "Limited to ~7 items for ~20 seconds.", "Precedes long-term memory."]], ["LRN-BEG-362", 10, 0, "semantic memory", "Long-term declarative memory for general world knowledge, facts, concepts, and word meanings independent of personal context.", "Semantic memory forms an organized mental encyclopedia of concepts.", ["Two words; Endel Tulving.", "General knowledge and facts.", "Pairs with episodic memory."]], ["LRN-BEG-363", 10, 0, "procedural memory", "Implicit long-term memory for motor skills, habits, and how to perform tasks without conscious recollection.", "Procedural memory relies on the basal ganglia and cerebellum.", ["Two words; 'knowing how'.", "Implicit skill memory.", "Preserved in Patient H. M."]], ["LRN-BEG-364", 10, 0, "mnemonic", "A systematic memory-aid technique—such as acronyms, rhymes, or the method of loci—used to enhance encoding and retrieval.", "Mnemonics work by imposing meaningful organization and vivid retrieval cues.", ["8 letters, starts with silent 'M'.", "Memory aid strategy.", "Method of loci is an example."]], ["LRN-INT-365", 10, 1, "retroactive interference", "The forgetting phenomenon in which newly learned information impairs the recall of previously learned information.", "Retroactive interference shows sleep after learning protects memories by minimizing new input.", ["Two words; new disrupts old.", "'Retro-' means backward in time.", "Opposite of proactive interference."]], ["LRN-INT-366", 10, 1, "encoding specificity principle", "Tulving and Thomson's principle that memory retrieval is most effective when cues present at retrieval match those encoded with the memory.", "Encoding specificity highlights why studying in exam-like conditions aids recall.", ["Three words; Tulving & Thomson (1973).", "Retrieval cues must match encoding context.", "Starts with 'encoding'."]], ["LRN-INT-367", 10, 1, "anterograde amnesia", "The inability to form new long-term declarative memories following brain injury, while memories formed prior to the injury remain intact.", "Anterograde amnesia demonstrates the hippocampus's role in consolidation.", ["Two words; cannot form new memories.", "'Antero-' means forward.", "Opposite of retrograde amnesia."]], ["LRN-INT-368", 10, 1, "retrograde amnesia", "The loss of memories for events and information acquired prior to a brain injury or trauma.", "Retrograde amnesia is typically graded, sparing older consolidated memories.", ["Two words; loss of old pre-injury memories.", "'Retro-' means backward.", "Follows Ribot's gradient."]], ["LRN-ADV-369", 10, 2, "spacing effect", "The robust finding that long-term retention is superior when study sessions are distributed over time rather than massed into a single session.", "Spacing strengthens retrieval routes and allows consolidation between sessions.", ["Two words; distributed vs. massed practice.", "Discovered by Ebbinghaus.", "First word is 'spacing'."]], ["LRN-ADV-370", 10, 2, "testing effect", "The finding that actively retrieving information from memory during practice boosts long-term retention far more than passive rereading.", "Retrieval effort strengthens memory traces and reveals knowledge gaps.", ["Two words; also called retrieval practice.", "Self-testing beats rereading.", "Roediger & Karpicke (2006)."]], ["MOT-BEG-076", 11, 0, "intrinsic motivation", "The engagement in an activity for its own inherent satisfaction, interest, or enjoyment rather than for an external reward.", "Intrinsic motivation fosters deeper persistence, creativity, and well-being than purely external contingencies.", ["Two words; opposite of extrinsic motivation.", "Driven by internal enjoyment and autonomy.", "Central to Self-Determination Theory."]], ["MOT-INT-077", 11, 1, "homeostasis", "The physiological tendency of an organism to maintain a stable internal state, such as body temperature or blood glucose, through regulatory feedback.", "Homeostasis explains primary biological drives as corrective responses to deviations from physiological set points.", ["11 letters, starts with 'H'.", "Coined by Walter Cannon.", "Means 'standing steady' internally."]], ["MOT-ADV-078", 11, 2, "yerkes dodson law", "The empirical law stating that performance increases with physiological or mental arousal up to an optimal point, beyond which further arousal impairs performance.", "The Yerkes-Dodson law notes that optimal arousal is lower for complex or unfamiliar tasks than for simple, well-learned ones.", ["Named after two psychologists (1908).", "Often depicted as an inverted-U curve.", "Links arousal level to task performance."]], ["MOT-EXP-079", 11, 3, "two factor theory", "Schachter and Singer's model proposing that emotion arises from physiological arousal combined with a cognitive label explaining the source of that arousal.", "The two-factor theory demonstrates how undifferentiated physiological arousal is interpreted via situational cues.", ["Proposed by Stanley Schachter and Jerome Singer (1962).", "Combines arousal + cognitive labeling.", "Starts with 'Two-factor...'."]], ["MOT-RES-080", 11, 4, "self determination theory", "Deci and Ryan's macro-theory of human motivation positing three innate psychological needs: autonomy, competence, and relatedness.", "Self-Determination Theory explains how social contexts either nourish or thwart autonomous motivation and thriving.", ["Three words; abbreviated SDT.", "Developed by Edward Deci and Richard Ryan.", "Focuses on autonomy, competence, and relatedness."]], ["MOT-BEG-401", 11, 0, "extrinsic motivation", "Performing a behavior primarily to earn an external reward—such as money, grades, or praise—or to avoid punishment.", "Extrinsic rewards can undermine intrinsic interest if perceived as controlling.", ["Two words; opposite of intrinsic motivation.", "Driven by external payoffs.", "First word is 'extrinsic'."]], ["MOT-BEG-402", 11, 0, "fight or flight response", "Walter Cannon's term for the rapid sympathetic nervous system mobilization preparing an organism to confront or flee a threat.", "The fight-or-flight response prioritizes immediate survival energy over digestion and growth.", ["Four words; Walter Cannon.", "Sympathetic emergency mobilization.", "Confront or escape threat."]], ["MOT-BEG-403", 11, 0, "empathy", "The capacity to understand and vicariously share another person's emotional state from their frame of reference.", "Empathy encompasses both affective resonance and cognitive perspective-taking.", ["7 letters, starts with 'E'.", "Feeling with another person.", "Distinguished from sympathy."]], ["MOT-BEG-404", 11, 0, "drive", "An internal state of physiological tension or arousal—such as hunger or thirst—that energizes behavior to restore equilibrium.", "Primary drives arise from tissue needs; secondary drives are learned.", ["5 letters, starts with 'D'.", "Internal tension from unmet biological need.", "Central to Hull's theory."]], ["MOT-INT-405", 11, 1, "james lange theory", "The classical emotion theory proposing that emotional experience results from perceiving one's own physiological and behavioral reactions to a stimulus.", "James-Lange highlighted bodily feedback in shaping subjective emotional feelings.", ["Three words; William James & Carl Lange.", "Physiology precedes emotion.", "First word is 'James'."]], ["MOT-INT-406", 11, 1, "cannon bard theory", "The emotion theory proposing that the thalamus simultaneously triggers both physiological arousal and conscious emotional experience independently.", "Cannon-Bard emphasized central thalamic/subcortical processing in emotion.", ["Three words; Walter Cannon & Philip Bard.", "Arousal and feeling occur simultaneously.", "Contrasts with James-Lange."]], ["MOT-INT-407", 11, 1, "need for achievement", "David McClelland and Henry Murray's concept of an enduring motivational desire to master difficult tasks, excel, and meet high standards.", "High need for achievement predicts preference for moderately challenging tasks.", ["Three words; abbreviated nAch.", "Studied by McClelland and Atkinson.", "Desire for mastery and excellence."]], ["MOT-INT-408", 11, 1, "display rules", "Culturally learned norms dictating when, where, and how emotions should be expressed, masked, or modulated in public.", "Display rules explain cross-cultural variation in emotional expression despite universal basic emotions.", ["Two words; Paul Ekman.", "Cultural norms governing emotional expression.", "Second word is 'rules'."]], ["MOT-ADV-409", 11, 2, "facial feedback hypothesis", "The hypothesis that facial muscle movements can influence and modulate subjective emotional experience.", "Facial feedback provides proprioceptive input that colors affective processing.", ["Three words; Strack, Martin, & Stepper.", "Smiling can nudge mood upward.", "Starts with 'facial'."]], ["MOT-ADV-410", 11, 2, "cognitive appraisal", "Richard Lazarus's process of evaluating the personal relevance and coping resources of an event, which determines which emotion is experienced.", "Cognitive appraisal explains why the same event evokes different emotions in different people.", ["Two words; Richard Lazarus.", "Evaluating meaning before emotion.", "Second word is 'appraisal'."]], ["PER-BEG-031", 12, 0, "trait", "A relatively stable, enduring characteristic or disposition that leads an individual to behave consistently across situations.", "Traits represent consistent patterns of thought, emotion, and behavior that distinguish individuals over time.", ["5 letters, starts with 'T'.", "Building block of the Big Five model.", "Contrasts with temporary 'state'."]], ["PER-INT-032", 12, 1, "locus of control", "A person's generalized belief about whether life outcomes are controlled by their own actions or by external forces such as luck, fate, or powerful others.", "Locus of control reflects expectations about personal agency versus external determination of reinforcement.", ["Three words; proposed by Julian Rotter.", "Can be internal or external.", "First word is 'locus'."]], ["PER-ADV-033", 12, 2, "self efficacy", "An individual's belief in their own capability to organize and execute the courses of action required to manage prospective situations.", "Self-efficacy shapes goal choice, effort expenditure, and resilience in the face of obstacles.", ["Hyphenated or two words; Bandura's concept.", "Confidence in one's ability to succeed at a specific task.", "Starts with 'self-'."]], ["PER-EXP-034", 12, 3, "five factor model", "The dominant five-factor taxonomy of personality comprising Openness, Conscientiousness, Extraversion, Agreeableness, and Neuroticism.", "The Five-Factor Model (Big Five) emerged from lexical and factor-analytic studies of personality descriptors.", ["Often known by the acronym OCEAN or 'Big Five'.", "Operationalized by Costa and McCrae.", "Three words ending in 'model'."]], ["PER-RES-035", 12, 4, "defense mechanism", "In psychodynamic theory, an unconscious mental mechanism that protects the ego from anxiety by distorting or excluding threatening impulses from awareness.", "Defense mechanisms operate unconsciously to manage intrapsychic conflict and reduce anxiety.", ["Two words; systematized by Anna Freud.", "Protects the ego from anxiety unconsciously.", "Examples: denial, projection, rationalization."]], ["PER-BEG-221", 12, 0, "extraversion", "A personality dimension characterized by sociability, assertiveness, high energy, and positive emotionality.", "Extraversion is linked to heightened dopaminergic reward sensitivity.", ["12 letters, starts with 'E'.", "Outward-directed social energy.", "Opposite pole of introversion."]], ["PER-BEG-222", 12, 0, "introversion", "A personality orientation characterized by preference for solitude, quiet reflection, and lower-stimulation environments.", "Introversion reflects lower threshold for sensory and social stimulation.", ["12 letters, starts with 'I'.", "Recharges in quiet settings.", "Opposite of extraversion."]], ["PER-BEG-223", 12, 0, "self esteem", "An individual's overall subjective evaluation of their own worth and value.", "Self-esteem fluctuates around a baseline trait level in response to social feedback.", ["Hyphenated or two words; self-worth.", "Measured by Rosenberg's scale.", "Starts with 'self'."]], ["PER-BEG-224", 12, 0, "temperament vs character", "In Cloninger's model, the learned, conceptual, and value-based aspects of personality shaped by experience, contrasted with innate temperament.", "Character matures across adulthood through goal-directed learning.", ["9 letters (or 'temperament vs character').", "Moral/volitional aspect of personality.", "Starts with 'C'."]], ["PER-INT-225", 12, 1, "neuroticism", "A broad personality trait reflecting proneness to experience negative emotions such as anxiety, anger, sadness, and vulnerability to stress.", "Neuroticism amplifies threat reactivity and negative affect.", ["11 letters, starts with 'N'.", "The 'N' in OCEAN.", "Opposite of emotional stability."]], ["PER-INT-226", 12, 1, "conscientiousness", "A Big Five trait reflecting organization, diligence, self-discipline, reliability, and goal-directed persistence.", "Conscientiousness promotes health-protective habits and structured execution.", ["17 letters, starts with 'C'.", "The 'C' in OCEAN.", "Orderliness and self-control."]], ["PER-INT-227", 12, 1, "projection", "A defense mechanism in which an individual unconsciously attributes their own unacceptable impulses or feelings onto someone else.", "Projection reduces internal guilt by externalizing unacceptable wishes.", ["10 letters, starts with 'P'.", "Attributing own unwanted traits to others.", "Freudian defense mechanism."]], ["PER-INT-228", 12, 1, "self actualization", "The realization and fulfillment of one's full creative, intellectual, and personal potential.", "Self-actualization emphasizes autonomy, authenticity, and peak experiences.", ["Hyphenated or two words; Maslow's top tier.", "Fulfilling one's highest potential.", "Starts with 'self'."]], ["PER-ADV-229", 12, 2, "sublimation", "A mature defense mechanism in which socially unacceptable impulses are channeled into constructive, valued activities.", "Sublimation preserves instinctual energy while yielding social and creative benefits.", ["11 letters, starts with 'S'.", "Mature defense mechanism.", "Channels drives into valued achievements."]], ["PER-ADV-230", 12, 2, "reaction formation", "A defense mechanism in which an anxiety-provoking impulse is repressed and replaced in consciousness by its exaggerated opposite.", "Reaction formation prevents threatening wishes from reaching awareness.", ["Two words; 'protesting too much'.", "Converting an impulse into its opposite.", "First word is 'reaction'."]], ["STA-BEG-056", 13, 0, "standard deviation", "A measure of dispersion equal to the square root of the variance, quantifying the average distance of scores from the mean.", "Standard deviation expresses variability in the original units of measurement, making it directly interpretable.", ["Two words; abbreviated SD.", "Square root of variance.", "Measures spread around the mean."]], ["STA-INT-057", 13, 1, "analysis of variance", "A statistical hypothesis test used to compare the means of three or more groups by partitioning total variance into between-group and within-group components.", "ANOVA evaluates whether group mean differences exceed what would be expected by sampling error alone.", ["Three words; abbreviated ANOVA.", "Uses the F-statistic.", "Extends the t-test to 3+ groups."]], ["STA-ADV-058", 13, 2, "p value", "The probability of obtaining test results at least as extreme as the observed data, assuming the null hypothesis is true.", "The p-value quantifies data compatibility with the null hypothesis under a specified statistical model.", ["One letter + 'value'.", "Commonly compared against alpha = 0.05.", "Does NOT measure the probability that the null hypothesis is true."]], ["STA-EXP-059", 13, 3, "type i error", "The error committed when a statistical test falsely rejects a true null hypothesis (a false positive).", "Type I error (alpha) occurs when researchers conclude an effect exists when none is present in the population.", ["Three words; Roman numeral I.", "Controlled by the alpha level.", "Rejecting a true null hypothesis."]], ["STA-RES-060", 13, 4, "effect size", "A standardized metric expressing the magnitude of a phenomenon or group difference independent of sample size, such as Cohen's d or partial eta-squared.", "Effect size quantifies how large or meaningful an empirical relationship or treatment difference is.", ["Two words; examples include Cohen's d and r.", "Measures magnitude rather than statistical significance.", "Independent of sample size."]], ["STA-BEG-321", 13, 0, "median", "A measure of central tendency representing the middle value of an ordered distribution, dividing it into two equal halves.", "The median remains stable even when distributions are heavily skewed.", ["6 letters, starts with 'M'.", "50th percentile.", "Resistant to extreme outliers."]], ["STA-BEG-322", 13, 0, "mode", "The most frequently occurring score or category in a dataset.", "Distributions can be unimodal, bimodal, or multimodal.", ["4 letters, starts with 'M'.", "Most frequent value.", "Applicable to nominal data."]], ["STA-BEG-323", 13, 0, "correlation coefficient", "A numerical index ranging from -1.00 to +1.00 quantifying the strength and direction of a linear relationship between two variables.", "Correlation measures linear covariation without establishing causal direction.", ["Two words; ranges -1 to +1.", "Pearson's r is the classic example.", "Does not imply causation."]], ["STA-BEG-324", 13, 0, "normal distribution", "A symmetrical, bell-shaped theoretical probability distribution in which the mean, median, and mode are identical.", "The Central Limit Theorem explains why sample means approximate a normal distribution.", ["Two words; also called Gaussian or bell curve.", "Mean = median = mode.", "68-95-99.7 rule."]], ["STA-INT-325", 13, 1, "z score", "A standardized score expressing how many standard deviations a raw observation lies above or below the distribution mean.", "Z-scores enable direct comparison across scales with different units.", ["Two tokens; mean 0, SD 1.", "Formula: (X - M) / SD.", "Starts with 'z'."]], ["STA-INT-326", 13, 1, "type ii error", "The statistical error of failing to reject a false null hypothesis (missing a true effect).", "Increasing sample size and effect sensitivity reduces Type II error.", ["Three words; Roman numeral II.", "Probability denoted by beta.", "False negative."]], ["STA-INT-327", 13, 1, "statistical power", "The probability that a statistical test will correctly reject a false null hypothesis when a true effect of a given size exists.", "A priori power analysis prevents wasteful underpowered studies.", ["Two words; equal to 1 - beta.", "Depends on sample size, alpha, and effect size.", "Target is usually 0.80."]], ["STA-INT-328", 13, 1, "chi square test", "A non-parametric inferential test comparing observed categorical frequencies against expected frequencies under a null hypothesis.", "Chi-square tests evaluate goodness-of-fit and contingency table independence.", ["Three words; Greek letter chi.", "Used for categorical/frequency counts.", "Non-parametric test."]], ["STA-ADV-329", 13, 2, "confidence interval", "An interval estimate around a sample statistic constructed so that a specified percentage (e.g., 95%) of such intervals across repeated samples contain the true population parameter.", "Confidence intervals convey both effect magnitude and estimation uncertainty.", ["Two words; abbreviated CI.", "Quantifies precision of an estimate.", "Commonly 95%."]], ["STA-ADV-330", 13, 2, "multiple regression", "A statistical modeling technique predicting a continuous outcome variable from two or more predictor variables simultaneously.", "Multiple regression partitions shared and unique variance among predictors.", ["Two words; multiple predictors, one continuous outcome.", "Yields partial regression coefficients.", "First word is 'multiple'."]], ["THE-BEG-086", 14, 0, "maslow's hierarchy of needs", "Abraham Maslow's motivational model arranging human needs from basic physiological survival up to safety, belonging, esteem, and self-actualization.", "Maslow's hierarchy organizes human motivation into deficiency needs and growth needs culminating in self-actualization.", ["Often depicted as a five-tier pyramid.", "Top tier is self-actualization.", "Proposed by Abraham Maslow."]], ["THE-INT-087", 14, 1, "social learning theory", "Albert Bandura's theory proposing that people learn new behaviors by observing and imitating models, mediated by attention, retention, reproduction, and motivation.", "Social Learning Theory bridged behaviorism and cognitivism by showing learning occurs vicariously without direct reinforcement.", ["Three words; Bandura's Bobo doll study.", "Emphasizes modeling and vicarious reinforcement.", "Later evolved into Social Cognitive Theory."]], ["THE-ADV-088", 14, 2, "ecological systems theory", "Urie Bronfenbrenner's framework conceptualizing human development as shaped by nested environmental systems: microsystem, mesosystem, exosystem, macrosystem, and chronosystem.", "Ecological Systems Theory maps bidirectional interactions between the developing person and concentric social-cultural layers.", ["Three words; Urie Bronfenbrenner.", "Contains micro-, meso-, exo-, macro-, and chronosystems.", "Focuses on environmental contexts of development."]], ["THE-EXP-089", 14, 3, "gestalt psychology", "A theory of perceptual processing proposing that perceivers organize sensory elements into wholes governed by proximity, similarity, closure, and good continuation.", "Gestalt psychology challenged structuralist elementism by emphasizing holistic organization in perception and problem solving.", ["Two words; German word meaning 'form' or 'configuration'.", "Founded by Wertheimer, Koffka, and Köhler.", "Explains perceptual grouping principles."]], ["THE-RES-090", 14, 4, "elaboration likelihood model", "A dual-process persuasion framework proposing that attitude change occurs via either effortful scrutiny of message arguments (central route) or superficial cues (peripheral route).", "The Elaboration Likelihood Model predicts persuasion durability based on recipient motivation and ability to process arguments.", ["Three words; abbreviated ELM.", "Proposed by Petty and Cacioppo (1986).", "Distinguishes central and peripheral routes to persuasion."]], ["THE-BEG-441", 14, 0, "psychoanalytic theory", "Sigmund Freud's comprehensive theory of personality and psychopathology emphasizing unconscious drives, childhood sexuality, and intrapsychic conflict.", "Psychoanalytic theory launched modern talk therapy and developmental stage models.", ["Two words; Sigmund Freud.", "Focuses on unconscious conflict.", "First word is 'psychoanalytic'."]], ["THE-BEG-442", 14, 0, "humanistic psychology", "The 'third force' in psychology emphasizing free will, conscious subjective experience, personal growth, and inherent human goodness.", "Humanistic psychology shifted clinical focus toward strengths, meaning, and agency.", ["Two words; Rogers and Maslow.", "Known as psychology's 'third force'.", "Emphasizes self-actualization."]], ["THE-BEG-443", 14, 0, "cognitive behavioral model", "The theoretical framework proposing that interpretations and beliefs about events—not events alone—drive emotional and behavioral responses.", "The cognitive model underpins the most empirically supported psychotherapies.", ["Three words; Aaron Beck & Albert Ellis.", "Thoughts mediate events and emotions.", "Starts with 'cognitive'."]], ["THE-BEG-444", 14, 0, "evolutionary psychology", "An approach explaining human cognitive, emotional, and social mechanisms as evolved adaptations shaped by natural and sexual selection.", "Evolutionary psychology seeks ultimate functional explanations alongside proximate mechanisms.", ["Two words; Darwinian adaptationist lens.", "David Buss and Leda Cosmides.", "First word is 'evolutionary'."]], ["THE-INT-445", 14, 1, "psychosocial theory", "Erik Erikson's lifespan developmental theory proposing eight sequential identity crises from infancy to late adulthood.", "Erikson expanded development beyond Freud's childhood focus across the entire lifespan.", ["Two words; Erik Erikson.", "Eight lifespan developmental stages.", "First word is 'psychosocial'."]], ["THE-INT-446", 14, 1, "piaget's cognitive development theory", "Jean Piaget's constructivist theory describing four qualitative stages of intellectual growth: sensorimotor, preoperational, concrete operational, and formal operational.", "Piaget demonstrated that children think qualitatively differently from adults.", ["Four words; Jean Piaget.", "Four invariant stages.", "Sensorimotor to formal operational."]], ["THE-INT-447", 14, 1, "kohlberg's moral development theory", "Lawrence Kohlberg's stage theory classifying moral reasoning into preconventional, conventional, and postconventional levels.", "Kohlberg emphasized the reasoning structure behind moral choices rather than the choice itself.", ["Four words; Lawrence Kohlberg.", "Preconventional, conventional, postconventional.", "Uses the Heinz dilemma."]], ["THE-INT-448", 14, 1, "attribution theory", "Fritz Heider and Bernard Weiner's framework explaining how people infer internal or external causes for their own and others' behavior.", "Attribution theory links causal explanations to emotion, motivation, and prejudice.", ["Two words; Heider, Kelley, Weiner.", "How naive observers explain causes.", "First word is 'attribution'."]], ["THE-ADV-449", 14, 2, "reciprocal determinism", "Albert Bandura's principle that personal cognitive factors, behavior, and environmental influences continuously and bidirectionally interact.", "Reciprocal determinism recognizes people as both products and producers of their environment.", ["Two words; Albert Bandura.", "Person <-> Behavior <-> Environment.", "Second word is 'determinism'."]], ["THE-ADV-450", 14, 2, "gate control theory", "Melzack and Wall's theory proposing that a neural 'gate' in the spinal cord dorsal horn modulates pain signals based on sensory and descending brain inputs.", "Gate control theory integrated psychological factors directly into pain physiology.", ["Three words; Melzack & Wall (1965).", "Spinal cord modulates pain transmission.", "Starts with 'gate'."]], ["PMX-BEG-061", 15, 0, "reliability", "The consistency or stability of scores obtained from a psychological test across repeated administrations, items, or raters.", "Reliability is a necessary (though not sufficient) condition for validity, reflecting freedom from random measurement error.", ["11 letters, starts with 'R'.", "Measures consistency, not accuracy.", "Often paired with validity."]], ["PMX-INT-062", 15, 1, "cronbach's alpha", "A widely used coefficient of internal consistency reliability that estimates the average of all possible split-half correlations of a multi-item scale.", "Cronbach's alpha indexes how closely related a set of items are as a group, assuming unidimensionality.", ["Two words; named after Lee Cronbach.", "Greek letter 'alpha'.", "Measures internal consistency of test items."]], ["PMX-ADV-063", 15, 2, "construct validity", "The degree to which a psychological test accurately measures the theoretical trait or attribute it is intended to measure.", "Construct validity is the overarching framework integrating content, criterion, and structural evidence for test score interpretation.", ["Two words; second word is 'validity'.", "Supported by convergent and discriminant evidence.", "Assesses whether a test captures the intended theoretical construct."]], ["PMX-EXP-064", 15, 3, "factor analysis", "A multivariate statistical technique used to identify underlying latent dimensions that explain patterns of correlations among observed test items.", "Factor analysis uncovers latent constructs (factors) accounting for shared variance across multiple observed indicators.", ["Two words; abbreviated EFA/CFA.", "Reduces many observed variables into latent factors.", "Pioneered by Charles Spearman and L. L. Thurstone."]], ["PMX-RES-065", 15, 4, "item response theory", "A modern psychometric framework modeling the probability of a specific item response as a function of both a person's latent trait level and item parameters such as difficulty and discrimination.", "Item Response Theory (IRT) provides sample-invariant item parameters and enables precise computerized adaptive testing.", ["Three words; abbreviated IRT.", "Replaces Classical Test Theory for adaptive testing.", "Models item characteristic curves (ICC)."]], ["PMX-BEG-341", 15, 0, "validity", "The degree to which evidence and theory support the interpretations of test scores for their intended uses.", "Validity is a property of score interpretations rather than a fixed trait of a test.", ["8 letters, starts with 'V'.", "Does the test measure what it claims?", "Pairs with reliability."]], ["PMX-BEG-342", 15, 0, "standardization", "Establishing uniform procedures for administering and scoring a test, along with representative normative data for interpreting scores.", "Standardization eliminates procedural variation as a source of score differences.", ["15 letters, starts with 'S'.", "Uniform administration and norms.", "Essential for fair comparisons."]], ["PMX-BEG-343", 15, 0, "norms", "Reference score distributions obtained from a large, representative sample used to interpret an individual's relative standing on a test.", "Norms give meaning to raw scores by placing them in a population context.", ["5 letters, starts with 'N'.", "Benchmark scores from a reference group.", "Used for percentile ranks."]], ["PMX-BEG-344", 15, 0, "face validity", "The superficial appearance that a test measures what it purports to measure from the perspective of laypersons or examinees.", "Face validity boosts examinee buy-in but does not guarantee scientific accuracy.", ["Two words; 'looks valid on the surface'.", "Weakest form of validity evidence.", "First word is 'face'."]], ["PMX-INT-345", 15, 1, "test retest reliability", "The consistency of scores obtained by administering the same test to the same group of people on two different occasions.", "Test-retest reliability is suited for enduring traits rather than rapidly shifting states.", ["Three words (or hyphenated); stability over time.", "Same test, two time points.", "Measures temporal stability."]], ["PMX-INT-346", 15, 1, "inter rater reliability", "The degree of agreement among two or more independent judges or clinicians scoring the same responses or behaviors.", "High inter-rater reliability proves scoring rubrics are objective.", ["Three words; agreement between judges.", "Measured via Cohen's kappa or ICC.", "Starts with 'inter'."]], ["PMX-INT-347", 15, 1, "content validity", "The extent to which a test's items adequately represent and sample the entire domain of the construct being measured.", "Content validity ensures no major facet of the target domain is omitted.", ["Two words; domain representativeness.", "Evaluated by expert judgment.", "First word is 'content'."]], ["PMX-INT-348", 15, 1, "predictive validity", "A form of criterion validity indicating how well test scores forecast performance on an external outcome measured in the future.", "Predictive validity is vital for selection, placement, and risk-assessment tools.", ["Two words; future criterion correlation.", "Subtype of criterion validity.", "First word is 'predictive'."]], ["PMX-ADV-349", 15, 2, "convergent validity", "Evidence that a test correlates substantially with other established measures of the same or theoretically related constructs.", "Convergent validity confirms an instrument taps the expected theoretical network.", ["Two words; Campbell & Fiske (1959).", "Correlates with similar constructs.", "Pairs with discriminant validity."]], ["PMX-ADV-350", 15, 2, "discriminant validity", "Evidence that a test has low correlations with measures of distinct, theoretically unrelated constructs.", "Discriminant validity proves a measure is not redundant with unrelated traits.", ["Two words; also called divergent validity.", "Separates distinct constructs.", "Pairs with convergent validity."]], ["PSY-BEG-046", 16, 0, "cognitive behavioral therapy", "An empathetic, collaborative psychotherapy approach integrating cognitive restructuring with behavioral activation and exposure to modify maladaptive thoughts and actions.", "CBT posits that maladaptive cognitions maintain emotional distress and behavioral dysfunction, and can be systematically modified.", ["Three words; abbreviated CBT.", "Targets automatic thoughts, core beliefs, and behaviors.", "Most widely researched evidence-based psychotherapy."]], ["PSY-INT-047", 16, 1, "systematic desensitization", "A behavioral therapy technique developed by Joseph Wolpe in which a client pairs deep relaxation with a graduated hierarchy of anxiety-provoking stimuli.", "Systematic desensitization replaces conditioned fear responses with relaxation through graded, reciprocal inhibition.", ["Two words; developed by Joseph Wolpe.", "Uses an anxiety hierarchy and reciprocal inhibition.", "Gradual exposure paired with relaxation."]], ["PSY-ADV-048", 16, 2, "dialectical behavior therapy", "A third-wave cognitive-behavioral therapy created by Marsha Linehan combining acceptance, mindfulness, distress tolerance, and emotion regulation skills.", "DBT synthesizes behavioral science with Zen mindfulness and dialectical philosophy to target severe emotion dysregulation.", ["Three words; abbreviated DBT.", "Created by Marsha Linehan.", "Balances acceptance and change."]], ["PSY-EXP-049", 16, 3, "transference", "In psychodynamic therapy, the client's unconscious redirection of feelings and attitudes originally experienced toward significant figures in childhood onto the therapist.", "Transference provides a live window into the client's internalized object relations and unconscious interpersonal expectations.", ["12 letters, starts with 'T'.", "Client projects past relational feelings onto the therapist.", "Its counterpart from therapist to client is countertransference."]], ["PSY-RES-050", 16, 4, "motivational interviewing", "A client-centered, directive counseling style developed by Miller and Rollnick that resolves ambivalence and strengthens intrinsic commitment to behavior change.", "Motivational interviewing respects client autonomy while evocation and empathy guide readiness for behavioral change.", ["Two words; developed by Miller and Rollnick.", "Focuses on eliciting 'change talk' and resolving ambivalence.", "Uses the OARS communication skills."]], ["PSY-BEG-281", 16, 0, "free association", "A psychoanalytic technique in which the client reports every thought, image, or feeling that comes to mind without censorship.", "Free association bypasses conscious filtering to reveal associative networks.", ["Two words; Freudian technique.", "Saying whatever comes to mind.", "First word is 'free'."]], ["PSY-BEG-282", 16, 0, "unconditional positive regard", "Carl Rogers's core therapeutic attitude of accepting and valuing the client warmly without judgment or conditions of worth.", "Unconditional positive regard fosters self-acceptance and congruence.", ["Three words; Carl Rogers.", "Nonjudgmental acceptance of the client.", "Abbreviated UPR."]], ["PSY-BEG-283", 16, 0, "active listening", "An attentive communication skill involving full presence, paraphrasing, and reflecting back a speaker's emotional and factual message.", "Active listening deepens empathy and verifies shared understanding.", ["Two words; core counseling skill.", "Paraphrasing and reflecting emotion.", "First word is 'active'."]], ["PSY-BEG-284", 16, 0, "exposure therapy", "A behavioral treatment in which clients systematically confront feared stimuli or memories in a safe context until anxiety subsides.", "Exposure promotes fear extinction and inhibitory learning.", ["Two words; confronts feared cues safely.", "Prevents avoidance.", "First word is 'exposure'."]], ["PSY-INT-285", 16, 1, "cognitive restructuring", "A core CBT process of identifying, evaluating, and modifying distorted or maladaptive automatic thoughts and beliefs.", "Cognitive restructuring builds more balanced, evidence-based appraisals.", ["Two words; core CBT skill.", "Challenges cognitive distortions.", "Second word is 'restructuring'."]], ["PSY-INT-286", 16, 1, "countertransference", "A therapist's conscious or unconscious emotional reactions to a client, often shaped by the therapist's own unresolved conflicts.", "Unexamined countertransference can blur boundaries; managed well, it aids insight.", ["17 letters, starts with 'counter-'.", "Therapist's emotional reaction to client.", "Counterpart to transference."]], ["PSY-INT-287", 16, 1, "behavioral activation", "A structured CBT intervention for depression that systematically increases engagement in rewarding, value-aligned activities to counter withdrawal.", "Behavioral activation restores contact with natural positive reinforcement.", ["Two words; treats depression via action.", "Counters inertia and avoidance.", "Second word is 'activation'."]], ["PSY-INT-288", 16, 1, "socratic questioning", "A collaborative CBT questioning style using open, curious questions to help clients examine evidence and reach their own insights.", "Socratic questioning promotes lasting cognitive change through self-discovery.", ["Two words; named after Greek philosopher.", "Guided discovery through questions.", "First word is 'Socratic'."]], ["PSY-ADV-289", 16, 2, "acceptance and commitment therapy", "A third-wave behavioral therapy developed by Steven Hayes that cultivates psychological flexibility through mindfulness, acceptance, defusion, and committed action.", "ACT shifts focus from eliminating symptoms to living meaningfully alongside them.", ["Four words; abbreviated ACT.", "Created by Steven Hayes.", "Goal is psychological flexibility."]], ["PSY-ADV-290", 16, 2, "emdr", "Francine Shapiro's trauma-focused psychotherapy pairing brief recall of distressing memories with bilateral stimulation such as guided eye movements.", "EMDR facilitates adaptive memory processing and reduces trauma-related distress.", ["Four-letter acronym (or 6 words).", "Developed by Francine Shapiro.", "Uses bilateral stimulation."]], ["RES-BEG-051", 17, 0, "hypothesis", "A testable, falsifiable prediction about the relationship between two or more variables derived from a theory.", "A hypothesis translates theoretical propositions into specific, empirically testable predictions.", ["10 letters, starts with 'H'.", "Must be testable and falsifiable.", "Plural is 'hypotheses'."]], ["RES-INT-052", 17, 1, "confounding variable", "An extraneous variable that varies systematically with the independent variable, creating an alternative explanation for observed effects on the dependent variable.", "A confounding variable prevents causal inference because its influence cannot be separated from the manipulated variable.", ["Two words (or 'confound').", "Threatens internal validity.", "Mixes its effect with the independent variable."]], ["RES-ADV-053", 17, 2, "internal validity", "The extent to which an experiment's results can be confidently attributed to the manipulation of the independent variable rather than extraneous factors.", "Internal validity reflects the degree to which causal conclusions are warranted by the research design and controls.", ["Two words; second word is 'validity'.", "Contrasts with external validity (generalizability).", "Concerns causal confidence within the study."]], ["RES-EXP-054", 17, 3, "counterbalancing", "A technique in within-subjects designs that systematically varies the order of experimental conditions across participants to control for practice and fatigue effects.", "Counterbalancing distributes order, practice, and carryover effects evenly across all treatment conditions.", ["16 letters, starts with 'counter-'.", "Balances order effects across participants.", "Latin square is one form of it."]], ["RES-RES-055", 17, 4, "quasi experiment", "A research design that mimics an experiment by comparing preexisting or naturally occurring groups without random assignment of participants to conditions.", "Quasi-experimental designs retain manipulation or comparison groups when randomization is unethical or impractical.", ["Hyphenated or two words; starts with 'quasi-'.", "Lacks random assignment.", "Common in field and clinical settings."]], ["RES-BEG-301", 17, 0, "independent variable", "The variable intentionally manipulated or varied by an experimenter to observe its causal effect on another variable.", "The independent variable represents the hypothesized cause in an experiment.", ["Two words; abbreviated IV.", "Manipulated by the researcher.", "First word is 'independent'."]], ["RES-BEG-302", 17, 0, "dependent variable", "The outcome variable measured by the researcher to assess the effect of the independent variable.", "Changes in the dependent variable are evaluated across experimental conditions.", ["Two words; abbreviated DV.", "Measured outcome.", "First word is 'dependent'."]], ["RES-BEG-303", 17, 0, "random assignment", "Allocating participants to experimental and control groups strictly by chance so groups are equivalent at baseline.", "Random assignment controls known and unknown confounding variables.", ["Two words; balances preexisting differences.", "Hallmark of true experiments.", "Differs from random sampling."]], ["RES-BEG-304", 17, 0, "control group", "A baseline group in an experiment that does not receive the active experimental treatment, used for comparison.", "Control groups guard against history, maturation, and spontaneous remission.", ["Two words; baseline comparison.", "Receives no active manipulation.", "First word is 'control'."]], ["RES-INT-305", 17, 1, "operational definition", "Defining an abstract psychological construct strictly in terms of the concrete procedures or operations used to measure or manipulate it.", "Operational definitions allow independent replication of empirical studies.", ["Two words; makes constructs measurable.", "Bridges theory and measurement.", "First word is 'operational'."]], ["RES-INT-306", 17, 1, "double blind procedure", "An experimental safeguard in which neither the participants nor the researchers interacting with them know which condition each participant received.", "Double-blinding protects internal validity in clinical and behavioral trials.", ["Three words (or hyphenated); neither side knows.", "Prevents demand characteristics and observer bias.", "Starts with 'double'."]], ["RES-INT-307", 17, 1, "external validity", "The extent to which the findings of a study can be generalized to other populations, settings, and times.", "External validity encompasses population, ecological, and temporal generalization.", ["Two words; generalizability.", "Contrasts with internal validity.", "First word is 'external'."]], ["RES-INT-308", 17, 1, "longitudinal design", "A developmental or clinical research design that repeatedly measures the same group of individuals over an extended period of time.", "Longitudinal designs reveal within-person change and developmental trajectories.", ["Two words; tracks same participants over time.", "Avoids cohort confounds.", "First word is 'longitudinal'."]], ["RES-ADV-309", 17, 2, "demand characteristics", "Subtle cues in an experimental setting that communicate the researcher's hypothesis to participants, prompting them to alter their behavior.", "Cover stories and blinding help minimize demand characteristics.", ["Two words; Martin Orne (1962).", "Cues signaling what the experimenter expects.", "Threatens internal validity."]], ["RES-ADV-310", 17, 2, "ecological validity", "The degree to which experimental tasks, stimuli, and settings resemble real-world conditions in which the behavior naturally occurs.", "Ecological validity ensures lab findings translate to everyday environments.", ["Two words; real-world realism.", "Sub-aspect of external validity.", "First word is 'ecological'."]], ["SOC-BEG-016", 18, 0, "conformity", "Adjusting one's behavior or thinking to match a group standard or social norm due to real or imagined social pressure.", "Conformity involves changing beliefs or behaviors to align with group norms, driven by normative or informational influence.", ["10 letters, starts with 'C'.", "Studied by Solomon Asch.", "Going along with the group."]], ["SOC-INT-017", 18, 1, "cognitive dissonance", "The psychological discomfort experienced when a person holds two or more inconsistent beliefs, attitudes, or behaviors simultaneously.", "Cognitive dissonance motivates individuals to change attitudes, justify behavior, or minimize the conflict to restore consistency.", ["Two words; proposed by Leon Festinger (1957).", "Mental tension from conflicting attitudes and actions.", "Second word is 'dissonance'."]], ["SOC-ADV-018", 18, 2, "fundamental attribution error", "The tendency for observers to overestimate dispositional or personality factors and underestimate situational factors when explaining another person's behavior.", "The fundamental attribution error reflects a pervasive bias toward dispositional explanations for others' actions.", ["Three words; coined by Lee Ross.", "Favoring internal traits over external situations.", "Also called correspondence bias."]], ["SOC-EXP-019", 18, 3, "bystander effect", "The phenomenon in which the presence of other people reduces the likelihood that any individual will intervene to help a person in distress.", "The bystander effect occurs because responsibility diffuses across witnesses and individuals look to others' inaction to interpret ambiguity.", ["Two words; studied by Darley and Latané.", "Driven by diffusion of responsibility and pluralistic ignorance.", "Ends with 'effect'."]], ["SOC-RES-020", 18, 4, "groupthink", "A mode of thinking in cohesive groups in which the desire for unanimity overrides realistic appraisal of alternative courses of action.", "Groupthink arises under high cohesion, directive leadership, and stress, leading to illusion of invulnerability and self-censorship.", ["10 letters, one compound word.", "Coined by Irving Janis (1972).", "Excessive consensus-seeking that suppresses dissent."]], ["SOC-BEG-161", 18, 0, "attitude", "A relatively enduring evaluation—positive, negative, or ambivalent—of a person, object, issue, or idea.", "Attitudes guide information processing and, when accessible, predict behavior.", ["8 letters, starts with 'A'.", "Evaluative summary toward an object.", "ABC model: affect, behavior, cognition."]], ["SOC-BEG-162", 18, 0, "stereotype", "A generalized, often oversimplified cognitive belief about the shared characteristics of members of a social group.", "Stereotypes act as energy-saving schemas that can distort individual judgment.", ["10 letters, starts with 'S'.", "Cognitive component of intergroup bias.", "Differs from prejudice (affect) and discrimination (behavior)."]], ["SOC-BEG-163", 18, 0, "prejudice", "An unjustified, typically negative attitude or affective feeling directed toward individuals based on their group membership.", "Prejudice involves negative affect toward outgroup members.", ["9 letters, starts with 'P'.", "Prejudgment based on group membership.", "Affective component of bias."]], ["SOC-BEG-164", 18, 0, "altruism", "Selfless behavior aimed at benefiting another person without expectation of external reward or personal gain.", "Empathy-altruism theory posits that empathic concern motivates selfless helping.", ["8 letters, starts with 'A'.", "Purely other-oriented helping.", "Batson linked it to empathy."]], ["SOC-INT-165", 18, 1, "obedience", "Compliance with a direct command or order issued by an authority figure.", "Milgram showed ordinary people often obey harmful orders under institutional authority.", ["9 letters, starts with 'O'.", "Milgram's famous study.", "Following direct orders from authority."]], ["SOC-INT-166", 18, 1, "social loafing", "The tendency for individuals to exert less effort when working collectively in a group than when working alone.", "Social loafing declines when individual contributions are identifiable.", ["Two words; Ringelmann effect.", "Reduced individual effort in groups.", "Second word is 'loafing'."]], ["SOC-INT-167", 18, 1, "social facilitation", "The tendency for the presence of others to enhance performance on simple or well-learned tasks while impairing performance on complex or novel tasks.", "Arousal from an audience energizes the dominant response—helpful if easy, harmful if hard.", ["Two words; Robert Zajonc (1965).", "Presence of others boosts dominant responses.", "First word is 'social'."]], ["SOC-INT-168", 18, 1, "self serving bias", "The tendency to attribute one's successes to internal personal factors while blaming failures on external situational factors.", "Self-serving bias maintains positive self-regard across achievement outcomes.", ["Three words; protects self-esteem.", "Internalize wins, externalize losses.", "Ends with 'bias'."]], ["SOC-ADV-169", 18, 2, "deindividuation", "A psychological state of reduced self-awareness and lowered personal accountability occurring in anonymous crowds or groups.", "Deindividuation weakens internal moral inhibitions when personal identity is submerged.", ["15 letters, starts with 'de-'.", "Loss of individual identity in a crowd.", "Studied by Zimbardo and Diener."]], ["SOC-ADV-170", 18, 2, "group polarization", "The tendency for group discussion to strengthen the average pre-existing inclination of group members, making attitudes more extreme.", "Group polarization is driven by persuasive arguments and social comparison.", ["Two words; encompasses risky and cautious shifts.", "Group talk amplifies initial leanings.", "Second word is 'polarization'."]], ["UGC-BEG-096", 19, 0, "antahkarana", "In classical Indian psychology (Yoga and Samkhya), the mental apparatus comprising mind (Manas), ego-sense (Ahamkara), and intellect (Buddhi) that mediates consciousness.", "Antahkarana is a core Unit 1/Indian Psychology concept in UGC NET Psychology, representing the functional psyche.", ["11 letters, starts with 'A'.", "Sanskrit term meaning 'inner instrument'.", "Comprises Manas, Buddhi, and Ahamkara."]], ["UGC-INT-097", 19, 1, "mann whitney u test", "A non-parametric statistical test used to compare two independent groups by ranking all observations from both samples.", "The Mann-Whitney U test evaluates whether two independent samples come from populations with identical distributions.", ["Named after Mann and Whitney (1947).", "Non-parametric equivalent of the independent-samples t-test.", "Uses a 'U' statistic."]], ["UGC-ADV-098", 19, 2, "d prime", "In Signal Detection Theory, the parameter indexing an observer's true sensitivity to distinguish a signal from background noise, independent of response bias.", "d-prime (d') separates sensory discriminability from decision criterion (beta) in psychophysical detection tasks.", ["Two words (or d').", "Measures perceptual sensitivity in Signal Detection Theory.", "Contrasts with criterion beta."]], ["UGC-EXP-099", 19, 3, "dunning kruger effect", "The cognitive bias in which people with low competence in a domain overestimate their own ability because they lack the metacognitive skill to recognize their errors.", "The Dunning-Kruger effect shows how inadequate domain knowledge impairs both performance and accurate self-evaluation.", ["Named after David Dunning and Justin Kruger (1999).", "Double-burden of incompetence and poor metacognition.", "Ends with 'effect'."]], ["UGC-RES-100", 19, 4, "meta analysis", "A quantitative research synthesis technique that statistically combines effect sizes across multiple independent empirical studies to estimate an overall population effect.", "Meta-analysis increases statistical power, resolves conflicting findings, and identifies moderating variables across studies.", ["Hyphenated or two words; starts with 'meta-'.", "Coined by Gene Glass (1976).", "Synthesizes effect sizes across many studies."]], ["UGC-BEG-481", 19, 0, "triguna", "In Samkhya and Bhagavad Gita Indian psychology, the three fundamental qualities of personality and nature: Sattva, Rajas, and Tamas.", "Triguna theory is a staple of UGC NET Unit 1 (Emergence of Psychology / Indian Psychology).", ["7 letters, Sanskrit term.", "Sattva, Rajas, and Tamas.", "Core Indian personality concept."]], ["UGC-BEG-482", 19, 0, "panchakosha", "In the Taittiriya Upanishad, the five-layered model of human existence: Annamaya, Pranamaya, Manomaya, Vijnanamaya, and Anandamaya.", "Panchakosha integrates physical, vital, mental, intellectual, and blissful dimensions.", ["11 letters, Sanskrit term.", "Five sheaths of consciousness.", "Taittiriya Upanishad model."]], ["UGC-BEG-483", 19, 0, "weber's law", "The psychophysical principle stating that the just-noticeable difference (JND) is a constant proportion of the initial stimulus intensity (Delta I / I = k).", "Weber's law quantifies relative sensory discrimination across modalities.", ["Two words; Ernst Weber.", "Delta I / I = constant.", "Governs just-noticeable differences."]], ["UGC-BEG-484", 19, 0, "fechner's law", "Gustav Fechner's psychophysical equation stating that perceived sensation magnitude grows logarithmically with physical stimulus intensity (S = k log I).", "Fechner's law was later challenged by Stevens' Power Law.", ["Two words; Gustav Fechner (1860).", "S = k log I.", "Logarithmic sensation-stimulus link."]], ["UGC-INT-485", 19, 1, "stevens power law", "S. S. Stevens's psychophysical law stating that perceived sensation grows as a power function of physical stimulus intensity (S = k I^n).", "Stevens' Power Law captures both compressive (brightness) and expansive (pain) sensations.", ["Three words; S. S. Stevens (1957).", "S = k I^n.", "Replaced Fechner's logarithmic law."]], ["UGC-INT-486", 19, 1, "kruskal wallis test", "A non-parametric rank-based statistical test comparing three or more independent groups, serving as the distribution-free alternative to one-way ANOVA.", "Kruskal-Wallis extends the Mann-Whitney U test to three or more independent samples.", ["Three words; non-parametric 3+ independent groups.", "H-statistic based on ranks.", "Alternative to one-way ANOVA."]], ["UGC-INT-487", 19, 1, "wilcoxon signed rank test", "A non-parametric test comparing two related or paired samples by ranking the magnitudes of difference scores.", "The Wilcoxon signed-rank test evaluates median shift in repeated-measures data.", ["Four words; paired non-parametric test.", "Alternative to dependent t-test.", "Starts with 'Wilcoxon'."]], ["UGC-INT-488", 19, 1, "ashtanga yoga", "Patanjali's eight-limbed psychological discipline—Yama, Niyama, Asana, Pranayama, Pratyahara, Dharana, Dhyana, and Samadhi—for mastering mind fluctuations.", "Ashtanga Yoga is a foundational Indian psychology framework in UGC NET Unit 1.", ["Two words; Patanjali's Yoga Sutras.", "Eight limbs ending in Samadhi.", "First word is 'Ashtanga'."]], ["UGC-ADV-489", 19, 2, "friedman test", "A non-parametric rank test for three or more related/repeated-measures conditions, serving as the distribution-free counterpart to one-way repeated-measures ANOVA.", "The Friedman test ranks conditions within each subject across blocks.", ["Two words; Milton Friedman (1937).", "Non-parametric repeated-measures ANOVA.", "First word is 'Friedman'."]], ["UGC-ADV-490", 19, 2, "ancova", "A general linear model combining ANOVA and regression to compare group means while statistically controlling for one or more continuous covariates.", "ANCOVA increases statistical power by reducing within-group error variance.", ["Six-letter acronym (or 3 words).", "Controls continuous covariates in group comparisons.", "Combines ANOVA and regression."]]]}</script>
@@ -2869,8 +2889,6 @@
       SYNC_QUEUE: 'pl_v2_offline_queue',
       OFFLINE_SIM: 'pl_v2_offline_sim',
       AI_PARTS_CACHE: 'pl_v2_ai_parts_cache',
-      GROQ_API_KEY: 'pl_v2_groq_api_key',
-      GROQ_PROXY_URL: 'pl_v2_groq_proxy_url',
       REMOTE_SYNC_URL: 'pl_v2_remote_sync_url',
       REMOTE_VERSION: 'pl_v2_remote_version',
       REMOTE_TERMS: 'pl_v2_remote_terms',
@@ -2886,16 +2904,32 @@
       DAILY_LIMIT: 'pl_v2_daily_read_limit',
     };
 
+    const accountKeys = new Set([K.PROGRESS,K.HISTORY,K.BOOKMARKS,K.HIGHLIGHTS,K.NOTES,K.GOALS,K.STATS,K.EPISODES,K.CBT_PROGRESS,K.CBT_SAVED_RUN,K.PREMIUM_MCQ_HISTORY,K.SEEN_Q_IDS,K.READER_CHATS,K.DAILY_LIMIT]);
+    function accountStorageKey(key) {
+      if (!accountKeys.has(key)) return key;
+      const sess = typeof window.getPlAuthSession === 'function' ? window.getPlAuthSession() : null;
+      return key + ':' + (sess?.id ? encodeURIComponent(sess.id) : 'guest');
+    }
+    function migrateLocalLearning() {
+      if (localStorage.getItem('pl_account_migration_v1')) return;
+      const sess = window.getPlAuthSession?.();
+      const suffix = ':' + (sess?.id ? encodeURIComponent(sess.id) : 'guest');
+      for (const key of [...accountKeys, 'pl_trainer_state_v1']) {
+        const old = localStorage.getItem(key);
+        if (old !== null && localStorage.getItem(key + suffix) === null) localStorage.setItem(key + suffix, old);
+      }
+      localStorage.setItem('pl_account_migration_v1', suffix);
+    }
     function readJson(key, fallback) {
       try {
-        const raw = localStorage.getItem(key);
+        const raw = localStorage.getItem(accountStorageKey(key));
         return raw ? JSON.parse(raw) : fallback;
       } catch (_) {
         return fallback;
       }
     }
     function writeJson(key, val) {
-      try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
+      try { localStorage.setItem(accountStorageKey(key), JSON.stringify(val)); } catch (_) { console.warn("Unable to save local learning data"); }
     }
 
     function ico(name, cls) {
@@ -3484,7 +3518,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
     }
 
     function getRemoteSyncUrl() {
-      return (localStorage.getItem(K.REMOTE_SYNC_URL) || DEFAULT_REMOTE_SYNC_URL).trim();
+      return DEFAULT_REMOTE_SYNC_URL;
     }
 
     async function syncRemoteContent(force = false) {
@@ -3507,7 +3541,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
 
         let changed = false;
         if (data.articles && typeof data.articles === 'object') {
-          const cache = getAiPartsCache();
+          const cache = readJson(K.AI_PARTS_CACHE, {});
           for (const [pid, art] of Object.entries(data.articles)) {
             if (art && Array.isArray(art.sections) && art.sections.length) {
               cache[pid] = {
@@ -3515,8 +3549,8 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
                 title: art.title || '',
                 unitTitle: art.unitTitle || '',
                 tier: art.tier || '',
-                sections: art.sections,
-                source: art.source || 'Remote OTA Sync',
+                sections: art.sections.filter(x => x && typeof x === 'object').map(x => ({title: String(x.title || ''), html: sanitizeGeneratedHtml(x.html || '')})),
+                source: 'Remote OTA Sync',
                 savedAt: art.savedAt || new Date().toISOString(),
               };
               changed = true;
@@ -3676,58 +3710,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
     }
 
     function getAiPartsCache() {
-      return readJson(K.AI_PARTS_CACHE, {});
-    }
-
-    function saveAiPartToCache(partId, sections, sourceLabel) {
-      const cache = getAiPartsCache();
-      cache[partId] = {
-        partId,
-        schemaVersion: '3.0',
-        sections,
-        source: sourceLabel || 'groq',
-        savedAt: new Date().toISOString(),
-      };
-      writeJson(K.AI_PARTS_CACHE, cache);
-    }
-
-    async function callGroqChat(systemPrompt, userPrompt, jsonMode = false) {
-      const proxyUrl = (localStorage.getItem(K.GROQ_PROXY_URL) || '').trim();
-      const apiKey = (localStorage.getItem(K.GROQ_API_KEY) || '').trim();
-      if (!proxyUrl && !apiKey) return null;
-      if (readJson(K.OFFLINE_SIM, false)) return null;
-
-      if (proxyUrl && jsonMode) {
-        const resp = await fetch(proxyUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ operation: 'PART_CONTENT', payload: userPrompt }),
-        });
-        if (!resp.ok) throw new Error(`Proxy HTTP ${resp.status}`);
-        const json = await resp.json();
-        return json.data || json;
-      }
-
-      if (!apiKey) return null;
-      const body = {
-        model: 'llama-3.3-70b-versatile',
-        temperature: 0.45,
-        max_tokens: jsonMode ? 6000 : 900,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: typeof userPrompt === 'string' ? userPrompt : JSON.stringify(userPrompt) },
-        ],
-      };
-      if (jsonMode) body.response_format = { type: 'json_object' };
-      const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
-        body: JSON.stringify(body),
-      });
-      if (!resp.ok) throw new Error(`Groq HTTP ${resp.status}`);
-      const data = await resp.json();
-      const raw = data?.choices?.[0]?.message?.content || '';
-      return jsonMode ? JSON.parse(raw || '{}') : raw;
+      return Object.fromEntries(Object.entries(readJson(K.AI_PARTS_CACHE, {})).filter(([, v]) => /^(remote ota sync|verified lesson|studio|published)/i.test(String(v?.source || ''))));
     }
 
     function sanitizeGeneratedHtml(input) {
@@ -3743,6 +3726,8 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
           if (child.nodeType === Node.COMMENT_NODE) { child.remove(); return; }
           if (child.nodeType !== Node.ELEMENT_NODE) return;
           if (!allowedTags.has(child.tagName)) {
+            if (['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','SVG','MATH','TEMPLATE'].includes(child.tagName)) { child.remove(); return; }
+            walk(child);
             child.replaceWith(...child.childNodes);
             return;
           }
@@ -3831,70 +3816,6 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       return sections.length ? sections : null;
     }
 
-    async function generatePartWithGroq(catObj, unitIdx, partIdx, forceRegenerate = false) {
-      const unit = getCategoryUnits(catObj)[unitIdx];
-      const part = unit.parts[partIdx];
-      const cache = getAiPartsCache();
-      if (!forceRegenerate && cache[part.partId]?.sections?.length >= 4) return cache[part.partId];
-      const proxyUrl = (localStorage.getItem(K.GROQ_PROXY_URL) || '').trim();
-      const apiKey = (localStorage.getItem(K.GROQ_API_KEY) || '').trim();
-      if (!proxyUrl && !apiKey) return null;
-      if (readJson(K.OFFLINE_SIM, false)) return null;
-      if (appState.aiGeneratingPartId === part.partId) return null;
-      if (!appState.aiAttemptedParts) appState.aiAttemptedParts = {};
-      if (appState.aiAttemptedParts[part.partId] && !forceRegenerate) return null;
-      appState.aiAttemptedParts[part.partId] = true;
-
-      appState.aiGeneratingPartId = part.partId;
-      const pctLbl = document.getElementById('pm-read-pct-lbl');
-      if (pctLbl) pctLbl.textContent = 'Preparing structured reading…';
-
-      const blueprint = getPartSyllabusBlueprint(part.title);
-      const terms = getCategoryTerms(catObj, unitIdx, partIdx, 5);
-      const promptPayload = {
-        platform: 'Psycholexicon',
-        category: catObj.title,
-        stage: unit.stageName || `Stage ${unit.stage || ''}`,
-        unit: unit.title,
-        unitLevel: unit.level,
-        exactLessonTitle: part.title,
-        learningOutcome: blueprint.outcome,
-        syllabusSubtopics: blueprint.subtopics,
-        relatedTerms: terms.map(t => `${t[3]}: ${t[4]}`),
-        requiredSectionTitles: SECTION_TITLES,
-      };
-      try {
-        const systemMsg = [
-          'You are an expert psychology professor writing clean, well-structured, ChatGPT-style academic study notes.',
-          'Write strictly for the exact lesson title supplied. Use crisp paragraphs, bold-lead bullet points (<li><strong>Term:</strong> explanation</li>), a compact comparison table (<div class="pm-table-wrap"><table class="pm-read-table">...</table></div>) in Section 4, and a concise takeaway callout (<div class="pm-callout">...</div>) in Section 7.',
-          'Never fabricate citations, DOIs, or fake experiments. Be concrete, clear, and exam-ready.',
-          'Return ONLY valid JSON: {"sections":[{"title":"1. Overview & Core Definition","html":"<p>...</p>"}, ...]} covering all 7 required sections in order.',
-        ].join(' ');
-        const parsed = await callGroqChat(systemMsg, promptPayload, true);
-        if (parsed && Array.isArray(parsed.sections) && parsed.sections.length >= 4) {
-          const normalized = parsed.sections.map((section, i) => ({
-            title: section.title || SECTION_TITLES[i] || `Section ${i + 1}`,
-            html: sanitizeGeneratedHtml(section.html || section.text || section.content || ''),
-          })).filter(s => s.html.replace(/<[^>]*>/g, ' ').trim().length >= 20);
-          if (normalized.length >= 4) saveAiPartToCache(part.partId, normalized, 'AI Study Chapter');
-        }
-      } catch (err) {
-        console.warn('Groq generation skipped:', err);
-      } finally {
-        const hadSaved = !!(getAiPartsCache()[part.partId]?.sections?.length);
-        appState.aiGeneratingPartId = null;
-        if (hadSaved && appState.subView === 'reader' && getPartId(appState.catId, appState.unitIdx, appState.partIdx) === part.partId) {
-          render();
-        } else {
-          const lbl = document.getElementById('pm-read-pct-lbl');
-          const r = getPartRecord(part.partId);
-          if (lbl) lbl.textContent = `${r ? r.scrollPct : 6}% • Saved`;
-        }
-      }
-      return getAiPartsCache()[part.partId] || null;
-    }
-
-
     /* ======================================================================
        5B. NEW 114-UNIT CURRICULUM BUNDLE LOADER, EDITORIAL BOOK FORMATTER &
            CLICKABLE GLOSSARY TERM MEANING SHEET
@@ -3903,8 +3824,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
     (function purgeOldCurriculumCachesOnce() {
       try {
         if (localStorage.getItem('pl_curriculum_schema_v') !== CURRICULUM_SCHEMA_V) {
-          localStorage.removeItem(K.AI_PARTS_CACHE);
-          localStorage.removeItem(K.REMOTE_ARTICLES);
+          // Retain legacy content for recovery; only approved sources are read.
           localStorage.setItem('pl_curriculum_schema_v', CURRICULUM_SCHEMA_V);
         }
       } catch (_) {}
@@ -4680,7 +4600,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
             partId: part.partId,
             version: '4.0-structured-json',
             source: cached.source || 'Verified Lesson',
-            isAi: true,
+            isAi: false,
             isVerified: true,
             sections: jsonSections.map(s => ({ ...s, html: sanitizeGeneratedHtml(s.html) })),
             terms,
@@ -4691,8 +4611,8 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
           return {
             partId: part.partId,
             version: '4.0-cached',
-            source: cached.source || (isOta ? 'Verified Lesson' : 'AI Study Chapter'),
-            isAi: true,
+            source: cached.source || (isOta ? 'Verified Lesson' : 'Published Lesson'),
+            isAi: false,
             isVerified: isOta,
             sections: cached.sections.map(s => ({ title: s.title || part.title, html: sanitizeGeneratedHtml(s.html || '') })),
             terms,
@@ -4712,7 +4632,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
           partId: part.partId,
           version: '5.0-editorial-book',
           source: 'Academic Edition · Editorial Book',
-          isAi: true,
+          isAi: false,
           isVerified: true,
           sections: edSections,
           terms,
@@ -4799,11 +4719,27 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       revision_recommended: { label: 'Revision Recommended', cls: 'is-revision' },
     };
 
-    function getProgressMap() { return readJson(K.PROGRESS, {}); }
+    let progressCacheKey = null, progressCacheRaw = null, progressCache = {};
+    function getProgressMap() {
+      try {
+        const key = accountStorageKey(K.PROGRESS), raw = localStorage.getItem(key);
+        if (key !== progressCacheKey || raw !== progressCacheRaw) {
+          progressCache = raw ? JSON.parse(raw) : {};
+          progressCacheKey = key; progressCacheRaw = raw;
+        }
+        return progressCache;
+      } catch (_) { return {}; }
+    }
     function saveProgressMap(m) { writeJson(K.PROGRESS, m); }
 
     function getPartRecord(partId) {
       const m = getProgressMap();
+      const remote = window.PLTrainerStore?.getCachedProgress?.(partId);
+      if (remote && (!m[partId] || (remote.status === 'completed' && !['reading_completed','mastered','revision_recommended'].includes(m[partId].state)))) {
+        return { ...(m[partId] || {}), state: remote.status === 'completed' ? 'reading_completed' : 'in_progress',
+          scrollPct: Math.max(m[partId]?.scrollPct || 0, remote.scrollPct || 0), activeSection: remote.paragraphIdx || 0,
+          timeSpentSec: Math.max(m[partId]?.timeSpentSec || 0, remote.readingSeconds || 0), completedSections: m[partId]?.completedSections || [] };
+      }
       return m[partId] || {
         state: 'not_started',
         scrollPct: 0,
@@ -4825,7 +4761,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       saveProgressMap(m);
       if (window.PLTrainerStore && partId) {
         try {
-          const isDone = (next.state === 'completed' || next.state === 'mastered' || next.state === 'understood' || Number(next.scrollPct || 0) >= 95);
+          const isDone = (['completed', 'reading_completed', 'mastered', 'understood', 'revision_recommended'].includes(next.state));
           const deltaSec = Math.max(0, Number(next.timeSpentSec || 0) - Number(prev.timeSpentSec || 0));
           window.PLTrainerStore.saveLessonProgress({
             lessonId: String(partId),
@@ -4879,7 +4815,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
     function getStats() {
       return readJson(K.STATS, {
         xp: 0,
-        streak: 1,
+        streak: 0,
         lastStudyDate: null,
         gamesPlayed: 0,
         recentAccuracy: [],
@@ -4894,7 +4830,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
     function awardXP(xpGain, accuracyPct, label, missedList) {
       const st = getStats();
       const today = new Date().toISOString().slice(0, 10);
-      if (st.lastStudyDate && st.lastStudyDate !== today) st.streak = (st.streak || 1) + 1;
+      if (st.lastStudyDate !== today) { const prior = new Date(Date.now() - 86400000).toISOString().slice(0,10); st.streak = st.lastStudyDate === prior ? (st.streak || 0) + 1 : 1; }
       st.lastStudyDate = today;
       st.xp = (st.xp || 0) + xpGain;
       st.gamesPlayed = (st.gamesPlayed || 0) + 1;
@@ -5101,8 +5037,6 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       readerTocOpen: false,
       readerMoreOpen: false,
       selectedPassageKey: null,
-      aiGeneratingPartId: null,
-      aiAttemptedParts: {},
       composerBusy: false,
       activeAssessment: null,
       activeGame: null,
@@ -5405,7 +5339,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
 
           <!-- 2. Quiet Single-Line Stats -->
           <div style="display:flex;justify-content:space-between;align-items:center;padding:0.9rem 0.25rem 0.55rem;font-size:0.76rem;color:var(--pm-muted)">
-            <span><strong style="color:var(--pm-text)">${st.streak || 1}d</strong> streak</span>
+            <span><strong style="color:var(--pm-text)">${st.streak || 0}d</strong> streak</span>
             <span><strong style="color:var(--pm-text)">${overallPct}%</strong> mastery</span>
             <span><strong style="color:var(--pm-text)">${st.xp || 0}</strong> XP</span>
           </div>
@@ -5766,7 +5700,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         units.forEach((u) => u.parts.forEach((p) => {
           total++;
           const recState = getPartRecord(p.partId).state;
-          if (recState === 'reading_completed' || recState === 'mastered') done++;
+          if (['reading_completed','mastered','revision_recommended'].includes(recState)) done++;
         }));
         totalLessons += total;
         totalDone += done;
@@ -5775,6 +5709,18 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         return { cat, idx, done, total, pct, status };
       });
 
+      const nextLesson = (() => {
+        for (const { cat } of catMetaList) {
+          for (const [unitIdx, unit] of getCategoryUnits(cat).entries()) {
+            if (!isUnitAccessible(unitIdx, unit)) continue;
+            for (const [partIdx, part] of unit.parts.entries()) {
+              if (!['reading_completed','mastered','completed','understood','revision_recommended'].includes(getPartRecord(part.partId).state))
+                return { cat, unit, unitIdx, partIdx, part };
+            }
+          }
+        }
+        return null;
+      })();
       const overallPct = totalLessons ? Math.round((totalDone / totalLessons) * 100) : 0;
       const q = appState.readQuery.trim().toLowerCase();
       const filteredCats = catMetaList.filter((m) => {
@@ -5791,12 +5737,18 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         <div class="pm-screen">
           ${renderAnnouncementsSectionHtml(true)}
 
+          ${nextLesson ? `<section class="pm-card pm-next-study">
+            <span class="pm-section-title">Next lesson</span>
+            <strong>${esc(nextLesson.part.title)}</strong>
+            <span class="pm-next-context">${esc(nextLesson.cat.title)} · ${esc(nextLesson.unit.title)}</span>
+            <button type="button" class="pm-btn pm-btn-primary" id="pm-next-study">Continue reading</button>
+          </section>` : ''}
           <div class="pm-read-progress-strip">
             <div class="pm-read-metrics">
               <div class="pm-read-metric">
                 <span class="pm-read-metric-ico">${ico('flame')}</span>
                 <div>
-                  <div class="pm-read-metric-val">${st.streak || 1}d</div>
+                  <div class="pm-read-metric-val">${st.streak || 0}d</div>
                   <div class="pm-read-metric-lbl">Streak</div>
                 </div>
               </div>
@@ -5816,7 +5768,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
               </div>
             </div>
             <div class="pm-read-overall-row">
-              <span>Curriculum Mastery</span>
+              <span>Curriculum reading progress</span>
               <span>${totalDone} / ${totalLessons} Lessons · ${overallPct}%</span>
             </div>
             <div class="pm-read-overall-bar">
@@ -5879,6 +5831,14 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         </div>
       `;
 
+      document.getElementById('pm-next-study')?.addEventListener('click', () => {
+        if (!nextLesson || !isUnitAccessible(nextLesson.unitIdx, nextLesson.unit)) return;
+        appState.catId = nextLesson.cat.id;
+        appState.unitIdx = nextLesson.unitIdx;
+        appState.partIdx = nextLesson.partIdx;
+        appState.subView = 'focus_gate';
+        render();
+      });
       bindAnnouncementHandlers(body);
       const searchInp = document.getElementById('pm-read-search');
       if (searchInp) {
@@ -5981,7 +5941,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         btn.addEventListener('click', () => {
           const uIdx = Number(btn.getAttribute('data-pm-unit'));
           appState.unitIdx = uIdx;
-          if (!isUnitAccessible(uIdx)) {
+          if (!isUnitAccessible(uIdx, units[uIdx])) {
             appState.subView = 'paywall';
           } else {
             appState.subView = 'unit';
@@ -6091,7 +6051,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       appState.studyLocked = false;
       const cat = CATEGORIES.find((c) => c.id === appState.catId) || CATEGORIES[0];
       const unit = getCategoryUnits(cat)[appState.unitIdx];
-      if (!isUnitAccessible(appState.unitIdx)) { appState.subView = 'paywall'; return render(); }
+      if (!isUnitAccessible(appState.unitIdx, unit)) { appState.subView = 'paywall'; return render(); }
       const part = unit.parts[appState.partIdx];
 
       const sl = readJson(K.STUDY_LOCK, { pin: '1234', dndConsent: false, dndPermGranted: false, pinEnabled: false });
@@ -6406,16 +6366,10 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       if (!appState.focusActive) { appState.subView = 'focus_gate'; return renderFocusGate(body); }
       const cat = CATEGORIES.find((c) => c.id === appState.catId) || CATEGORIES[0];
       const unit = getCategoryUnits(cat)[appState.unitIdx];
-      if (!isUnitAccessible(appState.unitIdx)) { appState.subView = 'paywall'; return render(); }
+      if (!isUnitAccessible(appState.unitIdx, unit)) { appState.subView = 'paywall'; return render(); }
       const part = unit.parts[appState.partIdx];
       const resource = buildPartResource(cat, appState.unitIdx, appState.partIdx);
       const rec = getPartRecord(part.partId);
-
-      // Silently auto-generate with Groq AI in background if configured in Admin & not yet cached
-      const hasGroqCreds = !!((localStorage.getItem(K.GROQ_API_KEY) || '').trim() || (localStorage.getItem(K.GROQ_PROXY_URL) || '').trim());
-      if (!resource.isAi && hasGroqCreds && !readJson(K.OFFLINE_SIM, false) && appState.aiGeneratingPartId !== part.partId) {
-        setTimeout(() => generatePartWithGroq(cat, appState.unitIdx, appState.partIdx, false), 50);
-      }
 
       if (rec.state === 'not_started') {
         updatePartRecord(part.partId, { state: 'in_progress', activeSection: appState.activeSectionIdx }, { title: part.title, catTitle: cat.title });
@@ -6433,7 +6387,6 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       const remainingMin = Math.max(1, Math.ceil(((totalSec - doneSec) * 45) / 60));
       const fMin = String(Math.floor(appState.focusSecondsLeft / 60)).padStart(2, '0');
       const fSec = String(appState.focusSecondsLeft % 60).padStart(2, '0');
-      const isGenerating = appState.aiGeneratingPartId === part.partId;
 
       function wrapPassages(secHtml, secIdx) {
         let pCount = 0;
@@ -6938,7 +6891,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         const passed = pct >= 60;
         const prevRec = getPartRecord(a.entry.part.partId);
         updatePartRecord(a.entry.part.partId, {
-          state: passed ? 'mastered' : 'revision_recommended',
+          state: passed ? (prevRec.state === 'mastered' ? 'mastered' : 'reading_completed') : 'revision_recommended',
           attempts: (prevRec.attempts || 0) + 1,
           lastScore: Math.max(prevRec.lastScore || 0, pct),
           revisionDueAt: Date.now() + (passed ? 3 * 86400000 : 86400000),
@@ -6949,12 +6902,12 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
           <div class="pm-screen">
             <div class="pm-hero">
               <div class="pm-hero-tag">Assessment Recorded Permanently</div>
-              <h2>${passed ? 'Mastered ✓' : 'Revision Recommended'}</h2>
+              <h2>${passed ? 'Assessment passed ✓' : 'Revision Recommended'}</h2>
               <p>Score: ${a.correct}/${a.questions.length} (${pct}%) • Earned +${passed ? 45 : 15} XP</p>
             </div>
             <div class="pm-card">
               <p style="font-size:0.84rem;color:var(--pm-muted)">
-                ${passed ? 'This part is now Mastered and permanently synced to your PLAY game pool.' : 'Score 60%+ to achieve Mastery. Missed terms were added to your Smart Revision schedule.'}
+                ${passed ? 'This assessment is passed. Mastery requires repeated successful practice.' : 'Score 60%+ to pass this assessment. Missed terms were added to your Smart Revision schedule.'}
               </p>
               <div class="pm-card-row">
                 <button id="pm-ass-unit" type="button" class="pm-btn pm-btn-secondary" style="flex:1">Back to Unit</button>
@@ -7408,7 +7361,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         document.getElementById('pm-q-intro-quit')?.addEventListener('click', () => { closeQuestOverlay(); render(); });
         document.getElementById('pm-q-sound')?.addEventListener('click', () => { setSoundMuted(!isSoundMuted()); renderIntroStep1(); });
         document.getElementById('pm-q-play-start')?.addEventListener('click', () => { soundEngine.play('tap'); enterQuestContent(hasSavedForLevel); });
-        document.getElementById('pm-q-play-fresh')?.addEventListener('click', () => { soundEngine.play('tap'); localStorage.removeItem(K.CBT_SAVED_RUN); enterQuestContent(false); });
+        document.getElementById('pm-q-play-fresh')?.addEventListener('click', () => { soundEngine.play('tap'); localStorage.removeItem(accountStorageKey(K.CBT_SAVED_RUN)); enterQuestContent(false); });
         refreshIcons();
       }
 
@@ -7450,7 +7403,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       }
 
       function renderQuestOutcome() {
-        localStorage.removeItem(K.CBT_SAVED_RUN);
+        localStorage.removeItem(accountStorageKey(K.CBT_SAVED_RUN));
         if (appState.questTimerId) {
           clearInterval(appState.questTimerId);
           appState.questTimerId = null;
@@ -8400,23 +8353,16 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
     function loadDeferredBundles() {
       if (__plBundlesLoaded) return;
       __plBundlesLoaded = true;
-      const inject = (src, fallback, onDone) => {
+      const inject = (src, onDone) => {
         const s = document.createElement('script');
         s.src = src;
         s.async = true;
         s.onload = () => { if (onDone) onDone(); };
-        s.onerror = () => {
-          const fb = document.createElement('script');
-          fb.src = fallback;
-          fb.async = true;
-          fb.onload = () => { if (onDone) onDone(); };
-          document.head.appendChild(fb);
-        };
+        s.onerror = () => { __plBundlesLoaded = false; console.warn('Local bundle unavailable:', src); };
         document.head.appendChild(s);
       };
       inject(
         'curriculum-bundle.js',
-        'https://raw.githubusercontent.com/Rains746/Psycholexicon-sync1/main/ota/curriculum-bundle.js',
         () => {
           try { if (typeof window.initCurriculumBundle === 'function') window.initCurriculumBundle(); } catch (_) {}
           try {
@@ -8427,12 +8373,13 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         }
       );
       inject(
-        'cbt-quest-data.js',
-        'https://raw.githubusercontent.com/Rains746/Psycholexicon-sync1/main/ota/cbt-quest-data.js'
+        'cbt-quest-data.js'
       );
     }
 
     function bootApp() {
+      try { localStorage.removeItem("pl_v2_groq_api_key"); localStorage.removeItem("pl_v2_groq_proxy_url"); } catch (_) {}
+      try { migrateLocalLearning(); } catch (_) { console.warn("Local learning migration incomplete"); }
       unlockAudioOnFirstGesture();
       const signedIn = typeof getPlAuthSession === 'function' && !!getPlAuthSession();
       if (!signedIn) {
@@ -8454,8 +8401,9 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         const s = getPlAuthSession();
         if (!s || !s.token || s.mode === 'guest') return;
         const data = await plAuthFetch('/me', null, s.token);
+        if (getPlAuthSession()?.token !== s.token) return;
         if (data && data.learner && data.learner.plan && data.learner.plan !== s.plan) {
-          const remembered = !!localStorage.getItem(PL_AUTH_KEY);
+          const remembered = isPlSessionRemembered();
           savePlAuthSession({ ...s, plan: data.learner.plan, name: data.learner.fullName || s.name }, remembered);
           try { if (typeof render === 'function' && !document.getElementById('pl-auth-overlay')) render(); } catch (_) {}
         }
@@ -8466,6 +8414,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
     /* ── Psycholexicon Structured Auth Flow (v2026.12.17.18) ── */
     const PL_AUTH_KEY = 'pl_auth_session_v1';
     const PL_LEARNER_API = 'https://psycholexicon-sync-api.onrender.com/api/v1/learner';
+    window.PL_LEARNER_API = PL_LEARNER_API;
 
     async function plAuthFetch(path, body, token) {
       const headers = { 'Content-Type': 'application/json' };
@@ -8504,29 +8453,60 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       shieldSm: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`
     };
 
+    let transientAuthSession = null, cachedAuthSession = null, authLoaded = false;
+    function isPlSessionRemembered() {
+      return !transientAuthSession && !sessionStorage.getItem(PL_AUTH_KEY);
+    }
     function getPlAuthSession() {
       try {
-        const raw = localStorage.getItem(PL_AUTH_KEY) || sessionStorage.getItem(PL_AUTH_KEY);
-        return raw ? JSON.parse(raw) : null;
+        if (transientAuthSession) return transientAuthSession;
+        if (authLoaded) return cachedAuthSession;
+        const native = window.PsycholexiconSync;
+        if (native && typeof native.readSecureSession === 'function') {
+          const raw = native.readSecureSession();
+          if (raw) { cachedAuthSession = JSON.parse(raw); authLoaded = true; return cachedAuthSession; }
+          const legacy = localStorage.getItem(PL_AUTH_KEY);
+          if (legacy && native.writeSecureSession(legacy)) {
+            localStorage.removeItem(PL_AUTH_KEY);
+            cachedAuthSession = JSON.parse(legacy); authLoaded = true; return cachedAuthSession;
+          }
+        }
+        const legacy = localStorage.getItem(PL_AUTH_KEY);
+        if (legacy && !native) { sessionStorage.setItem(PL_AUTH_KEY, legacy); localStorage.removeItem(PL_AUTH_KEY); }
+        const raw = sessionStorage.getItem(PL_AUTH_KEY) || legacy;
+        cachedAuthSession = raw ? JSON.parse(raw) : null; authLoaded = true; return cachedAuthSession;
       } catch (_) { return null; }
     }
     function savePlAuthSession(obj, remember) {
       try {
+        const native = window.PsycholexiconSync;
         const keep = remember !== false;
-        if (keep) {
-          sessionStorage.removeItem(PL_AUTH_KEY);
-          localStorage.setItem(PL_AUTH_KEY, JSON.stringify(obj));
-        } else {
+        transientAuthSession = null; cachedAuthSession = obj; authLoaded = true;
+        if (native && typeof native.writeSecureSession === 'function') {
+          if (keep && native.writeSecureSession(JSON.stringify(obj))) {
+            localStorage.removeItem(PL_AUTH_KEY);
+            sessionStorage.removeItem(PL_AUTH_KEY);
+            return;
+          }
+          native.clearSecureSession();
+          transientAuthSession = obj;
           localStorage.removeItem(PL_AUTH_KEY);
-          sessionStorage.setItem(PL_AUTH_KEY, JSON.stringify(obj));
+          sessionStorage.removeItem(PL_AUTH_KEY);
+          return;
         }
-      } catch (_) {}
+        // Browser sessions are limited to this tab, not persistent localStorage.
+        localStorage.removeItem(PL_AUTH_KEY);
+        sessionStorage.setItem(PL_AUTH_KEY, JSON.stringify(obj));
+      } catch (_) { transientAuthSession = obj; }
     }
     function clearPlAuthSession() {
+      transientAuthSession = null; cachedAuthSession = null; authLoaded = true;
+      try { window.PsycholexiconSync?.clearSecureSession?.(); } catch (_) {}
       try { localStorage.removeItem(PL_AUTH_KEY); } catch (_) {}
       try { sessionStorage.removeItem(PL_AUTH_KEY); } catch (_) {}
     }
     window.getPlAuthSession = getPlAuthSession;
+    try { migrateLocalLearning(); } catch (_) { console.warn("Local learning migration incomplete"); }
 
     let plAuthTimer = null;
     const plAuthState = {
@@ -9438,7 +9418,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         if (!url) return '';
         const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
         if (ytMatch) {
-          return `<div class="pl-video-wrap"><iframe src="https://www.youtube-nocookie.com/embed/${ytMatch[1]}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`;
+          return `<a class="pm-btn pm-btn-secondary" href="https://www.youtube.com/watch?v=${ytMatch[1]}" rel="noopener noreferrer">Watch video on YouTube</a>`;
         }
         if (/^https?:\/\//i.test(url)) {
           return `<div class="pl-video-wrap"><video controls playsinline preload="metadata" src="${escH(url)}"></video></div>`;
@@ -11165,6 +11145,11 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
 /* PL_TRAINER_STORE_V1 */
 (function (global) {
   const STORE_KEY = 'pl_trainer_state_v1';
+  function trainerKey() {
+    const sess = typeof getPlAuthSession === 'function' ? getPlAuthSession() : null;
+    const key = STORE_KEY + ':' + (sess?.id ? encodeURIComponent(sess.id) : 'guest');
+    return key;
+  }
 
   const DEFAULT_STATE = {
     schemaVersion: 1,
@@ -11177,12 +11162,15 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
     dirtyQueue: []      // offline-first sync queue
   };
 
+  let cachedState = null, cachedKey = null;
   function readState() {
     try {
-      const raw = global.localStorage.getItem(STORE_KEY);
-      if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      const raw = global.localStorage.getItem(trainerKey());
+      if (!raw) { cachedState = JSON.parse(JSON.stringify(DEFAULT_STATE)); cachedKey = trainerKey(); return cachedState; }
       const parsed = JSON.parse(raw);
-      return Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed || {});
+      const state = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed || {});
+      cachedState = state; cachedKey = trainerKey();
+      return state;
     } catch (_e) {
       return JSON.parse(JSON.stringify(DEFAULT_STATE));
     }
@@ -11190,7 +11178,8 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
 
   function writeState(st) {
     try {
-      global.localStorage.setItem(STORE_KEY, JSON.stringify(st));
+      global.localStorage.setItem(trainerKey(), JSON.stringify(st));
+      cachedState = st; cachedKey = trainerKey();
     } catch (_e) {}
     return st;
   }
@@ -11225,8 +11214,8 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       priority = Math.max(10, 50 - reps * 10);
     }
     return {
-      dueAt: new Date(now + interval * 86400000).toISOString(),
-      intervalDays: interval,
+      dueAt: new Date(now + Math.min(365, interval) * 86400000).toISOString(),
+      intervalDays: Math.min(365, interval),
       easeFactor: ease,
       repetitions: reps,
       lastOutcome: outcome,
@@ -11250,9 +11239,11 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
     return { activeLessonId: pathway[0] || ids[0], activePathway: pathway };
   }
 
+  let syncInFlight = null;
   global.PLTrainerStore = {
-    KEY: STORE_KEY,
+    get KEY() { return trainerKey(); },
     getState: readState,
+    getCachedProgress: id => { if (cachedKey !== trainerKey()) readState(); return cachedKey === trainerKey() ? cachedState?.lessonProgress?.[id] : null; },
     calibrate: function (answers, availableLessonIds) {
       const st = readState();
       const now = new Date().toISOString();
@@ -11277,7 +11268,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         lessonId: entry.lessonId,
         categoryId: entry.categoryId || (entry.lessonId.slice(0, 6)),
         status: status,
-        scrollPct: Number(entry.scrollPct || 0),
+        scrollPct: Math.max(Number(prev?.scrollPct || 0), Math.min(100, Math.max(0, Number(entry.scrollPct || 0)))),
         paragraphIdx: Number(entry.paragraphIdx || 0),
         readingSeconds: (prev ? prev.readingSeconds || 0 : 0) + Number(entry.readingSecondsDelta || 0),
         sessionsCount: (prev ? prev.sessionsCount || 0 : 0) + (entry.incrementSession ? 1 : 0),
@@ -11285,7 +11276,13 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         lastReadAt: now
       };
       st.lessonProgress[entry.lessonId] = next;
-      st.dirtyQueue.push({ type: 'progress', payload: entry, at: now });
+      const pending = st.dirtyQueue[st.dirtyQueue.length - 1];
+      if (pending && !pending.id && pending.type === 'progress' && pending.payload.lessonId === entry.lessonId && !pending.payload.incrementSession && !entry.incrementSession &&
+          (pending.payload.readingSecondsDelta || 0) + (entry.readingSecondsDelta || 0) <= 14400) {
+        pending.payload = { ...entry, status: next.status, scrollPct: next.scrollPct,
+          readingSecondsDelta: (pending.payload.readingSecondsDelta || 0) + (entry.readingSecondsDelta || 0) };
+        pending.at = now;
+      } else st.dirtyQueue.push({ type: 'progress', payload: {...entry, status:next.status, scrollPct:next.scrollPct}, at: now });
       writeState(st);
       return next;
     },
@@ -11357,66 +11354,82 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         revisionDueCount: Object.values(st.revisionQueue).filter(r => r.dueAt <= nowIso).length
       };
     },
-    flushSync: async function (apiBase, token) {
-      if (!apiBase || !token) return { synced: 0, skipped: true };
-      const st = readState();
-      if (!st.dirtyQueue.length) return { synced: 0 };
-      const endpointMap = {
-        calibration: '/api/v1/learner/learning/calibration',
-        progress: '/api/v1/learner/learning/progress',
-        mastery: '/api/v1/learner/learning/mastery/attempt',
-        note: '/api/v1/learner/learning/notes',
-        arena: '/api/v1/learner/learning/arena/result'
-      };
-      const remaining = [];
-      let synced = 0;
-      for (const item of st.dirtyQueue) {
-        const ep = endpointMap[item.type];
-        if (!ep) continue;
-        try {
-          const res = await fetch(apiBase.replace(/\/$/, '') + ep, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-            body: JSON.stringify(item.payload)
-          });
-          if (res.ok) synced += 1;
-          else remaining.push(item);
-        } catch (_e) {
-          remaining.push(item);
+    flushSync: function (apiBase, token) {
+      if (!apiBase || !token) return Promise.resolve({ synced: 0, skipped: true });
+      if (syncInFlight) return syncInFlight;
+      syncInFlight = (async () => {
+        const initial = readState();
+        const endpointMap = { calibration: 'calibration', progress: 'progress', mastery: 'mastery/attempt', note: 'notes', arena: 'arena/result', arena_result: 'arena/result' };
+        let synced = 0;
+        // Persist stable queue IDs before network calls; never overwrite newer state.
+        initial.dirtyQueue.forEach((q, i) => { if (!q.id) q.id = 'sync_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2); });
+        writeState(initial);
+        for (const item of initial.dirtyQueue) {
+          const session = typeof getPlAuthSession === 'function' ? getPlAuthSession() : null;
+          if (session?.token !== token) break;
+          const ep = endpointMap[item.type];
+          if (!ep) continue;
+          try {
+            const res = await fetch(apiBase.replace(/\/$/, '') + '/learning/' + ep, {
+              method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+              body: JSON.stringify(item.payload), signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined
+            });
+            if (!res.ok) break;
+            if (getPlAuthSession()?.token !== token) break;
+            const latest = readState();
+            latest.dirtyQueue = latest.dirtyQueue.filter(q => q.id !== item.id);
+            writeState(latest);
+            synced++;
+          } catch (_) { break; }
         }
-      }
-      st.dirtyQueue = remaining;
-      writeState(st);
-      return { synced, remaining: remaining.length };
+        return { synced, remaining: readState().dirtyQueue.length };
+      })().finally(() => { syncInFlight = null; });
+      return syncInFlight;
     },
     pullState: async function (apiBase, token) {
-      if (!apiBase || !token) return { ok: false, skipped: true };
+      if (!apiBase || !token || readState().dirtyQueue.length) return { ok: false, skipped: true };
       try {
-        const res = await fetch(apiBase.replace(/\/$/, '') + '/api/v1/learner/learning/state', {
-          headers: { 'Authorization': 'Bearer ' + token }
+        const res = await fetch(apiBase.replace(/\/$/, '') + '/learning/state', {
+          headers: { 'Authorization': 'Bearer ' + token },
+          signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined
         });
         if (!res.ok) return { ok: false, status: res.status };
         const data = await res.json();
+        if (getPlAuthSession()?.token !== token) return { ok: false, skipped: true };
         const st = readState();
-        if (data && data.profile && !st.profile) st.profile = data.profile;
-        if (data && data.lessonProgress && typeof data.lessonProgress === 'object') {
-          Object.entries(data.lessonProgress).forEach(([k, v]) => {
-            if (!st.lessonProgress[k]) st.lessonProgress[k] = v;
-          });
+        if (st.dirtyQueue.length) return { ok: false, skipped: true };
+        if (data.profile && (!st.profile || data.profile.updatedAt > st.profile.updatedAt)) st.profile = data.profile;
+        for (const r of Array.isArray(data.lessonProgress) ? data.lessonProgress : []) {
+          if (!r.lesson_id) continue;
+          const old = st.lessonProgress[r.lesson_id];
+          st.lessonProgress[r.lesson_id] = {
+            lessonId:r.lesson_id, categoryId:r.category_id, status:old?.status === 'completed' ? 'completed' : r.status,
+            scrollPct:Math.max(old?.scrollPct || 0, r.scroll_pct || 0),
+            paragraphIdx:r.paragraph_idx, readingSeconds:Math.max(old?.readingSeconds || 0, r.reading_seconds || 0),
+            sessionsCount:Math.max(old?.sessionsCount || 0, r.sessions_count || 0),
+            completedAt:old?.completedAt || r.completed_at, lastReadAt:r.last_read_at
+          };
         }
-        if (data && data.conceptMastery && typeof data.conceptMastery === 'object') {
-          Object.entries(data.conceptMastery).forEach(([k, v]) => {
-            if (!st.conceptMastery[k]) st.conceptMastery[k] = v;
-          });
+        for (const r of Array.isArray(data.conceptMastery) ? data.conceptMastery : []) {
+          if (!r.concept_id) continue;
+          const old = st.conceptMastery[r.concept_id];
+          if (old && old.totalAttempts > r.total_attempts) continue;
+          st.conceptMastery[r.concept_id] = { conceptId:r.concept_id, lessonId:r.lesson_id, categoryId:r.category_id,
+            state:r.state, totalAttempts:r.total_attempts, correctAttempts:r.correct_attempts, recallAttempts:r.recall_attempts,
+            applicationAttempts:r.application_attempts, distinctDaysPracticed:r.distinct_days_practiced, lastPracticeDay:r.last_practice_day };
         }
-        if (data && Array.isArray(data.arenaResults) && data.arenaResults.length && !st.arenaResults.length) {
-          st.arenaResults = data.arenaResults;
+        for (const r of Array.isArray(data.revisionQueue) ? data.revisionQueue : []) {
+          if (!r.item_id) continue;
+          st.revisionQueue[r.item_id + '::' + r.source_type] = { itemId:r.item_id, lessonId:r.lesson_id, sourceType:r.source_type,
+            dueAt:r.due_at, intervalDays:r.interval_days, easeFactor:r.ease_factor, repetitions:r.repetitions, lastOutcome:r.last_outcome, priority:r.priority };
+        }
+        if (Array.isArray(data.notes)) {
+          const known = new Set(st.notes.map(n => n.id));
+          for (const r of data.notes) if (r.id && !known.has(r.id)) st.notes.push({id:r.id, lessonId:r.lesson_id, kind:r.kind, paragraphIdx:r.paragraph_idx, quoteText:r.quote_text, noteText:r.note_text, createdAt:r.created_at});
         }
         writeState(st);
         return { ok: true };
-      } catch (_e) {
-        return { ok: false };
-      }
+      } catch (_) { return { ok: false }; }
     }
   };
 })(window);
@@ -12054,7 +12067,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
     const ach = computeAchievements({ completed, totalAttempts: totalAtt, weeklyDays, mastered: states.mastered, arenaMatches: arenas.length });
 
     const catRows = Object.entries(byCat).map(([cid, d]) =>
-      '<div class="pl-an-row"><strong>' + cid + '</strong><span>' + d.completed + ' read · ' + d.mastered + '/' + d.concepts + ' mastered</span></div>'
+      '<div class="pl-an-row"><strong>' + (typeof esc === 'function' ? esc((typeof CATEGORIES !== 'undefined' && CATEGORIES.find(c => c.id === cid)?.title) || cid) : String(cid).replace(/[&<>]/g, '')) + '</strong><span>' + d.completed + ' read · ' + d.mastered + '/' + d.concepts + ' mastered</span></div>'
     ).join('') || '<div style="font-size:13px;opacity:.75;padding:8px 0;">No category activity recorded yet.</div>';
 
     const achRows = ach.map(a =>
@@ -12300,7 +12313,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       const st = global.PLTrainerStore.getState();
       Object.entries(nativeMap).forEach(([partId, rec]) => {
         if (!rec || st.lessonProgress[partId]) return;
-        const isDone = (rec.state === 'completed' || rec.state === 'mastered' || rec.state === 'understood' || Number(rec.scrollPct || 0) >= 95);
+        const isDone = ['completed','reading_completed','mastered','understood','revision_recommended'].includes(rec.state);
         global.PLTrainerStore.saveLessonProgress({
           lessonId: String(partId),
           categoryId: String(partId).slice(0, 6),
@@ -12374,16 +12387,16 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       if (typeof global.plHydrateProfileSilent === 'function') {
         global.plHydrateProfileSilent();
       }
-      if (global.PLTrainerStore && typeof global.PLTrainerStore.pullState === 'function' && typeof PL_API_BASE === 'string') {
-        global.PLTrainerStore.pullState(PL_API_BASE, sess.token);
-        if (typeof global.PLTrainerStore.flushSync === 'function') {
-          global.PLTrainerStore.flushSync(PL_API_BASE, sess.token);
-        }
+      if (global.PLTrainerStore && typeof global.PL_LEARNER_API === 'string') {
+        global.PLTrainerStore.flushSync(global.PL_LEARNER_API, sess.token)
+          .then(result => { if (!result.remaining) return global.PLTrainerStore.pullState(global.PL_LEARNER_API, sess.token); })
+          .catch(() => {});
       }
     } catch (_e) {}
   }
   setTimeout(hydrateOnBoot, 650);
   global.addEventListener('online', () => { setTimeout(hydrateOnBoot, 300); });
+  setInterval(() => { const sess = global.getPlAuthSession?.(); if (navigator.onLine && !document.hidden && sess?.token) global.PLTrainerStore.flushSync(global.PL_LEARNER_API, sess.token).then(r => { if (!r.remaining) return global.PLTrainerStore.pullState(global.PL_LEARNER_API, sess.token); }).catch(() => {}); }, 60000);
 })(window);
 </script>
 </body>

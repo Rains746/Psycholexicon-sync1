@@ -174,7 +174,7 @@ function requireLearnerAuth(req: Request, res: Response, next: NextFunction): vo
     return;
   }
   try {
-    const decoded = jwt.verify(header.slice(7), env.jwtSecret) as LearnerJwtPayload;
+    const decoded = jwt.verify(header.slice(7), env.jwtSecret, { algorithms: ['HS256'] }) as LearnerJwtPayload;
     if (decoded.role !== 'LEARNER' || !decoded.sub) {
       res.status(403).json({ error: 'Invalid learner token' });
       return;

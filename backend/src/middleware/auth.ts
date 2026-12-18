@@ -34,7 +34,11 @@ export function requireAuth(req: AuthedRequest, res: Response, next: NextFunctio
     return;
   }
   try {
-    const decoded = jwt.verify(token, env.jwtSecret) as { sub: string; email: string; name: string; role: UserRole };
+    const decoded = jwt.verify(token, env.jwtSecret, { algorithms: ['HS256'] }) as { sub: string; email: string; name: string; role: UserRole };
+    if (!decoded.sub || !['SUPER_ADMIN', 'ADMIN', 'EDITOR', 'VIEWER'].includes(decoded.role)) {
+      res.status(403).json({ error: 'Administrator token required' });
+      return;
+    }
     req.user = { id: decoded.sub, email: decoded.email, name: decoded.name, role: decoded.role };
     next();
   } catch {
@@ -87,7 +91,7 @@ export function structuredLogger(req: Request, res: Response, next: NextFunction
     const entry = {
       ts: new Date().toISOString(),
       method: req.method,
-      path: req.originalUrl,
+      path: req.path,
       status: res.statusCode,
       durationMs: Date.now() - start,
     };
@@ -99,5 +103,5 @@ export function structuredLogger(req: Request, res: Response, next: NextFunction
 export function errorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction): void {
   const message = err instanceof Error ? err.message : 'Internal server error';
   const status = (err as { status?: number })?.status || 500;
-  res.status(status).json({ error: message });
+  res.status(status).json({ error: status >= 500 ? 'Internal server error' : message });
 }

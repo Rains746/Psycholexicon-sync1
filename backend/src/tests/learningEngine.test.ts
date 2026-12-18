@@ -236,6 +236,31 @@ describe('Learning Engine API Integration', () => {
     expect(attempt.body.state).toBe('learning');
   });
 
+  it('rejects learner tokens on admin endpoints and protects unread mastery', async () => {
+    const admin = await request(app).get('/api/v1/auth/me').set('Authorization', `Bearer ${learnerToken}`);
+    expect(admin.status).toBe(403);
+    const attempt = await request(app).post('/api/v1/learner/learning/mastery/attempt')
+      .set('Authorization', `Bearer ${learnerToken}`).send({
+        conceptId:'unread_concept', lessonId:'cat_99_u01_p01', categoryId:'cat_99',
+        sourceType:'concept', outcome:'correct'
+      });
+    expect(attempt.status).toBe(409);
+  });
+
+  it('preserves completed state and cumulative reading time for concurrent writes', async () => {
+    const payload = { lessonId:'cat_01_u01_p02', categoryId:'cat_01', paragraphIdx:0,
+      readingSecondsDelta:10, scrollPct:20, status:'reading' };
+    const send = (data: object) => request(app).post('/api/v1/learner/learning/progress')
+      .set('Authorization', `Bearer ${learnerToken}`).send(data);
+    const first = await send({...payload, status:'completed', scrollPct:100});
+    expect(first.status).toBe(200);
+    const results = await Promise.all([send(payload), send(payload)]);
+    expect(results.every(r => r.status === 200)).toBe(true);
+    const state = await request(app).get('/api/v1/learner/learning/state').set('Authorization', `Bearer ${learnerToken}`);
+    const row = state.body.lessonProgress.find((r: { lesson_id:string }) => r.lesson_id === payload.lessonId);
+    expect(row).toMatchObject({ status:'completed', reading_seconds:30, scroll_pct:100 });
+  });
+
   it('computes shared multiplayer lesson pool and serves competitive leaderboard without emails', async () => {
     const shared = await request(app)
       .post('/api/v1/learner/learning/multiplayer/shared-pool')

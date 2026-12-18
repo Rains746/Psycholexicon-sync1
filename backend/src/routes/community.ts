@@ -20,7 +20,7 @@ function getOptionalLearner(req: Request): LearnerJwtPayload | null {
   const auth = req.headers.authorization;
   if (!auth || !auth.startsWith('Bearer ')) return null;
   try {
-    const payload = jwt.verify(auth.slice(7), env.jwtSecret) as LearnerJwtPayload;
+    const payload = jwt.verify(auth.slice(7), env.jwtSecret, { algorithms: ['HS256'] }) as LearnerJwtPayload;
     if (payload && payload.role === 'LEARNER' && payload.sub) return payload;
     return null;
   } catch {

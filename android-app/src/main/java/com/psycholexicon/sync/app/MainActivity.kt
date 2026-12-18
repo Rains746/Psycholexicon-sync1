@@ -32,6 +32,15 @@ import androidx.activity.result.contract.ActivityResultContracts
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.webkit.WebResourceRequest
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import android.util.Base64
+import java.security.KeyStore
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
 import android.widget.*
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
@@ -64,7 +73,7 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val KEY_OTA_VERSION = "ota_version"
-        private const val BUNDLED_ASSET_VERSION = "2026.12.17.66"
+        private const val BUNDLED_ASSET_VERSION = "2026.12.19.1"
         private const val NOTIF_CHANNEL_ID = "psycholexicon_alerts"
         private const val REQ_POST_NOTIFICATIONS = 4091
         private const val OTA_MANIFEST_URL =
@@ -197,89 +206,22 @@ private fun getOtaVersion(): String =
         }
     }
 
+    // Executable OTA is disabled until updates have a verified signature.
     private fun checkAndApplyGitHubOta(showToast: Boolean) {
-        lifecycleScope.launch(Dispatchers.IO) {
-            try {
-                val manifestStr = fetchUrlText("$OTA_MANIFEST_URL?t=${System.currentTimeMillis()}")
-                if (manifestStr.isNullOrBlank()) {
-                    if (showToast) {
-                        withContext(Dispatchers.Main) {
-                            Toast.makeText(this@MainActivity, "OTA manifest unreachable", Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                    return@launch
-                }
-                val json = JSONObject(manifestStr)
-                val remoteVersion = json.optString("version", "").trim()
-                if (remoteVersion.isEmpty()) return@launch
-
-                val localVersion = prefs.getString(KEY_OTA_VERSION, "") ?: ""
-                val otaIndex = File(getOtaDir(), "index.html")
-                if (remoteVersion == localVersion && otaIndex.exists() && otaIndex.length() > 50000L) {
-                    if (showToast) {
-                        withContext(Dispatchers.Main) {
-                            Toast.makeText(this@MainActivity, "OTA already up to date (v$remoteVersion)", Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                    return@launch
-                }
-
-                val html = fetchUrlText("$OTA_INDEX_URL?v=$remoteVersion")
-                if (html == null || html.length < 50000 || !html.contains("<!DOCTYPE html>") || !html.contains("</html>")) {
-                    if (showToast) {
-                        withContext(Dispatchers.Main) {
-                            Toast.makeText(this@MainActivity, "OTA download failed validation", Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                    return@launch
-                }
-
-                ensureOfflineLucideInOtaDir()
-        refreshSyncBridgeCache()
-                val remoteCurrVer = json.optString("curriculum_version", "").trim()
-                val localCurrVer = prefs.getString(KEY_CURRICULUM_VERSION, "") ?: ""
-                val currFile = File(getOtaDir(), "curriculum-bundle.js")
-                if (remoteCurrVer.isNotEmpty() && (remoteCurrVer != localCurrVer || !currFile.exists() || currFile.length() < 100000L)) {
-                    val currJs = fetchUrlText("$OTA_CURRICULUM_URL?v=$remoteCurrVer")
-                    if (currJs != null && currJs.length > 100000 && currJs.contains("__PL_CURRICULUM_GZ_B64")) {
-                        val currTmp = File(getOtaDir(), "curriculum-bundle.js.tmp")
-                        currTmp.writeText(currJs, StandardCharsets.UTF_8)
-                        if (currTmp.renameTo(currFile)) {
-                            prefs.edit().putString(KEY_CURRICULUM_VERSION, remoteCurrVer).apply()
-                        }
-                    }
-                }
-                val tmp = File(getOtaDir(), "index.html.tmp")
-                tmp.writeText(html, StandardCharsets.UTF_8)
-                if (tmp.renameTo(otaIndex)) {
-                    prefs.edit().putString(KEY_OTA_VERSION, remoteVersion).apply()
-                    withContext(Dispatchers.Main) {
-                        if (showToast) {
-                            Toast.makeText(this@MainActivity, "Updated via OTA to v$remoteVersion", Toast.LENGTH_LONG).show()
-                        }
-                        if (::webView.isInitialized && !sprintLocked) {
-                            if (showToast) {
-                                webView.loadUrl("file://${otaIndex.absolutePath}")
-                            } else {
-                                webView.evaluateJavascript("(function(){return window.__PM_IS_SAFE_FOR_OTA_RELOAD ? window.__PM_IS_SAFE_FOR_OTA_RELOAD() : false;})()") { res ->
-                                    if (res == "true") {
-                                        webView.loadUrl("file://${otaIndex.absolutePath}")
-                                    } else {
-                                        Toast.makeText(this@MainActivity, "Update v$remoteVersion ready — applies on next launch", Toast.LENGTH_SHORT).show()
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            } catch (e: Exception) {
-                if (showToast) {
-                    withContext(Dispatchers.Main) {
-                        Toast.makeText(this@MainActivity, "OTA error: ${e.message}", Toast.LENGTH_SHORT).show()
-                    }
-                }
-            }
+        if (showToast) runOnUiThread {
+            Toast.makeText(this, "App updates require a signed APK. Content sync remains available.", Toast.LENGTH_LONG).show()
         }
+    }
+
+    private fun sessionKey(): SecretKey {
+        val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        val alias = "psycholexicon_session_v1"
+        (store.getKey(alias, null) as? SecretKey)?.let { return it }
+        return KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore").apply {
+            init(KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).build())
+        }.generateKey()
     }
 
     inner class FocusBridge {
@@ -532,6 +474,36 @@ private fun getOtaVersion(): String =
 
     inner class SyncBridge {
         @JavascriptInterface
+        @Synchronized
+        fun writeSecureSession(raw: String): Boolean = try {
+            if (raw.length > 32768) false else {
+                val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+                cipher.init(Cipher.ENCRYPT_MODE, sessionKey())
+                val encrypted = cipher.doFinal(raw.toByteArray(StandardCharsets.UTF_8))
+                prefs.edit().putString("secure_session_iv", Base64.encodeToString(cipher.iv, Base64.NO_WRAP))
+                    .putString("secure_session_cipher", Base64.encodeToString(encrypted, Base64.NO_WRAP)).commit()
+            }
+        } catch (_: Exception) { false }
+
+        @JavascriptInterface
+        @Synchronized
+        fun readSecureSession(): String = try {
+            val iv = prefs.getString("secure_session_iv", null)
+            val encrypted = prefs.getString("secure_session_cipher", null)
+            if (iv == null || encrypted == null) "" else {
+                val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+                cipher.init(Cipher.DECRYPT_MODE, sessionKey(), GCMParameterSpec(128, Base64.decode(iv, Base64.NO_WRAP)))
+                String(cipher.doFinal(Base64.decode(encrypted, Base64.NO_WRAP)), StandardCharsets.UTF_8)
+            }
+        } catch (_: Exception) { "" }
+
+        @JavascriptInterface
+        @Synchronized
+        fun clearSecureSession() {
+            prefs.edit().remove("secure_session_iv").remove("secure_session_cipher").commit()
+        }
+
+        @JavascriptInterface
         fun openSyncPanel() {
             runOnUiThread { showSyncDialog() }
         }
@@ -546,7 +518,7 @@ private fun getOtaVersion(): String =
 
         @JavascriptInterface
         fun setServerUrl(url: String) {
-            prefs.edit().putString("server_url", url.trim()).apply()
+            if (url.trim().startsWith("https://")) prefs.edit().putString("server_url", url.trim()).apply()
         }
 
         @JavascriptInterface
@@ -622,7 +594,13 @@ private fun getOtaVersion(): String =
         val settings = webView.settings
         settings.javaScriptEnabled = true
         settings.domStorageEnabled = true
+        // Local legacy OTA path is used only after replacing it with signed APK assets.
         settings.allowFileAccess = true
+        @Suppress("DEPRECATION")
+        settings.allowFileAccessFromFileURLs = false
+        @Suppress("DEPRECATION")
+        settings.allowUniversalAccessFromFileURLs = false
+        settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
         settings.databaseEnabled = true
         settings.mediaPlaybackRequiresUserGesture = false
         settings.useWideViewPort = true
@@ -630,7 +608,15 @@ private fun getOtaVersion(): String =
 
         webView.addJavascriptInterface(FocusBridge(), "AndroidFocusBridge")
         webView.addJavascriptInterface(SyncBridge(), "PsycholexiconSync")
-        webView.webViewClient = WebViewClient()
+        webView.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                // Never navigate a privileged WebView to an external page or frame.
+                if (request.isForMainFrame && request.url.scheme == "https") {
+                    try { startActivity(Intent(Intent.ACTION_VIEW, request.url)) } catch (_: Exception) {}
+                }
+                return true
+            }
+        }
         webView.webChromeClient = object : WebChromeClient() {
             override fun onShowFileChooser(
                 view: WebView?,
@@ -666,19 +652,19 @@ private fun getOtaVersion(): String =
         ensureOfflineLucideInOtaDir()
 
         val otaIndex = File(getOtaDir(), "index.html")
-        val savedOtaVer = prefs.getString(KEY_OTA_VERSION, "") ?: ""
-        if (otaIndex.exists() && isVersionOlder(savedOtaVer, BUNDLED_ASSET_VERSION)) {
-            otaIndex.delete()
-            prefs.edit().putString(KEY_OTA_VERSION, BUNDLED_ASSET_VERSION).apply()
-        }
-        if (otaIndex.exists() && otaIndex.length() > 50000L) {
-            webView.loadUrl("file://${otaIndex.absolutePath}")
-        } else {
-            webView.loadUrl("file:///android_asset/index.html")
-        }
-
-        // Auto-check GitHub OTA from Psycholexicon-sync1/ota/ on startup
-        checkAndApplyGitHubOta(showToast = false)
+        // Preserve the existing file URL for users previously using OTA (WebView storage migration).
+        // Never execute downloaded HTML or JS, including an old cached version.
+        val trustedLegacyPath = otaIndex.exists() && try {
+            for (name in listOf("index.html", "lucide.min.js", "curriculum-bundle.js", "cbt-quest-data.js")) {
+                val target = File(getOtaDir(), name)
+                val temporary = File(getOtaDir(), "$name.signed.tmp")
+                assets.open(name).use { input -> temporary.outputStream().use { input.copyTo(it) } }
+                check(temporary.renameTo(target))
+            }
+            true
+        } catch (_: Exception) { false }
+        prefs.edit().putString(KEY_OTA_VERSION, BUNDLED_ASSET_VERSION).apply()
+        webView.loadUrl(if (trustedLegacyPath) "file://${otaIndex.absolutePath}" else "file:///android_asset/index.html")
 
         // Also auto-sync with centralized Psycholexicon Sync backend if configured
         val savedUrl = getServerUrl()

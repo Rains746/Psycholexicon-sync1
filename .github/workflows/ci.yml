@@ -2,11 +2,21 @@ name: Psycholexicon Sync CI
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, upgrade/engineering-ui-20261219]
   pull_request:
     branches: [main, master]
 
 jobs:
+  android-assets:
+    name: Android Web Assets Regression Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: node --test tests/android-assets.test.cjs
+
   backend-sqlite:
     name: Backend Typecheck, Build & Tests (SQLite)
     runs-on: ubuntu-latest
