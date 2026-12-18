@@ -64,7 +64,7 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val KEY_OTA_VERSION = "ota_version"
-        private const val BUNDLED_ASSET_VERSION = "2026.12.17.55"
+        private const val BUNDLED_ASSET_VERSION = "2026.12.17.57"
         private const val NOTIF_CHANNEL_ID = "psycholexicon_alerts"
         private const val REQ_POST_NOTIFICATIONS = 4091
         private const val OTA_MANIFEST_URL =
