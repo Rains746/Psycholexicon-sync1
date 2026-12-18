@@ -11311,8 +11311,8 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
 <style id="pl-reading-engine-css">
   #pl-re-overlay {
     position: fixed; inset: 0; z-index: 9500;
-    background: var(--pl-bg, #f6f0e4);
-    color: var(--pl-text, #2a2118);
+    background: var(--pm-bg);
+    color: var(--pm-text);
     display: none; flex-direction: column;
     font-family: inherit;
   }
@@ -11320,8 +11320,8 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
   .pl-re-top {
     display: flex; align-items: center; justify-content: space-between;
     gap: 8px; padding: 12px 14px;
-    border-bottom: 1px solid var(--pl-border, #dfd2bc);
-    background: var(--pl-bg, #f6f0e4);
+    border-bottom: 1px solid var(--pm-border);
+    background: var(--pm-bg);
   }
   .pl-re-top-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .pl-re-title {
@@ -11329,25 +11329,25 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .pl-re-btn {
-    border: 1px solid var(--pl-border, #dfd2bc);
-    background: var(--pl-surface, #efe6d5);
-    color: var(--pl-text, #2a2118);
+    border: 1px solid var(--pm-border);
+    background: var(--pm-surface);
+    color: var(--pm-text);
     border-radius: 9px; padding: 6px 10px;
     font-size: 12px; font-weight: 700; cursor: pointer;
     flex-shrink: 0;
   }
   .pl-re-btn.primary {
-    background: var(--pl-accent, #7c4d2b);
-    color: var(--pl-accent-text, #fffaf2);
-    border-color: var(--pl-accent, #7c4d2b);
+    background: var(--pm-accent);
+    color: #FFFFFF;
+    border-color: var(--pm-accent);
   }
   .pl-re-progress {
     height: 3px; width: 100%;
-    background: var(--pl-border, #dfd2bc);
+    background: var(--pm-border);
   }
   .pl-re-progress > div {
     height: 100%; width: 0%;
-    background: var(--pl-accent, #7c4d2b);
+    background: var(--pm-accent);
     transition: width 0.15s linear;
   }
   .pl-re-scroll {
@@ -11357,7 +11357,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
   }
   .pl-re-sec-h {
     font-size: 17px; font-weight: 800;
-    margin: 22px 0 8px; color: var(--pl-text, #2a2118);
+    margin: 22px 0 8px; color: var(--pm-text);
   }
   .pl-re-para {
     margin: 0 0 14px; padding: 8px 10px;
@@ -11366,7 +11366,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
   }
   .pl-re-para.highlighted {
     background: rgba(124, 77, 43, 0.14);
-    box-shadow: inset 3px 0 0 var(--pl-accent, #7c4d2b);
+    box-shadow: inset 3px 0 0 var(--pm-accent);
   }
   .pl-re-para-meta {
     display: flex; gap: 8px; margin-top: 6px;
@@ -11375,15 +11375,15 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
   .pl-re-bottom {
     display: flex; align-items: center; justify-content: space-between;
     gap: 8px; padding: 10px 14px;
-    border-top: 1px solid var(--pl-border, #dfd2bc);
-    background: var(--pl-bg, #f6f0e4);
+    border-top: 1px solid var(--pm-border);
+    background: var(--pm-bg);
     font-size: 12px; font-weight: 700;
   }
   .pl-re-drawer {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 9600;
-    background: var(--pl-surface, #efe6d5);
-    color: var(--pl-text, #2a2118);
-    border-top: 2px solid var(--pl-accent, #7c4d2b);
+    background: var(--pm-surface);
+    color: var(--pm-text);
+    border-top: 2px solid var(--pm-accent);
     padding: 16px 18px 22px;
     display: none; max-height: 55vh; overflow-y: auto;
     box-shadow: 0 -10px 30px rgba(0,0,0,0.18);
@@ -11484,8 +11484,8 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       if (!q || k.includes(q)) hits.push(v);
       if (hits.length >= 12) break;
     }
-    const html = '<input id="pl-re-gsearch" type="text" placeholder="Search 3,032+ psychology terms..." value="' + (termQuery || '').replace(/"/g, '&quot;') + '" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--pl-border,#dfd2bc);background:var(--pl-bg,#f6f0e4);color:inherit;margin-bottom:10px;" />' +
-      hits.map(h => '<div style="padding:8px 0;border-bottom:1px solid var(--pl-border,#dfd2bc);"><strong>' + h.term + '</strong><div style="font-size:12.5px;opacity:.85;">' + h.meaning + '</div></div>').join('');
+    const html = '<input id="pl-re-gsearch" type="text" placeholder="Search 3,032+ psychology terms..." value="' + (termQuery || '').replace(/"/g, '&quot;') + '" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--pm-border);background:var(--pm-bg);color:inherit;margin-bottom:10px;" />' +
+      hits.map(h => '<div style="padding:8px 0;border-bottom:1px solid var(--pm-border);"><strong>' + h.term + '</strong><div style="font-size:12.5px;opacity:.85;">' + h.meaning + '</div></div>').join('');
     showDrawer('Psychology Glossary', html);
     const inp = el('pl-re-gsearch');
     if (inp) {
@@ -11498,12 +11498,12 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
     const st = global.PLTrainerStore.getState();
     const items = (st.notes || []).filter(n => n.lessonId === active.lessonId);
     const html =
-      '<textarea id="pl-re-note-input" rows="3" placeholder="Write a personal note or key takeaway..." style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--pl-border,#dfd2bc);background:var(--pl-bg,#f6f0e4);color:inherit;"></textarea>' +
+      '<textarea id="pl-re-note-input" rows="3" placeholder="Write a personal note or key takeaway..." style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--pm-border);background:var(--pm-bg);color:inherit;"></textarea>' +
       '<div style="display:flex;gap:8px;margin:8px 0 12px;">' +
       '<button type="button" class="pl-re-btn primary" id="pl-re-save-note">Save Note</button>' +
       '<button type="button" class="pl-re-btn" id="pl-re-save-bm">Bookmark P' + ((active.lastParaIdx || 0) + 1) + '</button>' +
       '</div>' +
-      items.map(n => '<div style="padding:6px 0;border-bottom:1px solid var(--pl-border,#dfd2bc);"><strong>' + n.kind.toUpperCase() + ' · P' + (n.paragraphIdx + 1) + '</strong><div>' + (n.noteText || n.quoteText || '') + '</div></div>').join('');
+      items.map(n => '<div style="padding:6px 0;border-bottom:1px solid var(--pm-border);"><strong>' + n.kind.toUpperCase() + ' · P' + (n.paragraphIdx + 1) + '</strong><div>' + (n.noteText || n.quoteText || '') + '</div></div>').join('');
     showDrawer('Bookmarks & Notes', html);
     el('pl-re-save-note').addEventListener('click', () => {
       const txt = (el('pl-re-note-input').value || '').trim();
@@ -11527,7 +11527,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
     const hlSet = new Set((st.notes || []).filter(n => n.lessonId === lessonId && n.kind === 'highlight').map(n => n.paragraphIdx));
     let pIdx = 0;
     const parts = [];
-    parts.push('<div style="font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--pl-accent,#7c4d2b);margin-bottom:4px;">' + lessonId + ' · ' + (lessonObj.lv || 'Core') + '</div>');
+    parts.push('<div style="font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--pm-accent);margin-bottom:4px;">' + lessonId + ' · ' + (lessonObj.lv || 'Core') + '</div>');
     parts.push('<h1 style="font-size:22px;font-weight:800;line-height:1.25;margin:0 0 14px;">' + (lessonObj.u || lessonId) + '</h1>');
 
     const sections = Array.isArray(lessonObj.s) ? lessonObj.s : [];
@@ -11543,7 +11543,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
     });
 
     parts.push(
-      '<div style="margin-top:24px;padding:14px;border:1px solid var(--pl-border,#dfd2bc);border-radius:12px;background:var(--pl-surface,#efe6d5);">' +
+      '<div style="margin-top:24px;padding:14px;border:1px solid var(--pm-border);border-radius:12px;background:var(--pm-surface);">' +
       '<strong>Reading Checkpoint</strong>' +
       '<p style="font-size:13px;margin:6px 0 10px;opacity:.85;">Can you summarize the core concept from memory without looking back? Reading alone never grants mastery—log your recall check honestly.</p>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
@@ -11727,8 +11727,8 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
 <style id="pl-mr-css">
   #pl-mr-overlay {
     position: fixed; inset: 0; z-index: 9550;
-    background: var(--pl-bg, #f6f0e4);
-    color: var(--pl-text, #2a2118);
+    background: var(--pm-bg);
+    color: var(--pm-text);
     display: none; flex-direction: column;
     font-family: inherit;
   }
@@ -11736,22 +11736,22 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
   .pl-mr-top {
     display: flex; align-items: center; justify-content: space-between;
     gap: 8px; padding: 12px 14px;
-    border-bottom: 1px solid var(--pl-border, #dfd2bc);
+    border-bottom: 1px solid var(--pm-border);
   }
   .pl-mr-body {
     flex: 1; overflow-y: auto; padding: 18px 16px 36px;
     max-width: 680px; width: 100%; margin: 0 auto;
   }
   .pl-mr-card {
-    background: var(--pl-surface, #efe6d5);
-    border: 1px solid var(--pl-border, #dfd2bc);
+    background: var(--pm-surface);
+    border: 1px solid var(--pm-border);
     border-radius: 14px; padding: 16px; margin-bottom: 14px;
   }
   .pl-mr-opt {
     width: 100%; text-align: left;
-    border: 1px solid var(--pl-border, #dfd2bc);
-    background: var(--pl-bg, #f6f0e4);
-    color: var(--pl-text, #2a2118);
+    border: 1px solid var(--pm-border);
+    background: var(--pm-bg);
+    color: var(--pm-text);
     border-radius: 10px; padding: 11px 12px;
     margin-top: 8px; font-size: 13.5px; font-weight: 600;
     cursor: pointer; display: block;
@@ -11761,7 +11761,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
   .pl-mr-row {
     display: flex; align-items: center; justify-content: space-between;
     gap: 10px; padding: 12px 2px;
-    border-bottom: 1px solid var(--pl-border, #dfd2bc);
+    border-bottom: 1px solid var(--pm-border);
     font-size: 13px;
   }
 </style>
@@ -11826,7 +11826,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       const opts = Array.isArray(q.opts) ? q.opts : [];
       body.innerHTML =
         '<div class="pl-mr-card">' +
-        '<div style="font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--pl-accent,#7c4d2b);margin-bottom:6px;">' + (q.cat || 'Psychology') + ' · ' + (q.diff || 'Core') + '</div>' +
+        '<div style="font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--pm-accent);margin-bottom:6px;">' + (q.cat || 'Psychology') + ' · ' + (q.diff || 'Core') + '</div>' +
         '<div style="font-size:15.5px;font-weight:700;line-height:1.45;margin-bottom:10px;">' + q.q + '</div>' +
         opts.map((opt, oi) => '<button type="button" class="pl-mr-opt" data-oi="' + oi + '">' + opt + '</button>').join('') +
         '<div id="pl-mr-exp" style="margin-top:12px;font-size:13px;line-height:1.5;display:none;"></div>' +
@@ -11927,8 +11927,8 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
 <style id="pl-ar-css">
   #pl-ar-overlay {
     position: fixed; inset: 0; z-index: 9560;
-    background: var(--pl-bg, #f6f0e4);
-    color: var(--pl-text, #2a2118);
+    background: var(--pm-bg);
+    color: var(--pm-text);
     display: none; flex-direction: column;
     font-family: inherit;
   }
@@ -11936,7 +11936,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
   .pl-ar-top {
     display: flex; align-items: center; justify-content: space-between;
     gap: 8px; padding: 12px 14px;
-    border-bottom: 1px solid var(--pl-border, #dfd2bc);
+    border-bottom: 1px solid var(--pm-border);
   }
   .pl-ar-body {
     flex: 1; overflow-y: auto; padding: 18px 16px 36px;
@@ -11945,7 +11945,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
   .pl-ar-row {
     display: flex; align-items: center; justify-content: space-between;
     gap: 10px; padding: 14px 4px;
-    border-bottom: 1px solid var(--pl-border, #dfd2bc);
+    border-bottom: 1px solid var(--pm-border);
     cursor: pointer;
   }
   .pl-ar-row:hover { opacity: 0.9; }
@@ -12085,7 +12085,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       el('pl-ar-meta').textContent = (idx + 1) + ' / ' + pool.length;
       body.innerHTML =
         '<div class="pl-mr-card">' +
-        '<div style="font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--pl-accent,#7c4d2b);margin-bottom:6px;">' + (isCompetitive ? 'Multiplayer Intersection · ' : '') + check.eligible.length + ' Unlocked Lesson(s)</div>' +
+        '<div style="font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--pm-accent);margin-bottom:6px;">' + (isCompetitive ? 'Multiplayer Intersection · ' : '') + check.eligible.length + ' Unlocked Lesson(s)</div>' +
         '<div style="font-size:15px;font-weight:700;line-height:1.45;margin-bottom:10px;">' + q.prompt + '</div>' +
         q.opts.map((o, oi) => '<button type="button" class="pl-mr-opt" data-oi="' + oi + '">' + o + '</button>').join('') +
         '<div id="pl-ar-exp" style="margin-top:10px;font-size:13px;display:none;"></div>' +
@@ -12130,7 +12130,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       ARENAS.map(a =>
         '<div class="pl-ar-row" data-arena="' + a.id + '">' +
         '<div><strong>' + a.name + '</strong><div style="font-size:12.5px;opacity:.75;margin-top:2px;">' + a.desc + '</div></div>' +
-        '<span style="font-size:12px;font-weight:800;color:var(--pl-accent,#7c4d2b);">' + (completed.length ? 'Play ›' : 'Locked') + '</span>' +
+        '<span style="font-size:12px;font-weight:800;color:var(--pm-accent);">' + (completed.length ? 'Play ›' : 'Locked') + '</span>' +
         '</div>'
       ).join('');
 
@@ -12151,8 +12151,8 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
 <style id="pl-an-css">
   #pl-an-overlay {
     position: fixed; inset: 0; z-index: 9570;
-    background: var(--pl-bg, #f6f0e4);
-    color: var(--pl-text, #2a2118);
+    background: var(--pm-bg);
+    color: var(--pm-text);
     display: none; flex-direction: column;
     font-family: inherit;
   }
@@ -12160,7 +12160,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
   .pl-an-top {
     display: flex; align-items: center; justify-content: space-between;
     gap: 8px; padding: 12px 14px;
-    border-bottom: 1px solid var(--pl-border, #dfd2bc);
+    border-bottom: 1px solid var(--pm-border);
   }
   .pl-an-body {
     flex: 1; overflow-y: auto; padding: 18px 16px 38px;
@@ -12171,8 +12171,8 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
     gap: 10px; margin-top: 10px;
   }
   .pl-an-stat {
-    background: var(--pl-bg, #f6f0e4);
-    border: 1px solid var(--pl-border, #dfd2bc);
+    background: var(--pm-bg);
+    border: 1px solid var(--pm-border);
     border-radius: 10px; padding: 10px 12px;
   }
   .pl-an-lbl {
@@ -12182,7 +12182,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
   .pl-an-val { font-size: 19px; font-weight: 800; margin-top: 3px; }
   .pl-an-row {
     display: flex; justify-content: space-between; align-items: center;
-    padding: 9px 2px; border-bottom: 1px solid var(--pl-border, #dfd2bc);
+    padding: 9px 2px; border-bottom: 1px solid var(--pm-border);
     font-size: 13px;
   }
 </style>
@@ -12191,7 +12191,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
   <div class="pl-an-top">
     <button type="button" class="pl-re-btn" id="pl-an-close">← Back</button>
     <strong style="font-size:14px;">Learning Analytics</strong>
-    <span id="pl-an-level" style="font-size:12px;font-weight:800;color:var(--pl-accent,#7c4d2b);"></span>
+    <span id="pl-an-level" style="font-size:12px;font-weight:800;color:var(--pm-accent);"></span>
   </div>
   <div class="pl-an-body" id="pl-an-body"></div>
 </div>

@@ -1,14 +1,14 @@
 {
-  "version": "2026.12.17.53",
+  "version": "2026.12.17.54",
   "announcement": "",
   "announcements": [],
   "premiumMcqs": [],
   "pricing": {},
   "articles": {},
   "terms": [],
-  "updated_at": "2026-12-18T13:20:00Z",
+  "updated_at": "2026-12-18T13:27:00Z",
   "curriculum_version": "2026.12.17-114u",
-  "updatedAt": "2026-12-18T13:20:00+05:30",
+  "updatedAt": "2026-12-18T13:27:00+05:30",
   "notes": "v39: Sepia set as default theme with warm sepia banners & brown icons, left-aligned bottom bar (Home/Read/Social), and clean bold flat Right-Side Drawer with Profile.",
-  "releaseNotes": "v53: Wired visible Trainer Analytics & Cognitive Arenas rows into Home Study Tools connecting directly to PLTrainerBridge."
+  "releaseNotes": "v54: Fixed theme-responsiveness on Trainer Analytics, Cognitive Arenas, Reading Engine, and Mastery & Revision overlays using live --pm-* CSS variables (Sepia, Dark, Light)."
 }
