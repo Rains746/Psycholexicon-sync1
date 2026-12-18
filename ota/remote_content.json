@@ -1,14 +1,14 @@
 {
-  "version": "2026.12.17.52",
+  "version": "2026.12.17.53",
   "announcement": "",
   "announcements": [],
   "premiumMcqs": [],
   "pricing": {},
   "articles": {},
   "terms": [],
-  "updated_at": "2026-12-18T13:15:00Z",
+  "updated_at": "2026-12-18T13:20:00Z",
   "curriculum_version": "2026.12.17-114u",
-  "updatedAt": "2026-12-18T13:15:00+05:30",
+  "updatedAt": "2026-12-18T13:20:00+05:30",
   "notes": "v39: Sepia set as default theme with warm sepia banners & brown icons, left-aligned bottom bar (Home/Read/Social), and clean bold flat Right-Side Drawer with Profile.",
-  "releaseNotes": "v52: Personal Reading Trainer Central Learning Engine (Phases 1-7): PLTrainerStore, PLReadingEngine, PLMasteryRevision, PLCognitiveArenas, PLAnalyticsDashboard, PLTrainerBridge, and multiplayer backend routes."
+  "releaseNotes": "v53: Wired visible Trainer Analytics & Cognitive Arenas rows into Home Study Tools connecting directly to PLTrainerBridge."
 }

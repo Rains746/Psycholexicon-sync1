@@ -5454,12 +5454,30 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
               </div>
               <span class="pl-home-open-right">${missedList.length} flagged ${ico('chevron-right')}</span>
             </button>
+            <button id="pm-home-analytics-btn" type="button" class="pl-home-open-row">
+              <span class="pl-home-open-ico">${ico('bar-chart-2')}</span>
+              <div>
+                <div class="pl-home-open-title">Trainer Analytics</div>
+                <div class="pl-home-open-sub">Live reading &amp; mastery stats</div>
+              </div>
+              <span class="pl-home-open-right">${completedLessons} read ${ico('chevron-right')}</span>
+            </button>
+            <button id="pm-home-arenas-btn" type="button" class="pl-home-open-row">
+              <span class="pl-home-open-ico">${ico('trophy')}</span>
+              <div>
+                <div class="pl-home-open-title">Cognitive Arenas</div>
+                <div class="pl-home-open-sub">Unlocked lessons &amp; 1v1</div>
+              </div>
+              <span class="pl-home-open-right">5 modes ${ico('chevron-right')}</span>
+            </button>
           </section>
 
         </div>
       `;
 
       document.getElementById('pm-home-play-btn')?.addEventListener('click', () => { appState.tab = 'play'; appState.subView = 'main'; render(); });
+      document.getElementById('pm-home-analytics-btn')?.addEventListener('click', () => { if (window.PLTrainerBridge) window.PLTrainerBridge.openAnalytics(); });
+      document.getElementById('pm-home-arenas-btn')?.addEventListener('click', () => { if (window.PLTrainerBridge) window.PLTrainerBridge.openArenas(); });
       document.getElementById('pm-home-resume')?.addEventListener('click', () => {
         appState.tab = 'read';
         appState.catId = resume.cat.id;
