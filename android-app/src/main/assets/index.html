@@ -10841,10 +10841,36 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         paintIcons();
       };
 
-      /* ── Profile Picture Helpers (Local + PostgreSQL Sync) ── */
+      /* ── Profile Picture & Profile Cache Helpers (Local + PostgreSQL Sync) ── */
       const AVATAR_CACHE_KEY = 'pl_v43_avatar_url';
+      const PROFILE_CACHE_KEY = 'pl_v62_profile_cache';
+      function getCachedProfile() {
+        try {
+          const raw = localStorage.getItem(PROFILE_CACHE_KEY);
+          if (!raw) return null;
+          const p = JSON.parse(raw);
+          return (p && typeof p === 'object') ? p : null;
+        } catch (_) { return null; }
+      }
+      function saveCachedProfile(profile) {
+        try {
+          if (profile && typeof profile === 'object') {
+            plV34.myProfile = profile;
+            localStorage.setItem(PROFILE_CACHE_KEY, JSON.stringify(profile));
+            if (profile.avatarUrl) localStorage.setItem(AVATAR_CACHE_KEY, profile.avatarUrl);
+          } else {
+            localStorage.removeItem(PROFILE_CACHE_KEY);
+          }
+        } catch (_) {}
+      }
+      if (!plV34.myProfile) {
+        const _cachedP = getCachedProfile();
+        if (_cachedP) plV34.myProfile = _cachedP;
+      }
       function getSavedAvatar() {
         if (plV34.myProfile && plV34.myProfile.avatarUrl) return plV34.myProfile.avatarUrl;
+        const _cp = getCachedProfile();
+        if (_cp && _cp.avatarUrl) return _cp.avatarUrl;
         try { return localStorage.getItem(AVATAR_CACHE_KEY) || ''; } catch (_) { return ''; }
       }
       function setSavedAvatar(url) {
@@ -10854,6 +10880,8 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         } catch (_) {}
       }
       window.getPlSavedAvatar = getSavedAvatar;
+      window.plGetCachedProfile = getCachedProfile;
+      window.plSaveCachedProfile = saveCachedProfile;
 
       function compressAvatarFile(file) {
         return new Promise((resolve, reject) => {
@@ -10889,6 +10917,9 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         try {
           const dataUrl = await compressAvatarFile(file);
           setSavedAvatar(dataUrl);
+          if (plV34.myProfile) {
+            saveCachedProfile(Object.assign({}, plV34.myProfile, { avatarUrl: dataUrl }));
+          }
           const circle = document.getElementById('pl-prof-av-circle');
           if (circle) circle.innerHTML = `<img src="${escH(dataUrl)}" alt="Profile photo" />`;
           if (getToken()) {
@@ -10910,7 +10941,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
                 avatarUrl: dataUrl,
               },
             });
-            if (res && res.profile) plV34.myProfile = res.profile;
+            if (res && res.profile) saveCachedProfile(res.profile);
           }
           if (typeof showToast === 'function') showToast('Profile picture updated');
         } catch (err) {
@@ -10920,13 +10951,30 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       window.handlePlQuickAvatarUpload = handlePlQuickAvatarUpload;
 
       /* ── Real Create / Edit Social Profile (PostgreSQL learner_profiles) ── */
+      async function hydrateProfileSilent() {
+        if (!getToken()) return null;
+        try {
+          const d = await commFetch('/profile/me');
+          if (d && d.profile) {
+            saveCachedProfile(d.profile);
+            if (d.profile.avatarUrl) setSavedAvatar(d.profile.avatarUrl);
+            if (typeof render === 'function') {
+              try { render(); } catch (_) {}
+            }
+            return d.profile;
+          }
+        } catch (_) {}
+        return getCachedProfile();
+      }
+      window.plHydrateProfileSilent = hydrateProfileSilent;
+
       async function maybePromptProfileSetup() {
         if (!getToken() || plV34.checkedProfileOnce) return;
         plV34.checkedProfileOnce = true;
         try {
           const d = await commFetch('/profile/me');
           if (d && d.profile) {
-            plV34.myProfile = d.profile;
+            saveCachedProfile(d.profile);
             if (d.profile.avatarUrl) setSavedAvatar(d.profile.avatarUrl);
           } else {
             try { if (localStorage.getItem('pl_prof_setup_skipped_v1') === '1') return; } catch (_) {}
@@ -10944,15 +10992,19 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
           el.className = 'pl-overlay-screen';
           document.body.appendChild(el);
         }
-        let prof = plV34.myProfile;
+        let prof = plV34.myProfile || getCachedProfile();
+        let profFetchFailed = false;
         if (!prof) {
           el.innerHTML = `<div class="pl-overlay-body"><div class="pl-empty-box"><div style="font-size:0.84rem;color:var(--pm-muted)">Loading your profile...</div></div></div>`;
           try {
             const d = await commFetch('/profile/me');
             prof = d.profile || null;
+            if (prof) saveCachedProfile(prof);
             if (prof && prof.avatarUrl) setSavedAvatar(prof.avatarUrl);
             if (!defaultNameOpt && d.defaultName) defaultNameOpt = d.defaultName;
-          } catch (_) {}
+          } catch (_) {
+            profFetchFailed = true;
+          }
         }
         const sess = getSession() || {};
         const curName = (prof && prof.displayName) || defaultNameOpt || sess.name || '';
@@ -11054,6 +11106,10 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
             if (av && !curAvatarUrl) av.textContent = initials(ev.target.value || 'PS');
           });
           el.querySelector('#pl-ps-save')?.addEventListener('click', async () => {
+            if (profFetchFailed && !prof) {
+              if (typeof showToast === 'function') showToast('Reconnect to load your existing profile before saving.');
+              return;
+            }
             const displayName = (el.querySelector('#pl-ps-name')?.value || '').trim();
             const handle = (el.querySelector('#pl-ps-handle')?.value || '').trim().replace(/^@+/, '');
             const studyFocus = (el.querySelector('#pl-ps-focus')?.value || 'General Psychology').trim();
@@ -11063,7 +11119,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
                 method: 'POST',
                 body: { displayName, handle, studyFocus, bio, avatarColor: selColor, avatarUrl: curAvatarUrl },
               });
-              plV34.myProfile = res.profile;
+              saveCachedProfile(res.profile);
               setSavedAvatar(curAvatarUrl);
               try { localStorage.removeItem('pl_prof_setup_skipped_v1'); } catch (_) {}
               if (typeof showToast === 'function') showToast('Profile saved');
@@ -12280,6 +12336,21 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
     } catch (_e) {}
   }
   setTimeout(confirmSignedInPlan, 400);
+})(window);
+</script>
+<script>
+/* PL_PROFILE_HYDRATE_V62 */
+(function (global) {
+  function hydrateOnBoot() {
+    try {
+      const sess = (typeof getPlAuthSession === 'function') ? getPlAuthSession() : null;
+      if (!sess || !sess.token || sess.isGuest) return;
+      if (typeof global.plHydrateProfileSilent === 'function') {
+        global.plHydrateProfileSilent();
+      }
+    } catch (_e) {}
+  }
+  setTimeout(hydrateOnBoot, 650);
 })(window);
 </script>
 </body>
