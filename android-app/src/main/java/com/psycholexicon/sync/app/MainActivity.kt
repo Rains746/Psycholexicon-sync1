@@ -58,6 +58,17 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import okhttp3.Call
+import okhttp3.Callback
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.Response
+import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
 import java.io.BufferedReader
 import java.io.File
 import java.io.FileOutputStream
@@ -73,7 +84,7 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val KEY_OTA_VERSION = "ota_version"
-        private const val BUNDLED_ASSET_VERSION = "2026.12.19.1"
+        private const val BUNDLED_ASSET_VERSION = "2026.12.19.2"
         private const val NOTIF_CHANNEL_ID = "psycholexicon_alerts"
         private const val REQ_POST_NOTIFICATIONS = 4091
         private const val OTA_MANIFEST_URL =
@@ -472,7 +483,89 @@ private fun getOtaVersion(): String =
         }
     }
 
+    private val httpsCalls = ConcurrentHashMap<String, Call>()
+    private val httpsClient = OkHttpClient.Builder()
+        .followRedirects(false)
+        .followSslRedirects(false)
+        .retryOnConnectionFailure(false)
+        .connectTimeout(12, TimeUnit.SECONDS)
+        .readTimeout(25, TimeUnit.SECONDS)
+        .callTimeout(30, TimeUnit.SECONDS)
+        .build()
+
+    private fun networkResult(id: String, status: Int? = null, body: String = "", error: String? = null) {
+        val result = JSONObject()
+        if (error != null) result.put("error", error)
+        else result.put("status", status).put("body", body)
+        val script = "window.__plNetworkResult && window.__plNetworkResult(" +
+            JSONObject.quote(id) + ", JSON.parse(" +
+            JSONObject.quote(result.toString()) + "));"
+        runOnUiThread {
+            if (!isDestroyed && ::webView.isInitialized) webView.evaluateJavascript(script, null)
+        }
+    }
+
     inner class SyncBridge {
+        @JavascriptInterface
+        fun requestHttps(id: String, url: String, method: String, authorization: String, body: String) {
+            if (!id.matches(Regex("pl_[0-9]{1,20}_[0-9]{1,12}"))) return
+            if (!NetworkPolicy.permits(url, method, authorization, body) ||
+                body.toByteArray(StandardCharsets.UTF_8).size > 5 * 1024 * 1024) {
+                networkResult(id, error = "Unsupported network request.")
+                return
+            }
+            if (httpsCalls.size >= 8) {
+                networkResult(id, error = "Too many active requests. Please try again.")
+                return
+            }
+            try {
+                val builder = Request.Builder().url(url).header("Accept", "application/json")
+                if (authorization.isNotEmpty()) builder.header("Authorization", authorization)
+                if (method == "POST") builder.post(body.toRequestBody("application/json; charset=utf-8".toMediaType()))
+                else builder.get()
+                val call = httpsClient.newCall(builder.build())
+                if (httpsCalls.putIfAbsent(id, call) != null) return
+                call.enqueue(object : Callback {
+                    override fun onFailure(call: Call, e: IOException) {
+                        if (httpsCalls.remove(id, call)) networkResult(id, error =
+                            "Cannot reach Psycholexicon. Check your internet connection and try again.")
+                    }
+                    override fun onResponse(call: Call, response: Response) {
+                        try {
+                            response.use {
+                                if (response.code in 300..399) {
+                                    if (httpsCalls.remove(id, call)) networkResult(id, error = "Unexpected server redirect.")
+                                    return
+                                }
+                                val bytes = ByteArrayOutputStream()
+                                response.body?.byteStream()?.use { stream ->
+                                    val buffer = ByteArray(8192)
+                                    while (true) {
+                                        val count = stream.read(buffer)
+                                        if (count == -1) break
+                                        if (bytes.size() + count > 10 * 1024 * 1024) throw IOException("Response too large")
+                                        bytes.write(buffer, 0, count)
+                                    }
+                                }
+                                if (httpsCalls.remove(id, call)) networkResult(id, response.code,
+                                    bytes.toString("UTF-8"))
+                            }
+                        } catch (_: Exception) {
+                            if (httpsCalls.remove(id, call)) networkResult(id, error = "Could not read server response. Please try again.")
+                        }
+                    }
+                })
+            } catch (_: Exception) {
+                httpsCalls.remove(id)?.cancel()
+                networkResult(id, error = "Could not start secure network request.")
+            }
+        }
+
+        @JavascriptInterface
+        fun cancelHttps(id: String) {
+            httpsCalls.remove(id)?.cancel()
+        }
+
         @JavascriptInterface
         @Synchronized
         fun writeSecureSession(raw: String): Boolean = try {
@@ -766,9 +859,9 @@ private fun getOtaVersion(): String =
                         .create(SyncApiService::class.java)
 
                     val stagingDir = File(filesDir, "psycholexicon_sync/staging")
-                    val engine = SyncEngine(api, db.syncDao(), stagingDir, "1.0.0", getDeviceIdSafe())
+                    val engine = SyncEngine(api, db.syncDao(), stagingDir, "1.0.2", getDeviceIdSafe())
                     val res = engine.syncNow()
-                    PsycholexiconSyncWorker.schedulePeriodic(applicationContext, normalizedUrl, "1.0.0")
+                    PsycholexiconSyncWorker.schedulePeriodic(applicationContext, normalizedUrl, "1.0.2")
                     res
                 } catch (e: Exception) {
                     SyncResult.Failure(e.message ?: "Network error")
@@ -884,6 +977,8 @@ private fun getOtaVersion(): String =
     }
 
     override fun onDestroy() {
+        httpsCalls.values.forEach { it.cancel() }
+        httpsCalls.clear()
         restoreDndInternal()
         try {
             val am = getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager

@@ -130,7 +130,7 @@ jobs:
           gradle-version: '8.7'
 
       - name: Build Android Sync Module & Debug APK
-        run: gradle :android-sync-module:assembleDebug :android-app:assembleDebug --stacktrace
+        run: gradle :android-app:testDebugUnitTest :android-sync-module:assembleDebug :android-app:assembleDebug --stacktrace
 
       - name: Upload Psycholexicon Sync APK Artifact
         uses: actions/upload-artifact@v4

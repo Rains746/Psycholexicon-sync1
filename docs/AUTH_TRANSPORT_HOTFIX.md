@@ -1,0 +1,9 @@
+# Authentication transport hotfix — 1.0.2
+
+The 1.0.1 Android build kept its legacy file URL to preserve localStorage, but disabled universal file-origin network access. The HTML still attempted cross-origin fetch for learner authentication, community, learning sync, and JSON content. This can yield “Failed to fetch” independently of the server.
+
+Read-only live probes to the configured Render host on 2026-12-19 IST returned HTTP 502 and `x-render-routing: no-deploy` for both /health and the registration OPTIONS preflight. No account was created in production. The server needs a healthy deployment before device login or signup can succeed. No Render changes were attempted.
+
+The 1.0.2 Android build preserves the document URL, app ID, secure session store, offline progress and curriculum. Network requests now use an asynchronous native OkHttp bridge, constrained to HTTPS learner/community API paths on the existing Render host and a GET-only data manifest on the exact existing GitHub raw path. Redirects, credentials on the manifest route, arbitrary hosts, traversal, unknown methods, excessively large bodies and responses are blocked. TLS certificate validation remains enabled, and file-origin universal access remains disabled. No automatic request retry; cancellation is exposed to the JavaScript client. Browser previews continue to use normal fetch. HTTP 5xx receives a clear backend-unavailable error, and a failed sync preserves pending writes.
+
+Tests: 9 Node web asset/transport tests; 15 backend tests including registration, correct and incorrect password login, mocked OTP verification, authenticated progress upload and hydration. A native Kotlin URL policy test is included in CI. Actual Android-device login and live OTP delivery still require a working Render service and device testing; no production data was modified. A cancelled or ambiguous write may still have reached the server; full idempotency remains future work.

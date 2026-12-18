@@ -14,6 +14,60 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Psycholexicon" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%2317132B%27/%3E%3Ctext x=%2750%25%27 y=%2754%25%27 text-anchor=%27middle%27 dominant-baseline=%27middle%27 fill=%27%23A78BFA%27 font-family=%27Georgia,serif%27 font-size=%2740%27 font-weight=%27700%27%3E%CE%A8%3C/text%3E%3C/svg%3E">
+  <script>
+/* PL_NETWORK_V1 — Android native HTTPS transport; keep legacy WebView storage origin. */
+(function (global) {
+  const pending = new Map();
+  let serial = 0;
+  global.__plNetworkResult = function (id, result) {
+    const entry = pending.get(id);
+    if (!entry) return;
+    if (result.error) return entry.finish(new Error(result.error));
+    const status = Number(result.status);
+    const body = result.body || '';
+    entry.finish(null, { ok: status >= 200 && status < 300, status,
+      json: async () => JSON.parse(body), text: async () => body });
+  };
+  global.plNetworkFetch = async function (url, options = {}) {
+    const native = global.PsycholexiconSync;
+    const headers = options.headers || {};
+    let response;
+    if (native && typeof native.requestHttps === 'function') {
+      response = await new Promise((resolve, reject) => {
+        const id = 'pl_' + Date.now() + '_' + (++serial);
+        let timer;
+        const abort = () => {
+          try { native.cancelHttps(id); } catch (_) {}
+          finish(new Error('Connection timed out or was cancelled. Please try again.'));
+        };
+        const finish = (error, value) => {
+          if (!pending.delete(id)) return;
+          clearTimeout(timer);
+          options.signal?.removeEventListener('abort', abort);
+          error ? reject(error) : resolve(value);
+        };
+        pending.set(id, { finish });
+        if (options.signal?.aborted) return abort();
+        options.signal?.addEventListener('abort', abort, { once: true });
+        timer = setTimeout(abort, 35000);
+        try {
+          native.requestHttps(id, String(url), options.method || 'GET',
+            headers.Authorization || headers.authorization || '', options.body || '');
+        } catch (_) { finish(new Error('Unable to connect to the server. Please try again.')); }
+      });
+    } else {
+      try { response = await global.fetch(url, options); }
+      catch (_) { throw new Error('Cannot reach Psycholexicon. Check your connection and try again.'); }
+    }
+    if (response.status >= 500) {
+      const error = new Error('Psycholexicon server is temporarily unavailable (' + response.status + '). Please try again later.');
+      error.status = response.status;
+      throw error;
+    }
+    return response;
+  };
+})(window);
+</script>
   <title>Psycholexicon — Progressive Psychology Learning & Gaming Platform</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -3530,8 +3584,8 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
       if (!url) return false;
       try {
         const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const tId = ctrl ? setTimeout(() => ctrl.abort(), 4500) : null;
-        const resp = await fetch(`${url}${url.includes('?') ? '&' : '?'}t=${Date.now()}`, ctrl ? { signal: ctrl.signal } : undefined);
+        const tId = ctrl ? setTimeout(() => ctrl.abort(), 15000) : null;
+        const resp = await plNetworkFetch(`${url}${url.includes('?') ? '&' : '?'}t=${Date.now()}`, ctrl ? { signal: ctrl.signal } : undefined);
         if (tId) clearTimeout(tId);
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const data = await resp.json();
@@ -8419,13 +8473,13 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
     async function plAuthFetch(path, body, token) {
       const headers = { 'Content-Type': 'application/json' };
       if (token) headers['Authorization'] = 'Bearer ' + token;
-      const res = await fetch(PL_LEARNER_API + path, {
+      const res = await plNetworkFetch(PL_LEARNER_API + path, {
         method: body === null ? 'GET' : 'POST',
         headers,
         body: body === null ? undefined : JSON.stringify(body)
       });
       let data = {};
-      try { data = await res.json(); } catch (_) {}
+      try { data = await res.json(); } catch (_) { if (res.ok) throw new Error('Unexpected server response. Please try again.'); }
       if (!res.ok) {
         const err = new Error(data.error || ('Request failed (' + res.status + ')'));
         err.status = res.status;
@@ -9265,7 +9319,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
         const headers = { 'Content-Type': 'application/json' };
         const tok = getToken();
         if (tok) headers['Authorization'] = 'Bearer ' + tok;
-        const res = await fetch(COMM_API + path, {
+        const res = await plNetworkFetch(COMM_API + path, {
           method: options.method || (options.body ? 'POST' : 'GET'),
           headers,
           body: options.body ? JSON.stringify(options.body) : undefined,
@@ -11370,7 +11424,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
           const ep = endpointMap[item.type];
           if (!ep) continue;
           try {
-            const res = await fetch(apiBase.replace(/\/$/, '') + '/learning/' + ep, {
+            const res = await plNetworkFetch(apiBase.replace(/\/$/, '') + '/learning/' + ep, {
               method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
               body: JSON.stringify(item.payload), signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined
             });
@@ -11389,7 +11443,7 @@ const DEFAULT_REMOTE_SYNC_URL = 'https://raw.githubusercontent.com/Rains746/Psyc
     pullState: async function (apiBase, token) {
       if (!apiBase || !token || readState().dirtyQueue.length) return { ok: false, skipped: true };
       try {
-        const res = await fetch(apiBase.replace(/\/$/, '') + '/learning/state', {
+        const res = await plNetworkFetch(apiBase.replace(/\/$/, '') + '/learning/state', {
           headers: { 'Authorization': 'Bearer ' + token },
           signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined
         });
